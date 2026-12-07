@@ -5,7 +5,10 @@
 // Sound sources:
 //   Model:    a modelled tine (placeholder until the real multisamples are loaded).
 //   Recorded: multisamples, one file per note per velocity layer, crossfaded by velocity.
-// Then: tone (tilt EQ), drive (preamp), vibrato (stereo pan or tremolo), volume, soft limiter.
+//   Poly:     an 80s-style poly synth voice: one oscillator (saw, pulse with PWM, sub, noise),
+//             4-pole resonant low-pass with envelope / LFO / key follow, ADSR, VCA by envelope or gate.
+// Then: tone (tilt EQ), drive (preamp), high-pass, chorus (I, II, I+II), vibrato (stereo pan or tremolo),
+// volume, soft limiter.
 //
 // All knob parameters are 0..1 positions, mapped here, exactly like Spring and Echo.
 
@@ -26,7 +29,19 @@ const map = {
   driveGain: v => 1 + 15 * v * v,
   feelExp: v => Math.pow(2, (0.5 - v) * 2),
   barkK: v => 1.0 + 3.2 * v,
+  attackS: v => 0.001 * Math.pow(2, v * 11.5),
+  decayS: v => 0.002 * Math.pow(2, v * 12),
+  lfoHz: v => 0.1 * Math.pow(2, v * 7),
+  lfoDelayS: v => 2.5 * v * v,
 };
+const HPF_HZ = [0, 90, 220, 500];
+const CHO_HZ = [0, 0.513, 0.863, 9.75], CHO_MS = [0, 1.7, 2.1, 0.35];
+const CHO_N = 4096;
+function blep(t, dt) {
+  if (t < dt) { t /= dt; return t + t - t * t - 1; }
+  if (t > 1 - dt) { t = (t - 1) / dt; return t * t + t + t + 1; }
+  return 0;
+}
 
 function Voice() {
   this.on = false; this.note = 0; this.vel = 0; this.age = 0;
@@ -39,6 +54,9 @@ function Voice() {
   this.keyGain = 1; this.rel = 1; this.relMul = 1; this.relRate = 1;
   // recorded mode
   this.zA = null; this.zB = null; this.wA = 0; this.wB = 0; this.pos = 0; this.inc = 0; this.sGain = 1;
+  // poly synth
+  this.syn = false; this.ph = 0; this.dt = 0; this.sub = 1; this.env = 0; this.stage = 0; this.gate = 1;
+  this.f1 = 0; this.f2 = 0; this.f3 = 0; this.f4 = 0; this.G = 0; this.cnt = 0; this.velGain = 1;
 }
 
 class TinesEngine {
@@ -46,7 +64,10 @@ class TinesEngine {
     this.sr = sr;
     this.v = []; for (let i = 0; i < MAXV; i++) this.v.push(new Voice());
     this.p = { volume: 2 / 3, tone: 0.5, bark: 0.4, drive: 0.15, vibRate: 0.45, vibDepth: 0.35, vibMode: 0, feel: 0.5,
-               arpOn: 0, arpMode: 0, arpRate: 3, arpOct: 0, arpGate: 0.5, arpSwing: 0, arpLatch: 0, tempo: 120, source: 0 };
+               arpOn: 0, arpMode: 0, arpRate: 3, arpOct: 0, arpGate: 0.5, arpSwing: 0, arpLatch: 0, tempo: 120, source: 0,
+               engine: 0, wSaw: 1, wPulse: 0, pw: 0.3, pwmSrc: 0, sub: 0, noise: 0, cutoff: 0.6, reso: 0.15, envAmt: 0.3,
+               lfoAmt: 0, kybd: 0.5, hpf: 0, attack: 0.05, decay: 0.4, sustain: 0.6, release: 0.35, vca: 0,
+               lfoRate: 0.4, lfoDelay: 0, chorus: 0 };
     this.ageCounter = 0; this.rng = 22222;
     this.sustain = false;
     // smoothed
@@ -62,6 +83,10 @@ class TinesEngine {
     this.host = { playing: false, ppq: 0, bpm: 120 }; this.hostLastIdx = -1; this.hostNextIdx = 0;
     // recorded zones: zones[note] = sorted array of layers [{L, R, sr, root}]
     this.zones = null; this.zoneMap = null;
+    // poly synth: shared LFO (triangle) with delay, high-pass, chorus
+    this.slfo = 0; this.slfoAge = 0; this.lfoBuf = new Float64Array(1024);
+    this.hpL = 0; this.hpR = 0; this.sHp = 0;
+    this.cBuf = new Float64Array(CHO_N); this.cW = 0; this.cPh = 0; this.sCho = 0;
     this.snap();
   }
 
@@ -69,6 +94,7 @@ class TinesEngine {
     const p = this.p;
     this.sVol = Math.pow(10, map.volumeDb(p.volume) / 20); this.sTone = map.toneDb(p.tone);
     this.sDrive = map.driveGain(p.drive); this.sDepth = p.vibDepth; this.sMode = p.vibMode > 0.5 ? 1 : 0;
+    this.sCho = (p.chorus | 0) > 0 ? 1 : 0;
   }
 
   setParam(k, val) {
@@ -135,7 +161,7 @@ class TinesEngine {
 
   releaseVoice(vo) { vo.released = true; vo.held = false; vo.sustained = false; vo.relMul = vo.relRate; }
 
-  level(vo) { return (vo.af + vo.as + vo.a2) * vo.amp * vo.rel; }
+  level(vo) { return vo.syn ? vo.env * vo.gate : (vo.af + vo.as + vo.a2) * vo.amp * vo.rel; }
 
   allocVoice() {
     let active = 0, free = null;
@@ -185,8 +211,20 @@ class TinesEngine {
     vo.rel = 1; vo.relMul = 1;
     const Trel = n >= 94 ? 1.0 : 0.05 + 0.12 * (1 - kt); // the top keys have no dampers
     vo.relRate = Math.exp(-1 / (Trel * sr));
-    vo.zA = null; vo.zB = null;
-    if (this.p.source > 0.5 && this.zoneMap) this.setupSample(vo, n, v);
+    vo.zA = null; vo.zB = null; vo.syn = false;
+    if (this.p.engine > 0.5) this.setupSynth(vo, n, v);
+    else if (this.p.source > 0.5 && this.zoneMap) this.setupSample(vo, n, v);
+  }
+
+  setupSynth(vo, n, v) {
+    // the LFO delay restarts when a note starts from silence
+    let any = false;
+    for (const o of this.v) if (o !== vo && o.on && o.syn && !o.released && o.kill === 0) any = true;
+    if (!any) this.slfoAge = 0;
+    vo.syn = true; vo.ph = 0; vo.dt = noteHz(n) / this.sr; vo.sub = 1;
+    vo.env = 0; vo.stage = 0; vo.gate = 1;
+    vo.f1 = 0; vo.f2 = 0; vo.f3 = 0; vo.f4 = 0; vo.cnt = 0;
+    vo.velGain = 0.55 + 0.45 * v;
   }
 
   // ---------- recorded multisamples ----------
@@ -289,7 +327,7 @@ class TinesEngine {
   process(outL, outR, n) {
     let i = 0;
     while (i < n) {
-      let chunk = n - i;
+      let chunk = Math.min(n - i, 1024);
       if (this.arpRunning && this.arpWait < chunk) chunk = this.arpWait;
       for (const a of this.arpNotes) if (a.left > 0 && a.left < chunk) chunk = a.left;
       if (chunk > 0) { this.render(outL, outR, i, chunk); i += chunk; }
@@ -309,14 +347,21 @@ class TinesEngine {
   render(outL, outR, off, n) {
     const sr = this.sr, p = this.p;
     for (let j = 0; j < n; j++) { outL[off + j] = 0; outR[off + j] = 0; }
+    let anySyn = false;
+    for (const vo of this.v) if (vo.on && vo.syn) anySyn = true;
+    if (anySyn) this.synthLfo(n);
     for (const vo of this.v) if (vo.on) {
-      if (vo.zA) this.renderSample(vo, outL, outR, off, n);
+      if (vo.syn) this.renderSynth(vo, outL, outR, off, n);
+      else if (vo.zA) this.renderSample(vo, outL, outR, off, n);
       else this.renderModel(vo, outL, outR, off, n);
     }
     // FX
     const tVol = Math.pow(10, map.volumeDb(p.volume) / 20), tTone = map.toneDb(p.tone), tDrive = map.driveGain(p.drive);
     const tDepth = p.vibDepth, tMode = p.vibMode > 0.5 ? 1 : 0, k1 = this.k1;
     const lfoInc = map.vibHz(p.vibRate) / sr;
+    const hpHz = HPF_HZ[p.hpf | 0] || 0, tHp = hpHz > 0 ? 1 : 0, hpC = 1 - Math.exp(-2 * Math.PI * (hpHz > 0 ? hpHz : 90) / sr);
+    const cm = p.chorus | 0, tCho = cm > 0 ? 1 : 0, cInc = (CHO_HZ[cm] || CHO_HZ[1]) / sr;
+    const cCtr = 0.0032 * sr, cDep = (CHO_MS[cm] || CHO_MS[1]) * 0.001 * sr;
     let peak = this.peak;
     const peakFall = Math.pow(10, -20 / 20 / sr);
     for (let j = 0; j < n; j++) {
@@ -328,6 +373,19 @@ class TinesEngine {
       l = this.lpL * gL + (l - this.lpL) * gH; r = this.lpR * gL + (r - this.lpR) * gH;
       const g = this.sDrive, norm = 1 / Math.pow(g, 0.75);
       l = Math.tanh(g * l) * norm; r = Math.tanh(g * r) * norm;
+      // high-pass (one pole), faded in and out
+      this.sHp += (tHp - this.sHp) * k1;
+      this.hpL += (l - this.hpL) * hpC; this.hpR += (r - this.hpR) * hpC;
+      l -= this.hpL * this.sHp; r -= this.hpR * this.sHp;
+      // chorus: two taps on one delay line, swept in opposite directions by a triangle
+      this.sCho += (tCho - this.sCho) * k1;
+      this.cBuf[this.cW] = 0.5 * (l + r);
+      this.cPh += cInc; if (this.cPh >= 1) this.cPh -= 1;
+      const tri = this.cPh < 0.5 ? 4 * this.cPh - 1 : 3 - 4 * this.cPh;
+      const wl = this.chorusTap(cCtr + cDep * tri), wr = this.chorusTap(cCtr - cDep * tri);
+      this.cW = (this.cW + 1) & (CHO_N - 1);
+      const cw = this.sCho * 0.7;
+      l = l * (1 - cw * 0.3) + wl * cw; r = r * (1 - cw * 0.3) + wr * cw;
       this.lfo += lfoInc; if (this.lfo >= 1) this.lfo -= 1;
       const s = Math.sin(2 * Math.PI * this.lfo), d = this.sDepth;
       const th = Math.PI / 4 * (1 + d * s);
@@ -340,6 +398,78 @@ class TinesEngine {
       peak = a > peak ? a : peak * peakFall;
     }
     this.peak = peak;
+  }
+
+  chorusTap(d) {
+    let pos = this.cW - d; if (pos < 0) pos += CHO_N;
+    const i = Math.floor(pos), f = pos - i, a = this.cBuf[i & (CHO_N - 1)], b = this.cBuf[(i + 1) & (CHO_N - 1)];
+    return a + (b - a) * f;
+  }
+
+  synthLfo(n) {
+    const p = this.p, inc = map.lfoHz(p.lfoRate) / this.sr, dl = map.lfoDelayS(p.lfoDelay) * this.sr;
+    for (let j = 0; j < n; j++) {
+      this.slfo += inc; if (this.slfo >= 1) this.slfo -= 1;
+      const tri = this.slfo < 0.5 ? 4 * this.slfo - 1 : 3 - 4 * this.slfo;
+      const amt = dl > 1 ? Math.min(1, this.slfoAge / dl) : 1;
+      this.slfoAge++;
+      this.lfoBuf[j] = tri * amt;
+    }
+  }
+
+  renderSynth(vo, outL, outR, off, n) {
+    const p = this.p, sr = this.sr;
+    const aInc = 1 / (map.attackS(p.attack) * sr), dMul = Math.exp(-1 / (map.decayS(p.decay) * sr * 0.3));
+    const rMul = Math.exp(-1 / (map.decayS(p.release) * sr * 0.3)), gMul = Math.exp(-1 / (0.004 * sr));
+    const sus = p.sustain, gateMode = p.vca > 0.5;
+    const saw = p.wSaw > 0.5 ? 1 : 0, pul = p.wPulse > 0.5 ? 1 : 0, subL = p.sub, noi = p.noise;
+    const pwLfo = p.pwmSrc < 0.5, pwA = p.pw;
+    const k = 4.1 * p.reso, comp = 1 + 0.5 * k;
+    const base = 10 * p.cutoff + p.kybd * (vo.note - 60) / 12;
+    const eA = p.envAmt * 8, lA = p.lfoAmt * 3, fMax = 0.45 * sr;
+    const dt = vo.dt;
+    for (let j = 0; j < n; j++) {
+      // envelope
+      if (vo.released) { vo.env *= rMul; vo.gate *= gMul; }
+      else if (vo.stage === 0) { vo.env += aInc; if (vo.env >= 1) { vo.env = 1; vo.stage = 1; } }
+      else vo.env = sus + (vo.env - sus) * dMul;
+      const lfo = this.lfoBuf[j];
+      // oscillator
+      const t = vo.ph;
+      let x = 0;
+      if (saw) x += 2 * t - 1 - blep(t, dt);
+      if (pul) {
+        const w = 0.5 - 0.45 * pwA * (pwLfo ? 0.5 + 0.5 * lfo : 1);
+        let t2 = t - w; if (t2 < 0) t2 += 1;
+        x += (t < w ? 1 : -1) + blep(t, dt) - blep(t2, dt);
+      }
+      if (subL > 0) {
+        let sq = vo.sub;                                  // square an octave down: flips at every wrap
+        if (t < dt) sq += vo.sub * blep(t, dt); else if (t > 1 - dt) sq += -vo.sub * blep(t, dt);
+        x += subL * sq;
+      }
+      if (noi > 0) { this.rng = (Math.imul(this.rng, 1664525) + 1013904223) >>> 0; x += noi * (this.rng / 2147483648 - 1); }
+      vo.ph += dt; if (vo.ph >= 1) { vo.ph -= 1; vo.sub = -vo.sub; }
+      // filter cutoff, every 4 samples
+      if ((vo.cnt++ & 3) === 0) {
+        let fc = 20 * Math.pow(2, base + eA * vo.env + lA * lfo);
+        if (fc > fMax) fc = fMax;
+        const g = Math.tan(Math.PI * fc / sr);
+        vo.G = g / (1 + g);
+      }
+      const G = vo.G, B = 1 - G, G2 = G * G, G4 = G2 * G2;
+      const S = B * (G2 * G * vo.f1 + G2 * vo.f2 + G * vo.f3 + vo.f4);
+      const y4 = (G4 * x * 0.5 + S) / (1 + k * G4);
+      const u = Math.tanh(x * 0.5 - k * y4);
+      let v1 = (u - vo.f1) * G, y = v1 + vo.f1; vo.f1 = y + v1;
+      v1 = (y - vo.f2) * G; y = v1 + vo.f2; vo.f2 = y + v1;
+      v1 = (y - vo.f3) * G; y = v1 + vo.f3; vo.f3 = y + v1;
+      v1 = (y - vo.f4) * G; y = v1 + vo.f4; vo.f4 = y + v1;
+      let out = y * comp * (gateMode ? vo.gate : vo.env) * vo.velGain * 0.35;
+      if (vo.kill > 0) { out *= vo.kill / (0.005 * sr); if (--vo.kill === 0) { vo.on = false; outL[off + j] += out; outR[off + j] += out; return; } }
+      outL[off + j] += out; outR[off + j] += out;
+    }
+    if (vo.released && (gateMode ? vo.gate : vo.env) < 1e-4 && vo.kill === 0) vo.on = false;
   }
 
   renderModel(vo, outL, outR, off, n) {
@@ -391,7 +521,7 @@ class TinesEngine {
   noteLevels(out) {
     for (let i = 0; i < 128; i++) out[i] = 0;
     for (const vo of this.v) if (vo.on && vo.kill === 0) {
-      const lv = vo.released ? 0.25 * vo.rel : 1;
+      const lv = vo.released ? 0.25 * (vo.syn ? vo.env : vo.rel) : 1;
       if (lv > out[vo.note]) out[vo.note] = lv;
     }
     if (this.p.arpOn > 0.5) for (const h of this.held) out[h.n] = Math.max(out[h.n], 0.35);

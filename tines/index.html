@@ -70,6 +70,22 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 .step{width:10px;height:10px;border-radius:50%;background:#3a1c12;box-shadow:inset 0 1px 2px #000;flex:none}
 .step.on{background:#ffd36a;box-shadow:0 0 8px #ffd36a}
 .arpBody.off{opacity:.55}
+.panel.hide{display:none!important}
+.sgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:6px 14px}
+.grp{display:flex;flex-direction:column;gap:4px;padding-top:4px;border-top:1px solid rgba(0,0,0,.18)}
+.grp h3{margin:0;font:400 7.5px/1 Michroma,sans-serif;letter-spacing:.2em;opacity:.6}
+#pSynth .knob canvas{--ks:46px}#pSynth .knob.big canvas{--kb2:64px}
+#pSynth .seg button{height:24px}
+.bank{display:flex;align-items:center;gap:4px;flex:none}
+.pname{height:28px;min-width:120px;max-width:190px;padding:0 10px;border:0;border-radius:4px;background:#1a1714;color:#ffb37a;font:600 12px/1 Inter;letter-spacing:.02em;cursor:pointer;box-shadow:inset 0 2px 4px #000,0 1px 0 #fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 0 6px rgba(255,140,80,.5)}
+.arrow{width:28px;height:28px;border:0;border-radius:14px;background:#2b2b29;color:#d9d4c8;font-size:10px;cursor:pointer;box-shadow:inset 0 1px 2px #000}
+.menu{position:absolute;z-index:6;top:62px;left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 20px));max-height:min(70vh,560px);overflow:auto;border-radius:8px;background:#1d1a17;color:#efe6d6;box-shadow:0 18px 40px rgba(0,0,0,.7),inset 0 0 0 1px rgba(255,255,255,.06);padding:8px}
+.menu h4{margin:10px 8px 4px;font:400 8px/1 Michroma,sans-serif;letter-spacing:.2em;color:#ff9a66}
+.menu .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px}
+.menu button{height:38px;border:0;border-radius:5px;background:#2a2622;color:inherit;font:500 13px/1 Inter;text-align:left;padding:0 10px;cursor:pointer}
+.menu button.cur{background:linear-gradient(#f3efe5,#d7cfbd);color:#1b1712}
+.menu button.add{color:#ffb37a}
+.menu p{margin:6px 8px;font-size:12px;opacity:.7}
 
 /* keyboard */
 .kbwrap{flex:1 1 auto;min-height:120px;display:flex;flex-direction:column;gap:6px}
@@ -88,6 +104,9 @@ input[type=file]{display:none}
 /* sizes */
 @media (max-width:899px){
   .tabs{display:flex}
+  .panels .panel{max-height:42vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .sgrid{grid-template-columns:minmax(0,1fr)}
+  .plate{flex-wrap:wrap;row-gap:6px}
   .panels{grid-template-columns:1fr}
   .panels .panel{display:none}
   .panels .panel.show{display:flex}
@@ -98,6 +117,9 @@ input[type=file]{display:none}
   .name b{font-size:17px}
   .chip{padding:0 8px;font-size:7px}
   .chip .t{display:none}
+  .chips{flex-wrap:wrap;width:100%;justify-content:flex-end;row-gap:6px}
+  .bank{order:3;width:100%;justify-content:center}
+  .pname{flex:1;max-width:none}
   .knob canvas{--ks:52px}
   .knob.big canvas{--kb2:78px}
   .krow{gap:0;flex-wrap:wrap;row-gap:6px}
@@ -117,6 +139,9 @@ input[type=file]{display:none}
   .panel{padding:6px 12px;gap:4px}.panel h2{display:none}
   .knob canvas{--ks:44px}.knob.big canvas{--kb2:58px}
   .knob span{font-size:9.5px}
+  .panels .panel{max-height:46vh;overflow-y:auto}
+  .sgrid{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}
+  .pname{min-width:90px}
   .hint{display:none}
   .kbbar .lamp,.mini{height:26px}
 }
@@ -128,7 +153,7 @@ input[type=file]{display:none}
     <div class="name"><b>TINES</b><span>ELECTRIC PIANO &middot; BREAKGLASS STUDIOS &middot; MONTR&#xC9;AL</span></div>
     <div class="chips">
       <a class="chip" href="../" aria-label="All Breakglass demos" style="text-decoration:none"><span>‹ ALL</span></a>
-      <button class="chip" id="srcChip" title="Sound source"><i></i><span id="srcTxt">MODEL</span></button>
+      <div class="bank"><button class="chip" id="bankBtn" title="Sound bank"><i></i><span id="bankTxt">TINES</span></button><button class="arrow" id="prevP" aria-label="Previous sound">&#9664;</button><button class="pname" id="presetBtn" title="Choose a sound">Classic</button><button class="arrow" id="nextP" aria-label="Next sound">&#9654;</button></div>
       <button class="chip" id="midiChip" title="MIDI input"><i></i><span class="t">MIDI</span></button>
       <div class="leds" id="leds" aria-label="Output level"></div>
     </div>
@@ -140,15 +165,31 @@ input[type=file]{display:none}
     <section class="alu panel show" id="pSound"><i class="screw s1"></i><i class="screw s2"></i><i class="screw s3"></i><i class="screw s4"></i>
       <h2>SOUND</h2>
       <div class="krow" id="soundKnobs"></div>
-      <div class="row"><span class="lbl">VIBRATO</span><div class="seg" id="vibMode"><button data-v="0">STEREO PAN</button><button data-v="1">TREMOLO</button></div></div>
+      <div class="row"><span class="lbl">VIBRATO</span><div class="seg" data-k="vibMode"><button data-v="0">STEREO PAN</button><button data-v="1">TREMOLO</button></div></div>
+      <div class="row"><span class="lbl">CHORUS</span><div class="seg" data-k="chorus"><button data-v="0">OFF</button><button data-v="1">I</button><button data-v="2">II</button><button data-v="3">I+II</button></div></div>
+    </section>
+    <section class="alu panel show hide" id="pSynth"><i class="screw s1"></i><i class="screw s2"></i><i class="screw s3"></i><i class="screw s4"></i>
+      <h2>POLY SYNTH</h2>
+      <div class="sgrid">
+        <div class="grp"><h3>OSCILLATOR</h3><div class="krow" id="kOsc"></div>
+          <div class="seg"><button id="wSaw" class="lampSeg">SAW</button><button id="wPulse" class="lampSeg">PULSE</button></div>
+          <div class="seg" data-k="pwmSrc"><button data-v="0">PWM: LFO</button><button data-v="1">MANUAL</button></div></div>
+        <div class="grp"><h3>FILTER</h3><div class="krow" id="kFilt"></div>
+          <div class="row"><span class="lbl">HIGH-PASS</span><div class="seg" data-k="hpf"><button data-v="0">0</button><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></div></div></div>
+        <div class="grp"><h3>LFO</h3><div class="krow" id="kLfo"></div></div>
+        <div class="grp"><h3>ENVELOPE</h3><div class="krow" id="kEnv"></div>
+          <div class="row"><span class="lbl">AMP</span><div class="seg" data-k="vca"><button data-v="0">ENVELOPE</button><button data-v="1">GATE</button></div></div></div>
+      </div>
+      <div class="row"><span class="lbl">CHORUS</span><div class="seg" data-k="chorus"><button data-v="0">OFF</button><button data-v="1">I</button><button data-v="2">II</button><button data-v="3">I+II</button></div></div>
+      <div class="krow" id="kSynOut"></div>
     </section>
     <section class="alu panel" id="pArp"><i class="screw s1"></i><i class="screw s2"></i><i class="screw s3"></i><i class="screw s4"></i>
       <h2>ARPEGGIATOR</h2>
       <div class="arpTop"><button class="lamp" id="arpOn" aria-pressed="false"><i></i>ARP</button><button class="lamp" id="arpLatch" aria-pressed="false"><i></i>LATCH</button><span class="step" id="stepLed"></span></div>
       <div class="arpBody" id="arpBody">
-        <div class="row" style="margin-top:6px"><span class="lbl">MODE</span><div class="seg" id="arpMode"><button data-v="0">UP</button><button data-v="1">DOWN</button><button data-v="2">UP/DN</button><button data-v="3">RAND</button><button data-v="4" title="In the order you played them">ORDER</button><button data-v="5">CHORD</button></div></div>
-        <div class="row" style="margin-top:4px"><span class="lbl">RATE</span><div class="seg" id="arpRate"><button data-v="0">1/4</button><button data-v="1">1/8</button><button data-v="2">1/8T</button><button data-v="3">1/16</button><button data-v="4">1/16T</button><button data-v="5">1/32</button></div></div>
-        <div class="row" style="margin-top:4px"><span class="lbl">OCTAVES</span><div class="seg" id="arpOct"><button data-v="0">1</button><button data-v="1">2</button><button data-v="2">3</button><button data-v="3">4</button></div></div>
+        <div class="row" style="margin-top:6px"><span class="lbl">MODE</span><div class="seg" data-k="arpMode"><button data-v="0">UP</button><button data-v="1">DOWN</button><button data-v="2">UP/DN</button><button data-v="3">RAND</button><button data-v="4" title="In the order you played them">ORDER</button><button data-v="5">CHORD</button></div></div>
+        <div class="row" style="margin-top:4px"><span class="lbl">RATE</span><div class="seg" data-k="arpRate"><button data-v="0">1/4</button><button data-v="1">1/8</button><button data-v="2">1/8T</button><button data-v="3">1/16</button><button data-v="4">1/16T</button><button data-v="5">1/32</button></div></div>
+        <div class="row" style="margin-top:4px"><span class="lbl">OCTAVES</span><div class="seg" data-k="arpOct"><button data-v="0">1</button><button data-v="1">2</button><button data-v="2">3</button><button data-v="3">4</button></div></div>
         <div class="krow" id="arpKnobs" style="margin-top:4px"></div>
       </div>
     </section>
@@ -166,6 +207,7 @@ input[type=file]{display:none}
     <div class="kbd" id="kbd"><canvas id="kbCv"></canvas></div>
     <p class="hint" id="hint">Play near the front of a key for loud, near the back for soft. Slide across the keys to glide.</p>
   </div>
+  <div class="menu" id="menu" hidden></div>
   <input type="file" id="files" multiple accept="audio/*,.wav,.aif,.aiff,.flac" webkitdirectory>
   <div id="start"><button id="startBtn">TAP TO PLAY</button></div>
 </div>
@@ -177,7 +219,10 @@ input[type=file]{display:none}
 // Sound sources:
 //   Model:    a modelled tine (placeholder until the real multisamples are loaded).
 //   Recorded: multisamples, one file per note per velocity layer, crossfaded by velocity.
-// Then: tone (tilt EQ), drive (preamp), vibrato (stereo pan or tremolo), volume, soft limiter.
+//   Poly:     an 80s-style poly synth voice: one oscillator (saw, pulse with PWM, sub, noise),
+//             4-pole resonant low-pass with envelope / LFO / key follow, ADSR, VCA by envelope or gate.
+// Then: tone (tilt EQ), drive (preamp), high-pass, chorus (I, II, I+II), vibrato (stereo pan or tremolo),
+// volume, soft limiter.
 //
 // All knob parameters are 0..1 positions, mapped here, exactly like Spring and Echo.
 
@@ -198,7 +243,19 @@ const map = {
   driveGain: v => 1 + 15 * v * v,
   feelExp: v => Math.pow(2, (0.5 - v) * 2),
   barkK: v => 1.0 + 3.2 * v,
+  attackS: v => 0.001 * Math.pow(2, v * 11.5),
+  decayS: v => 0.002 * Math.pow(2, v * 12),
+  lfoHz: v => 0.1 * Math.pow(2, v * 7),
+  lfoDelayS: v => 2.5 * v * v,
 };
+const HPF_HZ = [0, 90, 220, 500];
+const CHO_HZ = [0, 0.513, 0.863, 9.75], CHO_MS = [0, 1.7, 2.1, 0.35];
+const CHO_N = 4096;
+function blep(t, dt) {
+  if (t < dt) { t /= dt; return t + t - t * t - 1; }
+  if (t > 1 - dt) { t = (t - 1) / dt; return t * t + t + t + 1; }
+  return 0;
+}
 
 function Voice() {
   this.on = false; this.note = 0; this.vel = 0; this.age = 0;
@@ -211,6 +268,9 @@ function Voice() {
   this.keyGain = 1; this.rel = 1; this.relMul = 1; this.relRate = 1;
   // recorded mode
   this.zA = null; this.zB = null; this.wA = 0; this.wB = 0; this.pos = 0; this.inc = 0; this.sGain = 1;
+  // poly synth
+  this.syn = false; this.ph = 0; this.dt = 0; this.sub = 1; this.env = 0; this.stage = 0; this.gate = 1;
+  this.f1 = 0; this.f2 = 0; this.f3 = 0; this.f4 = 0; this.G = 0; this.cnt = 0; this.velGain = 1;
 }
 
 class TinesEngine {
@@ -218,7 +278,10 @@ class TinesEngine {
     this.sr = sr;
     this.v = []; for (let i = 0; i < MAXV; i++) this.v.push(new Voice());
     this.p = { volume: 2 / 3, tone: 0.5, bark: 0.4, drive: 0.15, vibRate: 0.45, vibDepth: 0.35, vibMode: 0, feel: 0.5,
-               arpOn: 0, arpMode: 0, arpRate: 3, arpOct: 0, arpGate: 0.5, arpSwing: 0, arpLatch: 0, tempo: 120, source: 0 };
+               arpOn: 0, arpMode: 0, arpRate: 3, arpOct: 0, arpGate: 0.5, arpSwing: 0, arpLatch: 0, tempo: 120, source: 0,
+               engine: 0, wSaw: 1, wPulse: 0, pw: 0.3, pwmSrc: 0, sub: 0, noise: 0, cutoff: 0.6, reso: 0.15, envAmt: 0.3,
+               lfoAmt: 0, kybd: 0.5, hpf: 0, attack: 0.05, decay: 0.4, sustain: 0.6, release: 0.35, vca: 0,
+               lfoRate: 0.4, lfoDelay: 0, chorus: 0 };
     this.ageCounter = 0; this.rng = 22222;
     this.sustain = false;
     // smoothed
@@ -234,6 +297,10 @@ class TinesEngine {
     this.host = { playing: false, ppq: 0, bpm: 120 }; this.hostLastIdx = -1; this.hostNextIdx = 0;
     // recorded zones: zones[note] = sorted array of layers [{L, R, sr, root}]
     this.zones = null; this.zoneMap = null;
+    // poly synth: shared LFO (triangle) with delay, high-pass, chorus
+    this.slfo = 0; this.slfoAge = 0; this.lfoBuf = new Float64Array(1024);
+    this.hpL = 0; this.hpR = 0; this.sHp = 0;
+    this.cBuf = new Float64Array(CHO_N); this.cW = 0; this.cPh = 0; this.sCho = 0;
     this.snap();
   }
 
@@ -241,6 +308,7 @@ class TinesEngine {
     const p = this.p;
     this.sVol = Math.pow(10, map.volumeDb(p.volume) / 20); this.sTone = map.toneDb(p.tone);
     this.sDrive = map.driveGain(p.drive); this.sDepth = p.vibDepth; this.sMode = p.vibMode > 0.5 ? 1 : 0;
+    this.sCho = (p.chorus | 0) > 0 ? 1 : 0;
   }
 
   setParam(k, val) {
@@ -307,7 +375,7 @@ class TinesEngine {
 
   releaseVoice(vo) { vo.released = true; vo.held = false; vo.sustained = false; vo.relMul = vo.relRate; }
 
-  level(vo) { return (vo.af + vo.as + vo.a2) * vo.amp * vo.rel; }
+  level(vo) { return vo.syn ? vo.env * vo.gate : (vo.af + vo.as + vo.a2) * vo.amp * vo.rel; }
 
   allocVoice() {
     let active = 0, free = null;
@@ -357,8 +425,20 @@ class TinesEngine {
     vo.rel = 1; vo.relMul = 1;
     const Trel = n >= 94 ? 1.0 : 0.05 + 0.12 * (1 - kt); // the top keys have no dampers
     vo.relRate = Math.exp(-1 / (Trel * sr));
-    vo.zA = null; vo.zB = null;
-    if (this.p.source > 0.5 && this.zoneMap) this.setupSample(vo, n, v);
+    vo.zA = null; vo.zB = null; vo.syn = false;
+    if (this.p.engine > 0.5) this.setupSynth(vo, n, v);
+    else if (this.p.source > 0.5 && this.zoneMap) this.setupSample(vo, n, v);
+  }
+
+  setupSynth(vo, n, v) {
+    // the LFO delay restarts when a note starts from silence
+    let any = false;
+    for (const o of this.v) if (o !== vo && o.on && o.syn && !o.released && o.kill === 0) any = true;
+    if (!any) this.slfoAge = 0;
+    vo.syn = true; vo.ph = 0; vo.dt = noteHz(n) / this.sr; vo.sub = 1;
+    vo.env = 0; vo.stage = 0; vo.gate = 1;
+    vo.f1 = 0; vo.f2 = 0; vo.f3 = 0; vo.f4 = 0; vo.cnt = 0;
+    vo.velGain = 0.55 + 0.45 * v;
   }
 
   // ---------- recorded multisamples ----------
@@ -461,7 +541,7 @@ class TinesEngine {
   process(outL, outR, n) {
     let i = 0;
     while (i < n) {
-      let chunk = n - i;
+      let chunk = Math.min(n - i, 1024);
       if (this.arpRunning && this.arpWait < chunk) chunk = this.arpWait;
       for (const a of this.arpNotes) if (a.left > 0 && a.left < chunk) chunk = a.left;
       if (chunk > 0) { this.render(outL, outR, i, chunk); i += chunk; }
@@ -481,14 +561,21 @@ class TinesEngine {
   render(outL, outR, off, n) {
     const sr = this.sr, p = this.p;
     for (let j = 0; j < n; j++) { outL[off + j] = 0; outR[off + j] = 0; }
+    let anySyn = false;
+    for (const vo of this.v) if (vo.on && vo.syn) anySyn = true;
+    if (anySyn) this.synthLfo(n);
     for (const vo of this.v) if (vo.on) {
-      if (vo.zA) this.renderSample(vo, outL, outR, off, n);
+      if (vo.syn) this.renderSynth(vo, outL, outR, off, n);
+      else if (vo.zA) this.renderSample(vo, outL, outR, off, n);
       else this.renderModel(vo, outL, outR, off, n);
     }
     // FX
     const tVol = Math.pow(10, map.volumeDb(p.volume) / 20), tTone = map.toneDb(p.tone), tDrive = map.driveGain(p.drive);
     const tDepth = p.vibDepth, tMode = p.vibMode > 0.5 ? 1 : 0, k1 = this.k1;
     const lfoInc = map.vibHz(p.vibRate) / sr;
+    const hpHz = HPF_HZ[p.hpf | 0] || 0, tHp = hpHz > 0 ? 1 : 0, hpC = 1 - Math.exp(-2 * Math.PI * (hpHz > 0 ? hpHz : 90) / sr);
+    const cm = p.chorus | 0, tCho = cm > 0 ? 1 : 0, cInc = (CHO_HZ[cm] || CHO_HZ[1]) / sr;
+    const cCtr = 0.0032 * sr, cDep = (CHO_MS[cm] || CHO_MS[1]) * 0.001 * sr;
     let peak = this.peak;
     const peakFall = Math.pow(10, -20 / 20 / sr);
     for (let j = 0; j < n; j++) {
@@ -500,6 +587,19 @@ class TinesEngine {
       l = this.lpL * gL + (l - this.lpL) * gH; r = this.lpR * gL + (r - this.lpR) * gH;
       const g = this.sDrive, norm = 1 / Math.pow(g, 0.75);
       l = Math.tanh(g * l) * norm; r = Math.tanh(g * r) * norm;
+      // high-pass (one pole), faded in and out
+      this.sHp += (tHp - this.sHp) * k1;
+      this.hpL += (l - this.hpL) * hpC; this.hpR += (r - this.hpR) * hpC;
+      l -= this.hpL * this.sHp; r -= this.hpR * this.sHp;
+      // chorus: two taps on one delay line, swept in opposite directions by a triangle
+      this.sCho += (tCho - this.sCho) * k1;
+      this.cBuf[this.cW] = 0.5 * (l + r);
+      this.cPh += cInc; if (this.cPh >= 1) this.cPh -= 1;
+      const tri = this.cPh < 0.5 ? 4 * this.cPh - 1 : 3 - 4 * this.cPh;
+      const wl = this.chorusTap(cCtr + cDep * tri), wr = this.chorusTap(cCtr - cDep * tri);
+      this.cW = (this.cW + 1) & (CHO_N - 1);
+      const cw = this.sCho * 0.7;
+      l = l * (1 - cw * 0.3) + wl * cw; r = r * (1 - cw * 0.3) + wr * cw;
       this.lfo += lfoInc; if (this.lfo >= 1) this.lfo -= 1;
       const s = Math.sin(2 * Math.PI * this.lfo), d = this.sDepth;
       const th = Math.PI / 4 * (1 + d * s);
@@ -512,6 +612,78 @@ class TinesEngine {
       peak = a > peak ? a : peak * peakFall;
     }
     this.peak = peak;
+  }
+
+  chorusTap(d) {
+    let pos = this.cW - d; if (pos < 0) pos += CHO_N;
+    const i = Math.floor(pos), f = pos - i, a = this.cBuf[i & (CHO_N - 1)], b = this.cBuf[(i + 1) & (CHO_N - 1)];
+    return a + (b - a) * f;
+  }
+
+  synthLfo(n) {
+    const p = this.p, inc = map.lfoHz(p.lfoRate) / this.sr, dl = map.lfoDelayS(p.lfoDelay) * this.sr;
+    for (let j = 0; j < n; j++) {
+      this.slfo += inc; if (this.slfo >= 1) this.slfo -= 1;
+      const tri = this.slfo < 0.5 ? 4 * this.slfo - 1 : 3 - 4 * this.slfo;
+      const amt = dl > 1 ? Math.min(1, this.slfoAge / dl) : 1;
+      this.slfoAge++;
+      this.lfoBuf[j] = tri * amt;
+    }
+  }
+
+  renderSynth(vo, outL, outR, off, n) {
+    const p = this.p, sr = this.sr;
+    const aInc = 1 / (map.attackS(p.attack) * sr), dMul = Math.exp(-1 / (map.decayS(p.decay) * sr * 0.3));
+    const rMul = Math.exp(-1 / (map.decayS(p.release) * sr * 0.3)), gMul = Math.exp(-1 / (0.004 * sr));
+    const sus = p.sustain, gateMode = p.vca > 0.5;
+    const saw = p.wSaw > 0.5 ? 1 : 0, pul = p.wPulse > 0.5 ? 1 : 0, subL = p.sub, noi = p.noise;
+    const pwLfo = p.pwmSrc < 0.5, pwA = p.pw;
+    const k = 4.1 * p.reso, comp = 1 + 0.5 * k;
+    const base = 10 * p.cutoff + p.kybd * (vo.note - 60) / 12;
+    const eA = p.envAmt * 8, lA = p.lfoAmt * 3, fMax = 0.45 * sr;
+    const dt = vo.dt;
+    for (let j = 0; j < n; j++) {
+      // envelope
+      if (vo.released) { vo.env *= rMul; vo.gate *= gMul; }
+      else if (vo.stage === 0) { vo.env += aInc; if (vo.env >= 1) { vo.env = 1; vo.stage = 1; } }
+      else vo.env = sus + (vo.env - sus) * dMul;
+      const lfo = this.lfoBuf[j];
+      // oscillator
+      const t = vo.ph;
+      let x = 0;
+      if (saw) x += 2 * t - 1 - blep(t, dt);
+      if (pul) {
+        const w = 0.5 - 0.45 * pwA * (pwLfo ? 0.5 + 0.5 * lfo : 1);
+        let t2 = t - w; if (t2 < 0) t2 += 1;
+        x += (t < w ? 1 : -1) + blep(t, dt) - blep(t2, dt);
+      }
+      if (subL > 0) {
+        let sq = vo.sub;                                  // square an octave down: flips at every wrap
+        if (t < dt) sq += vo.sub * blep(t, dt); else if (t > 1 - dt) sq += -vo.sub * blep(t, dt);
+        x += subL * sq;
+      }
+      if (noi > 0) { this.rng = (Math.imul(this.rng, 1664525) + 1013904223) >>> 0; x += noi * (this.rng / 2147483648 - 1); }
+      vo.ph += dt; if (vo.ph >= 1) { vo.ph -= 1; vo.sub = -vo.sub; }
+      // filter cutoff, every 4 samples
+      if ((vo.cnt++ & 3) === 0) {
+        let fc = 20 * Math.pow(2, base + eA * vo.env + lA * lfo);
+        if (fc > fMax) fc = fMax;
+        const g = Math.tan(Math.PI * fc / sr);
+        vo.G = g / (1 + g);
+      }
+      const G = vo.G, B = 1 - G, G2 = G * G, G4 = G2 * G2;
+      const S = B * (G2 * G * vo.f1 + G2 * vo.f2 + G * vo.f3 + vo.f4);
+      const y4 = (G4 * x * 0.5 + S) / (1 + k * G4);
+      const u = Math.tanh(x * 0.5 - k * y4);
+      let v1 = (u - vo.f1) * G, y = v1 + vo.f1; vo.f1 = y + v1;
+      v1 = (y - vo.f2) * G; y = v1 + vo.f2; vo.f2 = y + v1;
+      v1 = (y - vo.f3) * G; y = v1 + vo.f3; vo.f3 = y + v1;
+      v1 = (y - vo.f4) * G; y = v1 + vo.f4; vo.f4 = y + v1;
+      let out = y * comp * (gateMode ? vo.gate : vo.env) * vo.velGain * 0.35;
+      if (vo.kill > 0) { out *= vo.kill / (0.005 * sr); if (--vo.kill === 0) { vo.on = false; outL[off + j] += out; outR[off + j] += out; return; } }
+      outL[off + j] += out; outR[off + j] += out;
+    }
+    if (vo.released && (gateMode ? vo.gate : vo.env) < 1e-4 && vo.kill === 0) vo.on = false;
   }
 
   renderModel(vo, outL, outR, off, n) {
@@ -563,7 +735,7 @@ class TinesEngine {
   noteLevels(out) {
     for (let i = 0; i < 128; i++) out[i] = 0;
     for (const vo of this.v) if (vo.on && vo.kill === 0) {
-      const lv = vo.released ? 0.25 * vo.rel : 1;
+      const lv = vo.released ? 0.25 * (vo.syn ? vo.env : vo.rel) : 1;
       if (lv > out[vo.note]) out[vo.note] = lv;
     }
     if (this.p.arpOn > 0.5) for (const h of this.held) out[h.n] = Math.max(out[h.n], 0.35);
@@ -621,8 +793,11 @@ const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
 
 // ---------- state (engine units: knobs 0..1, choices as index, tempo in BPM) ----------
 const DEF = { volume: 2/3, tone: .5, bark: .4, drive: .15, vibRate: .45, vibDepth: .35, vibMode: 0, feel: .5,
-  arpOn: 0, arpMode: 0, arpRate: 3, arpOct: 0, arpGate: .5, arpSwing: 0, arpLatch: 0, tempo: 120, source: 0 };
-const CHOICES = { vibMode: 2, arpOn: 2, arpLatch: 2, source: 2, arpMode: 6, arpRate: 6, arpOct: 4 };
+  arpOn: 0, arpMode: 0, arpRate: 3, arpOct: 0, arpGate: .5, arpSwing: 0, arpLatch: 0, tempo: 120, source: 0,
+  engine: 0, wSaw: 1, wPulse: 0, pw: .3, pwmSrc: 0, sub: 0, noise: 0, cutoff: .6, reso: .15, envAmt: .3, lfoAmt: 0, kybd: .5,
+  hpf: 0, attack: .05, decay: .4, sustain: .6, release: .35, vca: 0, lfoRate: .4, lfoDelay: 0, chorus: 0 };
+const CHOICES = { vibMode: 2, arpOn: 2, arpLatch: 2, source: 2, arpMode: 6, arpRate: 6, arpOct: 4,
+  engine: 2, wSaw: 2, wPulse: 2, pwmSrc: 2, hpf: 4, vca: 2, chorus: 4 };
 const st = { ...DEF };
 const toNorm = (k, v) => k === 'tempo' ? (v - 40) / 200 : CHOICES[k] ? v / (CHOICES[k] - 1) : v;
 const fromNorm = (k, x) => k === 'tempo' ? Math.round(40 + 200 * x) : CHOICES[k] ? Math.round(x * (CHOICES[k] - 1)) : x;
@@ -640,7 +815,25 @@ const KN = {
   arpGate: ['GATE', v => Math.round(5 + 95 * v) + '%'],
   arpSwing:['SWING', pct],
   tempo:   ['TEMPO', v => Math.round(v) + ' BPM'],
+  pw:      ['PWM', pct],
+  sub:     ['SUB', pct],
+  noise:   ['NOISE', pct],
+  cutoff:  ['FREQ', v => hz(20 * Math.pow(2, 10 * v)), true],
+  reso:    ['RES', pct, true],
+  envAmt:  ['ENV', pct],
+  lfoAmt:  ['LFO', pct],
+  kybd:    ['KEYS', pct],
+  attack:  ['A', v => secs(0.001 * Math.pow(2, v * 11.5))],
+  decay:   ['D', v => secs(0.004 * Math.pow(2, v * 12))],
+  sustain: ['S', pct],
+  release: ['R', v => secs(0.004 * Math.pow(2, v * 12))],
+  lfoRate: ['RATE', v => (0.1 * Math.pow(2, v * 7)).toFixed(1) + ' Hz'],
+  lfoDelay:['DELAY', v => secs(2.5 * v * v)],
+  drive2:  ['DRIVE', pct], volume2: ['VOLUME', v => dB(-24 + 36 * v)],
 };
+function hz(f) { return f >= 1000 ? (f / 1000).toFixed(f >= 10000 ? 0 : 1) + ' kHz' : Math.round(f) + ' Hz'; }
+function secs(t) { return t < 1 ? Math.round(t * 1000) + ' ms' : t.toFixed(1) + ' s'; }
+const ALIAS = { drive2: 'drive', volume2: 'volume' };   // a second knob on the synth page for the same parameter
 
 // ---------- the link to the sound: plugin (JUCE web view) or Web Audio ----------
 const B = window.__JUCE__ && window.__JUCE__.backend;
@@ -657,6 +850,8 @@ const sound = {
 };
 const grabbed = new Set();           // controls the user is holding: ignore the host's echo
 function setParam(k, v, quiet) { st[k] = v; if (!quiet) sound.param(k, v); render(k); }
+let edited = false;
+function userEdited() { if (!edited) { edited = true; showPreset(); } }
 
 async function startAudio() {
   if (isPlugin || audioState !== 'off') return;
@@ -697,25 +892,27 @@ function makeKnob(k, parent) {
   knobEls[k] = el;
   let drag = null, lastTap = 0;
   const range = k === 'tempo' ? 200 : 1;
-  const norm = () => k === 'tempo' ? (st.tempo - 40) / 200 : st[k];
-  const set = x => { x = clamp(x, 0, 1); setParam(k, k === 'tempo' ? Math.round(40 + 200 * x) : x); };
+  const pk = ALIAS[k] || k;
+  const norm = () => k === 'tempo' ? (st.tempo - 40) / 200 : st[pk];
+  const set = x => { x = clamp(x, 0, 1); setParam(pk, k === 'tempo' ? Math.round(40 + 200 * x) : x); };
   el.addEventListener('pointerdown', e => {
     e.preventDefault();
     const now = performance.now();
-    if (now - lastTap < 300) { sound.gesture(k, true); set(toNorm(k, DEF[k])); sound.gesture(k, false); lastTap = 0; return; }
+    if (now - lastTap < 300) { sound.gesture(pk, true); set(toNorm(pk, DEF[pk])); sound.gesture(pk, false); lastTap = 0; return; }
     lastTap = now;
     el.setPointerCapture(e.pointerId);
     drag = { id: e.pointerId, y: e.clientY, x: e.clientX, v: norm() };
-    grabbed.add(k); sound.gesture(k, true);
+    grabbed.add(pk); sound.gesture(pk, true);
   });
   el.addEventListener('pointermove', e => {
     if (!drag || e.pointerId !== drag.id) return;
     const fine = e.shiftKey ? 0.25 : 1;
     set(drag.v + ((drag.y - e.clientY) + (e.clientX - drag.x) * 0.5) / 220 * fine);
+    if (SOUND_KEYS.has(pk)) userEdited();
   });
-  const end = e => { if (!drag || e.pointerId !== drag.id) return; drag = null; grabbed.delete(k); sound.gesture(k, false); };
+  const end = e => { if (!drag || e.pointerId !== drag.id) return; drag = null; grabbed.delete(pk); sound.gesture(pk, false); };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
-  el.addEventListener('wheel', e => { e.preventDefault(); sound.gesture(k, true); set(norm() - Math.sign(e.deltaY) * 0.02); sound.gesture(k, false); }, { passive: false });
+  el.addEventListener('wheel', e => { e.preventDefault(); sound.gesture(pk, true); set(norm() - Math.sign(e.deltaY) * 0.02); sound.gesture(pk, false); }, { passive: false });
   el.addEventListener('keydown', e => {
     const d = { ArrowUp: .02, ArrowRight: .02, ArrowDown: -.02, ArrowLeft: -.02 }[e.key];
     if (d) { e.preventDefault(); e.stopPropagation(); set(norm() + d); }
@@ -729,7 +926,8 @@ function drawKnob(k) {
   const dpr = devicePixelRatio || 1, W = Math.round(r.width * dpr);
   if (cv.width !== W) { cv.width = W; cv.height = W; }
   const g = cv.getContext('2d'), c = W / 2, R = W * 0.36;
-  const v = k === 'tempo' ? (st.tempo - 40) / 200 : st[k];
+  const pk = ALIAS[k] || k;
+  const v = k === 'tempo' ? (st.tempo - 40) / 200 : st[pk];
   g.clearRect(0, 0, W, W);
   const a0 = Math.PI * 0.75, a1 = Math.PI * 2.25, a = a0 + (a1 - a0) * v;
   // scale ticks
@@ -756,35 +954,48 @@ function drawKnob(k) {
   // pointer
   g.strokeStyle = '#1b1b1a'; g.lineWidth = Math.max(2, W * 0.04);
   g.beginPath(); g.moveTo(c + Math.cos(a) * rc * .25, c + Math.sin(a) * rc * .25); g.lineTo(c + Math.cos(a) * R * .96, c + Math.sin(a) * R * .96); g.stroke();
-  el.querySelector('span').textContent = KN[k][1](st[k]);
-  el.setAttribute('aria-valuetext', KN[k][1](st[k]));
+  el.querySelector('span').textContent = KN[k][1](st[pk]);
+  el.setAttribute('aria-valuetext', KN[k][1](st[pk]));
 }
 ['tone', 'bark', 'vibDepth', 'vibRate', 'drive', 'feel', 'volume'].forEach(k => makeKnob(k, $('soundKnobs')));
 ['arpGate', 'arpSwing', 'tempo'].forEach(k => makeKnob(k, $('arpKnobs')));
+['pw', 'sub', 'noise'].forEach(k => makeKnob(k, $('kOsc')));
+['cutoff', 'reso', 'envAmt', 'lfoAmt', 'kybd'].forEach(k => makeKnob(k, $('kFilt')));
+['lfoRate', 'lfoDelay'].forEach(k => makeKnob(k, $('kLfo')));
+['attack', 'decay', 'sustain', 'release'].forEach(k => makeKnob(k, $('kEnv')));
+['vibDepth2', 'drive2', 'volume2'].forEach(k => { if (k === 'vibDepth2') { KN.vibDepth2 = ['VIBRATO', pct]; ALIAS.vibDepth2 = 'vibDepth'; } makeKnob(k, $('kSynOut')); });
+const ALIASED = p => Object.keys(ALIAS).filter(a => ALIAS[a] === p);
 
 // segmented switches and lamps
-function bindSeg(id, k) {
-  $(id).querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
-    sound.gesture(k, true); setParam(k, +b.dataset.v); sound.gesture(k, false);
+document.querySelectorAll('.seg[data-k]').forEach(sg => {
+  const k = sg.dataset.k;
+  sg.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    sound.gesture(k, true); setParam(k, +b.dataset.v); sound.gesture(k, false); userEdited();
   }));
-}
-bindSeg('vibMode', 'vibMode'); bindSeg('arpMode', 'arpMode'); bindSeg('arpRate', 'arpRate'); bindSeg('arpOct', 'arpOct');
+});
+['wSaw', 'wPulse'].forEach(k => $(k).addEventListener('click', () => { sound.gesture(k, true); setParam(k, st[k] > .5 ? 0 : 1); sound.gesture(k, false); userEdited(); }));
 function bindLamp(id, k) { $(id).addEventListener('click', () => { sound.gesture(k, true); setParam(k, st[k] > .5 ? 0 : 1); sound.gesture(k, false); }); }
 bindLamp('arpOn', 'arpOn'); bindLamp('arpLatch', 'arpLatch');
 
 function render(k) {
   if (KN[k]) drawKnob(k);
-  const seg = { vibMode: 'vibMode', arpMode: 'arpMode', arpRate: 'arpRate', arpOct: 'arpOct' }[k];
-  if (seg) $(seg).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === st[k]));
+  ALIASED(k).forEach(drawKnob);
+  document.querySelectorAll('.seg[data-k="' + k + '"] button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === st[k]));
+  if (k === 'wSaw' || k === 'wPulse') $(k).setAttribute('aria-pressed', st[k] > .5);
+  if (k === 'engine') showEngine();
   if (k === 'arpOn') { $('arpOn').setAttribute('aria-pressed', st.arpOn > .5); $('arpBody').classList.toggle('off', st.arpOn <= .5); }
   if (k === 'arpLatch') $('arpLatch').setAttribute('aria-pressed', st.arpLatch > .5);
-  if (k === 'source') showSource();
 }
 function renderAll() { Object.keys(st).forEach(render); }
 
 // tabs (small screens)
+function showEngine() {
+  const syn = st.engine > .5;
+  $('pSound').classList.toggle('hide', syn); $('pSynth').classList.toggle('hide', !syn);
+  requestAnimationFrame(() => Object.keys(KN).forEach(drawKnob));
+}
 function tab(which) {
-  $('pSound').classList.toggle('show', which === 'sound'); $('pArp').classList.toggle('show', which === 'arp');
+  $('pSound').classList.toggle('show', which === 'sound'); $('pSynth').classList.toggle('show', which === 'sound'); $('pArp').classList.toggle('show', which === 'arp');
   $('tabSound').setAttribute('aria-pressed', which === 'sound'); $('tabArp').setAttribute('aria-pressed', which === 'arp');
   requestAnimationFrame(() => Object.keys(KN).forEach(drawKnob));
 }
@@ -976,48 +1187,126 @@ function parseSampleName(name) {
   }
   return note === null ? null : { note, layer: layer === null ? 1 : layer };
 }
-let zonesPending = null, zoneInfo = null;
+let zonesPending = null;
+const webBanks = new Map();        // web demo: bank name -> { zones, info }
 async function loadFiles(list) {
-  const files = [...list].filter(f => /\.(wav|aiff?|flac|mp3|m4a|ogg)$/i.test(f.name));
+  const files = [...list].filter(f => /\.(wav|aiff?|flac|mp3|ogg)$/i.test(f.name));
   if (!files.length) { $('hint').textContent = 'No audio files found there.'; return; }
   if (!ctx) await startAudio();
-  const zones = []; const tr = []; let bad = 0, i = 0;
+  const first = files[0].webkitRelativePath || '';
+  let name = (first.includes('/') ? first.split('/')[0] : '') || 'Samples ' + (webBanks.size + 1);
+  const zones = []; let bad = 0, i = 0;
   for (const f of files) {
     const p = parseSampleName(f.name); i++;
     $('hint').textContent = 'Loading samples ' + i + ' / ' + files.length + '…';
     if (!p) { bad++; continue; }
     try {
       const buf = await ctx.decodeAudioData(await f.arrayBuffer());
-      const L = buf.getChannelData(0).slice(), R = buf.numberOfChannels > 1 ? buf.getChannelData(1).slice() : null;
-      zones.push({ note: p.note, layer: p.layer, sr: buf.sampleRate, L, R }); tr.push(L.buffer); if (R) tr.push(R.buffer);
+      zones.push({ note: p.note, layer: p.layer, sr: buf.sampleRate, L: buf.getChannelData(0).slice(), R: buf.numberOfChannels > 1 ? buf.getChannelData(1).slice() : null });
     } catch (e) { bad++; }
   }
-  if (!zones.length) { $('hint').textContent = 'Could not read any of those files as notes. See the naming note in the README.'; return; }
-  // renumber layers per note 1..n so any naming (pp/mf/ff, 1/2/3) maps to soft..hard
+  if (!zones.length) { $('hint').textContent = 'Could not read any of those files as notes. Names need a note and a layer, like A2_v3.wav.'; return; }
   const notes = new Set(zones.map(z => z.note));
-  const layersPerNote = Math.max(...[...notes].map(n => zones.filter(z => z.note === n).length));
-  zoneInfo = { files: zones.length, notes: notes.size, layers: layersPerNote, lo: Math.min(...notes), hi: Math.max(...notes), bad };
-  node.port.postMessage({ t: 'zones', zones }, tr);
-  setParam('source', 1);
-  $('hint').textContent = 'Loaded ' + zones.length + ' samples: ' + notes.size + ' notes, up to ' + layersPerNote + ' velocity layers' + (bad ? ' (' + bad + ' files skipped)' : '') + '.';
+  const info = { files: zones.length, notes: notes.size, layers: Math.max(...[...notes].map(n => zones.filter(z => z.note === n).length)), bad };
+  webBanks.set(name, { zones, info });
+  chooseBank('s:' + name);
+  $('hint').textContent = 'Loaded "' + name + '": ' + info.files + ' samples, ' + info.notes + ' notes, up to ' + info.layers + ' velocity layers' + (bad ? ' (' + bad + ' files skipped)' : '') + '.';
 }
-$('files').addEventListener('change', e => loadFiles(e.target.files));
+$('files').addEventListener('change', e => { loadFiles(e.target.files); e.target.value = ''; });
 
-// plugin: samples live in a folder the plugin reads
-let pluginSamples = null;
-function showSource() {
-  const has = isPlugin ? pluginSamples && pluginSamples.files > 0 : !!zoneInfo;
-  const rec = st.source > .5 && has;
-  $('srcTxt').textContent = rec ? 'RECORDED' : 'MODEL';
-  $('srcChip').classList.toggle('lit', rec);
-  $('srcChip').title = has ? 'Tap to switch between the recorded samples and the modelled tines' : isPlugin ? 'Modelled tines. Tap to open the samples folder.' : 'Modelled tines. Tap to load your own multisamples.';
+// ---------- banks and sounds ----------
+const EP_BASE = { tone: .5, bark: .4, drive: .15, vibRate: .45, vibDepth: .35, vibMode: 0, chorus: 0, hpf: 0 };
+const EP = [
+  ['Classic', {}],
+  ['Bark', { tone: .62, bark: .85, drive: .45, vibDepth: .2 }],
+  ['Mellow', { tone: .3, bark: .15, drive: .08, vibDepth: .25, vibRate: .35 }],
+  ['Suitcase', { tone: .55, bark: .5, drive: .25, vibDepth: .75, vibRate: .55 }],
+  ['Tremolo', { vibMode: 1, vibDepth: .6, vibRate: .6, bark: .45 }],
+  ['Chorus', { chorus: 1, bark: .35, tone: .55, vibDepth: 0 }],
+  ['Dream', { chorus: 2, tone: .42, bark: .2, vibDepth: .3, vibMode: 1, vibRate: .3, hpf: 1 }],
+];
+const SYN_BASE = { wSaw: 1, wPulse: 0, pw: .3, pwmSrc: 0, sub: 0, noise: 0, cutoff: .6, reso: .15, envAmt: .3, lfoAmt: 0, kybd: .5,
+  hpf: 0, attack: .05, decay: .4, sustain: .6, release: .35, vca: 0, lfoRate: .4, lfoDelay: 0, chorus: 0, tone: .5, drive: .1, vibDepth: 0, vibMode: 0, vibRate: .45 };
+const POLYS = [
+  ['Velvet Pad', { wPulse: 1, pw: .5, sub: .3, cutoff: .55, reso: .1, envAmt: .15, attack: .6, decay: .6, sustain: .85, release: .65, chorus: 2, lfoRate: .3 }],
+  ['String Machine', { cutoff: .62, reso: .05, envAmt: .1, attack: .45, sustain: .9, release: .55, chorus: 2, hpf: 1, lfoAmt: .05, lfoRate: .55, lfoDelay: .4 }],
+  ['Brass Section', { cutoff: .42, reso: .15, envAmt: .55, attack: .18, decay: .45, sustain: .7, release: .3, chorus: 1 }],
+  ['Sub Bass', { wSaw: 0, wPulse: 1, pw: 0, pwmSrc: 1, sub: .9, cutoff: .38, reso: .25, envAmt: .35, attack: 0, decay: .35, sustain: .5, release: .15, vca: 1, kybd: .3 }],
+  ['Rubber Bass', { sub: .6, cutoff: .3, reso: .55, envAmt: .55, attack: 0, decay: .38, sustain: .15, release: .18, chorus: 1 }],
+  ['Glass Pluck', { wSaw: 0, wPulse: 1, pw: .6, pwmSrc: 1, cutoff: .45, reso: .45, envAmt: .6, attack: 0, decay: .42, sustain: 0, release: .42, chorus: 2, kybd: .8 }],
+  ['Arp Pluck', { cutoff: .35, reso: .4, envAmt: .6, attack: 0, decay: .3, sustain: 0, release: .3, chorus: 1, kybd: .7 }],
+  ['Square Lead', { wSaw: 0, wPulse: 1, pw: .2, pwmSrc: 1, sub: .3, cutoff: .65, reso: .2, envAmt: .2, sustain: .9, release: .25, vibDepth: .2 }],
+  ['Sweep Pad', { wPulse: 1, pw: .6, cutoff: .35, reso: .6, envAmt: .1, lfoAmt: .5, lfoRate: .25, attack: .5, sustain: .9, release: .6, chorus: 2 }],
+  ['Whirr', { wPulse: 1, pw: .9, lfoRate: .62, sub: .5, cutoff: .62, reso: .1, envAmt: .3, attack: .2, decay: .5, sustain: .8, release: .5, chorus: 3 }],
+  ['Breath Choir', { noise: .25, cutoff: .48, reso: .3, envAmt: .05, attack: .55, sustain: .9, release: .6, hpf: 2, chorus: 2, lfoAmt: .08 }],
+  ['Drawbars', { wSaw: 0, wPulse: 1, pw: 0, pwmSrc: 1, sub: .5, cutoff: .7, reso: 0, envAmt: 0, attack: .02, decay: .3, sustain: 1, release: .12, vca: 1, chorus: 3, vibDepth: .4, vibMode: 1 }],
+];
+const SOUND_KEYS = new Set([...Object.keys(EP_BASE), ...Object.keys(SYN_BASE)]);
+let pluginBanks = [];              // plugin: sample bank names found in the samples folder
+let cur = { bank: 'tines', preset: 0 };
+function banks() {
+  const list = [{ id: 'tines', name: 'TINES', presets: EP }, { id: 'poly', name: 'POLY', presets: POLYS }];
+  const names = isPlugin ? pluginBanks.map(b => b.name) : [...webBanks.keys()];
+  names.forEach(n => list.push({ id: 's:' + n, name: n, presets: EP, rec: true }));
+  return list;
 }
-$('srcChip').addEventListener('click', () => {
-  const has = isPlugin ? pluginSamples && pluginSamples.files > 0 : !!zoneInfo;
-  if (has) { sound.gesture('source', true); setParam('source', st.source > .5 ? 0 : 1); sound.gesture('source', false); return; }
-  if (isPlugin) { emit('openSamples'); $('hint').innerHTML = 'Put the samples in the folder that just opened, then <a id="rescan">load them</a>.'; $('rescan').onclick = () => emit('rescan'); }
+const bankOf = id => banks().find(b => b.id === id) || banks()[0];
+function applyPreset(i) {
+  const b = bankOf(cur.bank), list = b.presets;
+  cur.preset = (i + list.length) % list.length;
+  const vals = { ...(b.id === 'poly' ? SYN_BASE : EP_BASE), ...list[cur.preset][1] };
+  for (const k in vals) if (st[k] !== vals[k]) { sound.gesture(k, true); setParam(k, vals[k]); sound.gesture(k, false); }
+  edited = false; showPreset(); saveMeta();
+}
+function chooseBank(id) {
+  cur.bank = id; const b = bankOf(id);
+  const eng = b.id === 'poly' ? 1 : 0, src = b.rec ? 1 : 0;
+  if (st.engine !== eng) { sound.gesture('engine', true); setParam('engine', eng); sound.gesture('engine', false); }
+  if (b.rec) {
+    const name = id.slice(2);
+    if (isPlugin) emit('loadBank', { name });
+    else { const wb = webBanks.get(name); if (wb) post({ t: 'zones', zones: wb.zones }); }
+  }
+  if (st.source !== src) { sound.gesture('source', true); setParam('source', src); sound.gesture('source', false); }
+  applyPreset(0);
+}
+function showPreset() {
+  const b = bankOf(cur.bank);
+  $('bankTxt').textContent = b.name.length > 12 ? b.name.slice(0, 11) + '…' : b.name.toUpperCase();
+  $('bankBtn').classList.toggle('lit', b.id !== 'tines');
+  $('presetBtn').textContent = (b.presets[cur.preset] || b.presets[0])[0] + (edited ? ' *' : '');
+}
+function saveMeta() { if (isPlugin) emit('meta', { bank: cur.bank, preset: cur.preset }); }
+function addSamples() {
+  closeMenu();
+  if (isPlugin) { emit('openSamples'); $('hint').innerHTML = 'Put a folder of samples in the folder that just opened (one folder per bank), then <a id="rescan">look again</a>.'; $('rescan').onclick = () => emit('rescan'); }
   else $('files').click();
-});
+}
+function openMenu() {
+  const m = $('menu');
+  let h = '';
+  banks().forEach(b => {
+    h += '<h4>' + esc(b.name.toUpperCase()) + (b.rec ? ' &middot; RECORDED' : b.id === 'poly' ? ' &middot; SYNTH' : ' &middot; MODELLED') + '</h4><div class="items">';
+    b.presets.forEach((p, i) => { h += '<button data-b="' + esc(b.id) + '" data-i="' + i + '"' + (b.id === cur.bank && i === cur.preset ? ' class="cur"' : '') + '>' + esc(p[0]) + '</button>'; });
+    h += '</div>';
+  });
+  h += '<h4>YOUR SAMPLES</h4><div class="items"><button class="add" id="addS">+ Add a sample bank…</button></div><p>One folder per bank. File names need a note and a layer, for example A2_v3.wav (middle C is C3).</p>';
+  m.innerHTML = h; m.hidden = false;
+  m.querySelectorAll('button[data-b]').forEach(btn => btn.onclick = () => {
+    const id = btn.dataset.b, i = +btn.dataset.i;
+    if (id !== cur.bank) chooseBank(id);
+    applyPreset(i); closeMenu();
+  });
+  $('addS').onclick = addSamples;
+}
+function closeMenu() { $('menu').hidden = true; }
+function esc(t) { return String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
+$('presetBtn').onclick = e => { e.stopPropagation(); $('menu').hidden ? openMenu() : closeMenu(); };
+$('bankBtn').onclick = e => { e.stopPropagation(); $('menu').hidden ? openMenu() : closeMenu(); };
+$('prevP').onclick = () => applyPreset(cur.preset - 1);
+$('nextP').onclick = () => applyPreset(cur.preset + 1);
+document.addEventListener('pointerdown', e => { if (!$('menu').hidden && !$('menu').contains(e.target) && e.target !== $('presetBtn') && e.target !== $('bankBtn')) closeMenu(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
 
 // ---------- plugin messages ----------
 let hostTempo = 0;
@@ -1034,8 +1323,15 @@ if (isPlugin) {
     requestAnimationFrame(() => emit('ack'));
   });
   B.addEventListener('samples', s => {
-    pluginSamples = s; showSource();
-    $('hint').textContent = s.files ? 'Recorded: ' + s.files + ' samples, ' + s.notes + ' notes, up to ' + s.layers + ' layers.' : 'Modelled tines. Tap MODEL up top to add your own recorded samples.';
+    pluginBanks = s.banks || [];
+    if (s.loaded && s.loaded.files) $('hint').textContent = '"' + s.loaded.name + '": ' + s.loaded.files + ' samples, ' + s.loaded.notes + ' notes, up to ' + s.loaded.layers + ' layers.';
+    showPreset();
+    if (!$('menu').hidden) openMenu();
+  });
+  B.addEventListener('meta', m => {
+    if (m && m.bank) { cur.bank = m.bank; cur.preset = m.preset | 0; }
+    else cur.bank = st.engine > .5 ? 'poly' : 'tines';
+    showPreset();
   });
   $('midiChip').title = 'MIDI comes from your DAW track';
   $('hint').textContent = 'Play from your DAW, a MIDI keyboard, or the keys below (front of a key is loud).';
@@ -1053,7 +1349,7 @@ function layout() { sizeKb(); Object.keys(KN).forEach(drawKnob); }
 if (window.ResizeObserver) new ResizeObserver(() => sizeKb()).observe($('kbd'));
 addEventListener('resize', () => { const c = kb.count; autoCount(); if (Math.abs(c - kb.count) < 2) kb.count = c; layout(); });
 document.fonts && document.fonts.ready.then(layout);
-autoCount(); renderAll(); layout(); requestAnimationFrame(frame);
+autoCount(); renderAll(); showPreset(); layout(); requestAnimationFrame(frame);
 if (isPlugin) emit('ready');
 else if (/iPhone|iPad|Android/i.test(navigator.userAgent)) $('start').style.display = 'flex';
 $('start').onclick = () => { $('start').style.display = 'none'; startAudio(); };
