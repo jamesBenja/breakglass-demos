@@ -76,6 +76,7 @@ body{font:15px/1.4 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transp
 .knob canvas{width:68px;height:68px}.row2{margin-top:8px}.dry{height:42px;margin-top:8px}
 }
 .home{flex:none;height:46px;padding:0 4px;display:flex;align-items:center;color:#9a9286;text-decoration:none;font:400 9px/1 Michroma,sans-serif;letter-spacing:.12em}.home:focus-visible{outline:2px solid #ff4d2e}
+.srcgap{flex:none;width:1px;height:24px;margin:0 2px;background:#3a342c;align-self:center}
 </style>
 </head>
 <body>
@@ -84,12 +85,13 @@ body{font:15px/1.4 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transp
     <a class="home" href="../" aria-label="All Breakglass demos">‹ ALL</a>
     <button class="play" id="play" aria-label="Play"><svg viewBox="0 0 20 20"><path id="pi" d="M5 3l12 7-12 7z" fill="currentColor"/></svg></button>
     <div class="src" id="src">
+      <button id="live" aria-pressed="false">Mic in</button>
+      <label id="yours" aria-pressed="false">Your sound<input type="file" id="file" accept="audio/*,video/*,.mp3,.wav,.wave,.aif,.aiff,.aifc,.m4a,.aac,.caf,.flac,.ogg,.oga,.opus,.mp4,.m4v,.mov,.webm"></label>
+      <i class="srcgap" aria-hidden="true"></i>
       <button data-s="drums" aria-pressed="true">Drums</button>
       <button data-s="guitar">Guitar</button>
       <button data-s="voice">Voice</button>
       <button data-s="snare">Snare</button>
-      <button id="live" aria-pressed="false">Mic in</button>
-      <label id="yours" aria-pressed="false">Your sound<input type="file" id="file" accept="audio/*,video/*,.mp3,.wav,.wave,.aif,.aiff,.aifc,.m4a,.aac,.caf,.flac,.ogg,.oga,.opus,.mp4,.m4v,.mov,.webm"></label>
     </div>
   </div>
   <div class="cab">
