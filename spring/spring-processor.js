@@ -18,7 +18,7 @@ class SpringProc extends AudioWorkletProcessor {
   constructor() {
     super();
     const sr = (this.sr = sampleRate);
-    this.tgt = { amount: 0.55, decayA: 5, decayB: 2, tone: 0.5, push: 0.3, dry: 0, dual: 0, bal: 0.5 };
+    this.tgt = { inGain: 1, outGain: 1, amount: 0.55, decayA: 5, decayB: 2, tone: 0.5, push: 0.3, dry: 0, dual: 0, bal: 0.5 };
     this.cur = { ...this.tgt };
     this.tanks = TANKS.map((t, ti) => t.map((s, si) => ({
       a: s.a, d: s.d * sr, mod: s.mod, x1: new Float32Array(N_AP), y1: new Float32Array(N_AP),
@@ -46,8 +46,9 @@ class SpringProc extends AudioWorkletProcessor {
       c.amount += (t.amount - c.amount) * 0.0015; c.tone += (t.tone - c.tone) * 0.0015;
       c.push += (t.push - c.push) * 0.0015; c.bal += (t.bal - c.bal) * 0.0015;
       c.decayA += (t.decayA - c.decayA) * 0.0008; c.decayB += (t.decayB - c.decayB) * 0.0008;
+      c.inGain += (t.inGain - c.inGain) * 0.0015; c.outGain += (t.outGain - c.outGain) * 0.0015;
       c.dry += (t.dry - c.dry) * 0.004; c.dual += (t.dual - c.dual) * 0.002;
-      const dl = iL ? iL[s] : 0, dr = iR ? iR[s] : 0, mono = (dl + dr) * 0.5;
+      const dl = (iL ? iL[s] : 0) * c.inGain, dr = (iR ? iR[s] : 0) * c.inGain, mono = (dl + dr) * 0.5;
       let k = 0;
       if (this.kick > 0.001) {
         const tt = this.kickT++ / sr;
@@ -101,6 +102,7 @@ class SpringProc extends AudioWorkletProcessor {
       this.lim = pk > this.lim ? pk : this.lim * rel + pk * (1 - rel);
       const gl = this.lim > 0.8 ? 0.8 / this.lim : 1;
       L = Math.tanh(L * gl * 1.1) / 1.1; R = Math.tanh(R * gl * 1.1) / 1.1;
+      L *= c.outGain; R *= c.outGain;
       oL[s] = L; if (oR !== oL) oR[s] = R; this.outE += (L * L + R * R) * 0.5;
       const v0 = w0 * (1 - c.dry), v1 = w1 * (1 - c.dry);
       this.snap[0][this.si] = v0; this.snap[1][this.si] = v1; this.en[0] += v0 * v0; this.en[1] += v1 * v1;

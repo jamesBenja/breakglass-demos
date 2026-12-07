@@ -45,7 +45,8 @@ body{font:15px/1.4 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transp
 .stage{position:relative;width:100%;aspect-ratio:5/3;touch-action:none;cursor:pointer;border-radius:3px;overflow:hidden;background:radial-gradient(90% 80% at 50% 40%,#2a2520,#0d0b09)}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%}
 .panel{padding:12px 10px 14px}
-.amountRow{display:flex;justify-content:center;margin-bottom:6px}
+.amountRow{display:flex;justify-content:center;align-items:center;gap:14px;margin-bottom:6px}
+.knob.gain canvas{width:64px;height:64px}
 .knobs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
 .knob{display:flex;flex-direction:column;align-items:center;gap:3px;touch-action:none;cursor:ns-resize;border-radius:10px;padding:2px 0}
 .knob canvas{width:76px;height:76px}
@@ -73,7 +74,7 @@ body{font:15px/1.4 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transp
 .plate{padding:9px 12px}.plate b{font-size:21px}
 .win{margin:10px 4px}.hint{font-size:11px;margin-top:-2px}
 .panel{padding:8px 8px 10px}.knob.big canvas{width:118px;height:118px}.amountRow{margin-bottom:2px}
-.knob canvas{width:68px;height:68px}.row2{margin-top:8px}.dry{height:42px;margin-top:8px}
+.knob canvas{width:68px;height:68px}.knob.gain canvas{width:58px;height:58px}.amountRow{gap:8px}.row2{margin-top:8px}.dry{height:42px;margin-top:8px}
 }
 .home{flex:none;height:46px;padding:0 4px;display:flex;align-items:center;color:#9a9286;text-decoration:none;font:400 9px/1 Michroma,sans-serif;letter-spacing:.12em}.home:focus-visible{outline:2px solid #ff4d2e}
 .srcgap{flex:none;width:1px;height:24px;margin:0 2px;background:#3a342c;align-self:center}
@@ -111,8 +112,9 @@ body{font:15px/1.4 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transp
 <script>
 {
 const DA=v=>4*Math.pow(7.5,v),DB=v=>1+v*3;   // long: 4 to 30 s, short: 1 to 4 s
-const K=[['amount','AMOUNT',v=>Math.round(v*100)+'%'],['decayA','LONG',v=>DA(v).toFixed(1)+' s'],['decayB','SHORT',v=>DB(v).toFixed(1)+' s'],['tone','TONE',v=>v<.3?'dark':v<.7?'warm':'open'],['push','PUSH',v=>Math.round(v*100)+'%']];
-const DEF={amount:.55,decayA:.6,decayB:.35,tone:.4,push:.2,dual:0,bal:.5,src:'drums'};
+const GDB=v=>-24+36*v,gfmt=v=>{const d=GDB(v);return (d>0.05?'+':d<-0.05?'\u2212':'')+Math.abs(d).toFixed(1)+' dB'};
+const K=[['inGain','IN',gfmt],['amount','AMOUNT',v=>Math.round(v*100)+'%'],['outGain','OUT',gfmt],['decayA','LONG',v=>DA(v).toFixed(1)+' s'],['decayB','SHORT',v=>DB(v).toFixed(1)+' s'],['tone','TONE',v=>v<.3?'dark':v<.7?'warm':'open'],['push','PUSH',v=>Math.round(v*100)+'%']];
+const DEF={inGain:2/3,outGain:2/3,amount:.55,decayA:.6,decayB:.35,tone:.4,push:.2,dual:0,bal:.5,src:'drums'};
 let st={...DEF};
 try{const s=JSON.parse(localStorage.getItem('bg-spring-4')||'null');if(s)st={...DEF,...s,src:(s.src==='file'||s.src==='live')?'drums':s.src}}catch(e){}
 const save=()=>{try{localStorage.setItem('bg-spring-4',JSON.stringify(st))}catch(e){}};
@@ -120,7 +122,7 @@ const $=id=>document.getElementById(id);
 let micStream=null,micNode=null,ctx=null,node=null,srcNode=null,playing=false,bufs={},starting=null,media=null,mediaNode=null,mediaURL=null,dry=false;
 let pts=[new Float32Array(128),new Float32Array(128)],energy=[0,0],kickFlash=0,outRms=0;
 
-function send(){if(node)node.port.postMessage({type:'params',p:{amount:st.amount,decayA:DA(st.decayA),decayB:DB(st.decayB),tone:st.tone,push:st.push,dual:st.dual,bal:st.bal,dry:dry?1:0}})}
+function send(){if(node)node.port.postMessage({type:'params',p:{inGain:Math.pow(10,GDB(st.inGain)/20),outGain:Math.pow(10,GDB(st.outGain)/20),amount:st.amount,decayA:DA(st.decayA),decayB:DB(st.decayB),tone:st.tone,push:st.push,dual:st.dual,bal:st.bal,dry:dry?1:0}})}
 
 // ---------- sources (made in the page) ----------
 function makeBuffers(sr){
@@ -301,7 +303,8 @@ stage.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventD
 
 // ---------- knobs: ivory caps on the metal plate ----------
 const A0=Math.PI*.75,SPAN=Math.PI*1.5;
-K.forEach(([k,l],i)=>{const html='<div class="knob'+(i?'':' big')+'" id="k-'+k+'" role="slider" tabindex="0" aria-label="'+l+'" aria-valuemin="0" aria-valuemax="100"><canvas width="'+(i?140:264)+'" height="'+(i?140:264)+'"></canvas><b>'+l+'</b><span></span></div>';(i?$('knobs'):$('amountRow')).insertAdjacentHTML('beforeend',html)});
+const TOP=['inGain','amount','outGain'];
+K.forEach(([k,l])=>{const big=k==='amount',g=k==='inGain'||k==='outGain';const html='<div class="knob'+(big?' big':g?' gain':'')+'" id="k-'+k+'" role="slider" tabindex="0" aria-label="'+(g?(k==='inGain'?'Input gain':'Output gain'):l)+'" aria-valuemin="0" aria-valuemax="100"><canvas width="'+(big?264:140)+'" height="'+(big?264:140)+'"></canvas><b>'+l+'</b><span></span></div>';(TOP.includes(k)?$('amountRow'):$('knobs')).insertAdjacentHTML('beforeend',html)});
 function drawKnob(k){
   const el=$('k-'+k),cvk=el.querySelector('canvas'),S=cvk.width,c2=cvk.getContext('2d'),v=st[k],f=K.find(x=>x[0]===k)[2],m=S/2,big=k==='amount';
   c2.clearRect(0,0,S,S);
