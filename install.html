@@ -52,6 +52,11 @@ code{font:13px/1.5 ui-monospace,Menlo,monospace;background:#0e0d0c;border:1px so
     <li>In Ableton Live, open <b>Settings &gt; Plug-Ins</b>, turn on <b>Use Audio Units v2</b> and <b>Use VST3 Plug-In System Folders</b>, then press <b>Rescan</b> (hold Option while clicking it for a full rescan). The plugins appear in the browser under <b>Breakglass Studios</b>.</li>
   </ol>
 
+  <h2>STILL BLOCKED?</h2>
+  <p>If macOS says it "could not verify" a plugin, a second copy may be sitting in another plug-in folder, for example <code>/Library/Audio/Plug-Ins/VST</code>. This line lists every Breakglass copy on the Mac, then unblocks and re-signs each one. It asks for your Mac password:</p>
+  <div class="cmd"><pre id="c3">sudo find ~/Library/Audio/Plug-Ins /Library/Audio/Plug-Ins -maxdepth 2 -name 'Breakglass*' -print -exec xattr -dr com.apple.quarantine {} \; -exec codesign --force --deep -s - {} \;</pre><button type="button" data-copy="c3">COPY</button></div>
+  <p class="mute">Then restart Ableton. Keep only one copy of each plugin.</p>
+
   <div class="note">These are early test builds, made from the same sound as the browser demos. If a plugin doesn't show up after a rescan, quit and reopen Live, and run the unblock line again.</div>
 </main>
 <script>
