@@ -27,8 +27,12 @@ header p{margin:14px 0 0;color:#cfc6b8;font-size:14px;max-width:34em}
     repeating-linear-gradient(89.3deg,rgba(0,0,0,0) 0 31px,rgba(40,15,0,.16) 31px 34px,rgba(0,0,0,0) 34px 57px),
     linear-gradient(90deg,#4a2a17,#6e4126 22%,#5d361f 48%,#74472a 71%,#4e2d19);
   box-shadow:inset 0 0 0 2px rgba(255,210,160,.08),inset 0 -14px 26px rgba(0,0,0,.35),0 18px 34px -14px #000;transition:transform .2s}
-.unit:active{transform:scale(.985)}
-.unit:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.btn{display:flex;flex-direction:column;justify-content:center;gap:4px;min-height:56px;padding:8px 12px;border-radius:8px;text-decoration:none;text-align:center;transition:transform .15s}
+.btn:active{transform:scale(.97)}.btn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btn b{font:400 10px/1 Michroma,sans-serif;letter-spacing:.14em}.btn small{font:600 11px/1.2 Inter,sans-serif;opacity:.75}
+.play{background:var(--ink);color:#1b1712}
+.dl{background:linear-gradient(180deg,#ecece8,#c9cac5 45%,#b4b5b0 55%,#d6d6d1);color:var(--engr);box-shadow:inset 0 1px 0 #fff,0 2px 4px rgba(0,0,0,.4)}
 .plate{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:4px;color:var(--engr);position:relative;
   background:linear-gradient(180deg,#ecece8,#c9cac5 45%,#b4b5b0 55%,#d6d6d1);box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(0,0,0,.25),0 2px 4px rgba(0,0,0,.4)}
 .plate b{flex:1;font:400 19px/1 Michroma,sans-serif;letter-spacing:.12em}
@@ -36,7 +40,7 @@ header p{margin:14px 0 0;color:#cfc6b8;font-size:14px;max-width:34em}
 .win{margin-top:10px;border-radius:6px;padding:5px;background:#1a0f08;box-shadow:inset 0 3px 10px #000,0 1px 0 rgba(255,220,180,.15)}
 .win svg{display:block;width:100%;height:auto;border-radius:3px;background:radial-gradient(90% 80% at 50% 40%,#2b2a27,#0e0d0c)}
 .desc{display:flex;align-items:center;gap:10px;margin-top:10px;padding:0 2px}
-.desc span{flex:1;font-size:14px;color:#f3e6d4}.desc .go{flex:none;color:#1b1712;font-size:9px}
+.desc span{flex:1;font-size:14px;color:#f3e6d4}
 .go{flex:none;height:40px;padding:0 16px;border-radius:20px;background:var(--ink);color:#1b1712;font:400 9px/40px Michroma,sans-serif;letter-spacing:.14em}
 .slot{border:1.5px dashed #3a342c;border-radius:10px;padding:22px 16px;text-align:center;color:var(--mute);font-size:13px}
 .slot b{display:block;font:400 10px/1.4 Michroma,sans-serif;letter-spacing:.18em;color:#cfc6b8;margin-bottom:6px}
@@ -54,10 +58,10 @@ footer b{font:400 9px/1 Michroma,sans-serif;letter-spacing:.2em;color:#cfc6b8}
 <main>
   <header>
     <div class="logo">BREAKGLASS<small>STUDIOS · DEMOS</small></div>
-    <p>Playable prototypes of the instruments we're building from the gear at Clark. Pick one, plug in headphones, play it with your own sound or the mic.</p>
+    <p>Playable prototypes of the instruments we're building from the gear at Clark. Play each one right here in your browser, or download it as a plugin for Ableton Live on Mac.</p>
   </header>
 
-  <a class="unit" href="echo/" aria-label="Open Echo, a modelled tape echo">
+  <section class="unit" aria-label="Echo, a modelled tape echo">
     <div class="plate"><b>ECHO</b><i>TAPE ECHO<br>MONTRÉAL</i></div>
     <div class="win"><svg viewBox="0 0 320 120" aria-hidden="true">
       <defs><radialGradient id="rl" cx=".35" cy=".35"><stop offset="0" stop-color="#5a5853"/><stop offset="1" stop-color="#1d1c1a"/></radialGradient></defs>
@@ -69,10 +73,11 @@ footer b{font:400 9px/1 Michroma,sans-serif;letter-spacing:.2em;color:#cfc6b8}
       <rect x="140" y="94" width="12" height="16" rx="5" fill="#d8d7d1"/><rect x="200" y="94" width="12" height="16" rx="5" fill="#d8d7d1"/>
       <rect x="137" y="112" width="18" height="7" rx="2" fill="#ff4d2e"/>
     </svg></div>
-    <div class="desc"><span>Touch the tape to make it warble. Repeats that run away, sound on sound.</span><span class="go">PLAY</span></div>
-  </a>
+    <div class="desc"><span>Touch the tape to make it warble. Repeats that run away, sound on sound.</span></div>
+    <div class="acts"><a class="btn play" href="echo/"><b>PLAY</b><small>in your browser</small></a><a class="btn dl" href="install.html#echo"><b>DOWNLOAD</b><small>VST for Ableton (Mac)</small></a></div>
+  </section>
 
-  <a class="unit" href="spring/" aria-label="Open Spring, a spring reverb">
+  <section class="unit" aria-label="Spring, a spring reverb">
     <div class="plate"><b>SPRING</b><i>SPRING REVERB<br>MONTRÉAL</i></div>
     <div class="win"><svg viewBox="0 0 320 120" aria-hidden="true">
       <rect x="22" y="24" width="5" height="26" fill="#8c8b86"/><rect x="293" y="24" width="5" height="26" fill="#8c8b86"/>
@@ -84,8 +89,9 @@ footer b{font:400 9px/1 Michroma,sans-serif;letter-spacing:.2em;color:#cfc6b8}
       <text x="22" y="16" fill="#f1ece2" fill-opacity=".5" font-family="Michroma,sans-serif" font-size="7" letter-spacing="1">LONG</text>
       <text x="58" y="112" fill="#f1ece2" fill-opacity=".5" font-family="Michroma,sans-serif" font-size="7" letter-spacing="1">SHORT</text>
     </svg></div>
-    <div class="desc"><span>A long, warm two-channel spring. Tap the springs to kick the tank.</span><span class="go">PLAY</span></div>
-  </a>
+    <div class="desc"><span>A long, warm two-channel spring. Tap the springs to kick the tank.</span></div>
+    <div class="acts"><a class="btn play" href="spring/"><b>PLAY</b><small>in your browser</small></a><a class="btn dl" href="install.html#spring"><b>DOWNLOAD</b><small>VST for Ableton (Mac)</small></a></div>
+  </section>
 
   <div class="slot"><b>NEXT ON THE SHELF</b>Captured from the studio's own spring and tape units, and the rooms at Clark.</div>
 

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Install Breakglass plugins</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Michroma&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Same shelf as the menu: dark floor, aluminium plates, engraved headings. A short, calm how-to. */
+:root{--floor:#141210;--ink:#f1ece2;--mute:#9a9286;--engr:#1b1b1a;--acc:#ff4d2e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:radial-gradient(120% 60% at 50% 0%,#24201b,var(--floor));color:var(--ink);min-height:100%;overflow-x:clip}
+body{font:16px/1.55 Inter,system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:max(22px,env(safe-area-inset-top)) 16px max(28px,env(safe-area-inset-bottom))}
+.back{display:inline-block;color:var(--mute);text-decoration:none;font:400 9px/44px Michroma,sans-serif;letter-spacing:.12em}
+h1{font:400 20px/1.2 Michroma,sans-serif;letter-spacing:.1em;margin:4px 0 8px}
+h2{font:400 11px/1.3 Michroma,sans-serif;letter-spacing:.16em;margin:28px 0 10px;color:#cfc6b8}
+p,li{color:#e2d9cb}.mute{color:var(--mute);font-size:14px}
+.dls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 6px}
+.dl{display:flex;flex-direction:column;gap:4px;padding:14px;border-radius:8px;text-decoration:none;color:var(--engr);scroll-margin-top:20px;
+  background:linear-gradient(180deg,#ecece8,#c9cac5 45%,#b4b5b0 55%,#d6d6d1);box-shadow:inset 0 1px 0 #fff,0 2px 4px rgba(0,0,0,.4)}
+.dl b{font:400 15px/1 Michroma,sans-serif;letter-spacing:.12em}.dl small{font:600 12px/1.3 Inter,sans-serif;opacity:.75}
+.dl:target{outline:2px solid var(--acc);outline-offset:3px}.dl:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+ol{padding-left:1.3em}li{margin-bottom:12px}
+code{font:13px/1.5 ui-monospace,Menlo,monospace;background:#0e0d0c;border:1px solid #3a342c;border-radius:4px;padding:1px 5px;overflow-wrap:anywhere}
+.cmd{display:flex;gap:8px;align-items:stretch;margin-top:8px}
+.cmd pre{flex:1;margin:0;padding:10px 12px;background:#0e0d0c;border:1px solid #3a342c;border-radius:6px;overflow-x:auto;font:13px/1.5 ui-monospace,Menlo,monospace;color:#f1ece2}
+.cmd button{flex:none;min-width:64px;border:0;border-radius:6px;background:var(--ink);color:#1b1712;font:400 9px/1 Michroma,sans-serif;letter-spacing:.1em;cursor:pointer}
+.note{margin-top:26px;padding:14px;border:1.5px dashed #3a342c;border-radius:8px;font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="./">‹ ALL DEMOS</a>
+  <h1>DOWNLOAD FOR ABLETON</h1>
+  <p class="mute">Mac only for now: macOS 11 or newer, Apple Silicon and Intel. Each download has the VST3 and Audio Unit versions. Windows comes later.</p>
+  <div class="dls">
+    <a class="dl" id="echo" href="downloads/Breakglass-Echo-mac.zip" download><b>ECHO</b><small>Tape echo · Mac zip</small></a>
+    <a class="dl" id="spring" href="downloads/Breakglass-Spring-mac.zip" download><b>SPRING</b><small>Spring reverb · Mac zip</small></a>
+  </div>
+
+  <h2>INSTALL IN FOUR STEPS</h2>
+  <ol>
+    <li>Double-click the zip. It opens a folder named <code>Breakglass Echo</code> or <code>Breakglass Spring</code>.</li>
+    <li>In Finder, press <b>Shift Command G</b> and go to <code>~/Library/Audio/Plug-Ins/</code>. Copy the <code>.vst3</code> file into the <code>VST3</code> folder and the <code>.component</code> file into the <code>Components</code> folder.</li>
+    <li>These test builds aren't notarized by Apple yet, so macOS blocks them at first. To unblock them, open <b>Terminal</b> and paste this line:
+      <div class="cmd"><pre id="xq">xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/Breakglass* ~/Library/Audio/Plug-Ins/Components/Breakglass*</pre><button type="button" id="copy">COPY</button></div></li>
+    <li>In Ableton Live, open <b>Settings &gt; Plug-Ins</b>, turn on <b>Use Audio Units v2</b> and <b>Use VST3 Plug-In System Folders</b>, then press <b>Rescan</b>. The plugins appear in the browser under <b>Breakglass Studios</b>.</li>
+  </ol>
+
+  <div class="note">These are early test builds, made from the same sound as the browser demos. If a plugin doesn't show up after a rescan, quit and reopen Live, and run the Terminal line again.</div>
+</main>
+<script>
+{
+const b=document.getElementById('copy');
+b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(document.getElementById('xq').textContent);b.textContent='COPIED'}catch(e){b.textContent='SELECT'}setTimeout(()=>b.textContent='COPY',1800)});
+}
+</script>
+</body>
+</html>
