@@ -48,7 +48,7 @@ body{font:15px/1.4 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transp
 .pads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .pad{height:46px;border-radius:6px;border:0;background:linear-gradient(#2e2a25,#1c1915);color:#e8e1d2;font:400 9px/1 Michroma,sans-serif;letter-spacing:.1em;cursor:pointer;position:relative;touch-action:manipulation;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 2px 3px rgba(0,0,0,.5)}
 .pad.sel{background:linear-gradient(#efe6d2,#d2c6ac);color:#1b1712}
-.pad.m{opacity:.45;text-decoration:line-through}
+.pad.m{opacity:.6;text-decoration:line-through;box-shadow:inset 0 0 0 2px var(--acc)}
 .pad i{position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:#3b120b;transition:background .12s}
 .pad i.hit{background:var(--acc);box-shadow:0 0 6px var(--acc);transition:none}
 .vhead{display:flex;align-items:center;gap:8px;padding:0 2px 2px}
@@ -139,13 +139,22 @@ let ctx,bus,shaper,pre,post,comp,running=false,banks={},loaded=0;
 const bpm=()=>Math.round((60+S.g.tempo*120)*2)/2;
 function curve(d){const n=1024,c=new Float32Array(n),k=1+d*8;for(let i=0;i<n;i++){const x=i/(n-1)*2-1;c[i]=Math.tanh(k*x)/Math.tanh(k)}return c}
 function setDrive(){if(!ctx)return;shaper.curve=curve(S.g.drive);pre.gain.value=1+S.g.drive*1.5;post.gain.value=(1/(1+S.g.drive*1.1))*.9}
+let mon,mbuf;
+function buildMaster(){
+  [pre,shaper,post,comp,mon].forEach(n=>{try{n&&n.disconnect()}catch(e){}});
+  pre=ctx.createGain();shaper=ctx.createWaveShaper();shaper.oversample='2x';post=ctx.createGain();
+  comp=ctx.createDynamicsCompressor();comp.threshold.value=-3;comp.knee.value=6;comp.ratio.value=12;comp.attack.value=.002;comp.release.value=.12;
+  mon=ctx.createAnalyser();mon.fftSize=512;mbuf=new Float32Array(512);
+  try{bus.disconnect()}catch(e){}
+  bus.connect(pre);pre.connect(shaper);shaper.connect(post);post.connect(comp);comp.connect(ctx.destination);comp.connect(mon);setDrive();
+}
+function watch(){if(!mon||ctx.state!=='running')return;mon.getFloatTimeDomainData(mbuf);for(let i=0;i<mbuf.length;i+=8){if(!Number.isFinite(mbuf[i])){console.warn('master went bad, rebuilding');buildMaster();return}}}
 function ensure(){
   if(!ctx){
     try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
     ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
-    bus=ctx.createGain();pre=ctx.createGain();shaper=ctx.createWaveShaper();shaper.oversample='2x';post=ctx.createGain();
-    comp=ctx.createDynamicsCompressor();comp.threshold.value=-3;comp.knee.value=6;comp.ratio.value=12;comp.attack.value=.002;comp.release.value=.12;
-    bus.connect(pre);pre.connect(shaper);shaper.connect(post);post.connect(comp);comp.connect(ctx.destination);setDrive();
+        ctx.onstatechange=()=>{if(running&&ctx.state!=='running'&&ctx.state!=='closed')ctx.resume().catch(()=>{})};
+    bus=ctx.createGain();buildMaster();setInterval(watch,500);
     load();
   }
   return ctx.state==='running'?Promise.resolve():ctx.resume();
@@ -162,31 +171,46 @@ function load(){
     }).catch(()=>{$('note').innerHTML='<span class="err">Could not load the '+k+' sounds. Check the connection and reload.</span>'}));
 }
 const voices={};
+function fade(v,t,tc,end){try{v.g.gain.cancelScheduledValues(t);v.g.gain.setTargetAtTime(0,t,tc)}catch(e){}try{v.s.stop(t+end)}catch(e){}}
 function trig(k,t,acc){
   const b=banks[k];if(!b)return;const vs=S.v[k];
-  const prev=voices[k];if(prev){prev.g.gain.cancelScheduledValues(t);prev.g.gain.setTargetAtTime(0,t,.0015);prev.s.stop(t+.02)}
-  if(k==='chat'&&voices.ohat){const o=voices.ohat;o.g.gain.cancelScheduledValues(t);o.g.gain.setTargetAtTime(0,t,.004);o.s.stop(t+.05);voices.ohat=null}
-  const s=ctx.createBufferSource();s.buffer=b[vs.s];const rate=2**((vs.tune-.5)*24/12);s.playbackRate.value=rate;
+  const prev=voices[k];if(prev){fade(prev,t,.0015,.02)}
+  if(k==='chat'&&voices.ohat){fade(voices.ohat,t,.004,.05);voices.ohat=null}
+  if(!(vs.s>=0&&vs.s<b.length))vs.s=Math.min(b.length-1,Math.max(0,vs.s|0));const s=ctx.createBufferSource();s.buffer=b[vs.s];const rate=2**((vs.tune-.5)*24/12);s.playbackRate.value=rate;
   const g=ctx.createGain();const lvl=vs.level**1.6*(acc?1+S.g.accent*.9:1-S.g.accent*.25)*.9;
   g.gain.setValueAtTime(lvl,t);
-  if(vs.decay<.98){const tau=.012+vs.decay**2*.55;g.gain.setTargetAtTime(0,t+.004,tau);s.stop(t+.004+tau*7)}
-  s.connect(g);g.connect(bus);s.start(t);voices[k]={s,g};
-  s.onended=()=>{if(voices[k]&&voices[k].s===s)voices[k]=null};
+  s.connect(g);g.connect(bus);s.start(t);
+  if(vs.decay<.98){const tau=.012+vs.decay**2*.55;g.gain.setTargetAtTime(0,t+.004,tau);s.stop(t+.004+tau*7)}voices[k]={s,g};
+  s.onended=()=>{if(voices[k]&&voices[k].s===s)voices[k]=null;try{s.disconnect();g.disconnect()}catch(e){}};
   flash(k,t);
 }
 // ---------- sequencer ----------
 let step=0,nextT=0,timer=0,queued=null;const vis=[];
+let lastCT=0,stallN=0;
 function sched(){
-  const dur=60/bpm()/4;
-  while(nextT<ctx.currentTime+.12){
+  if(!running)return;
+  if(ctx.state!=='running'){ctx.resume().catch(()=>{});return}
+  const dur=60/bpm()/4,now=ctx.currentTime;
+  if(now===lastCT){if(++stallN>40){stallN=0;ctx.resume().catch(()=>{})}}else stallN=0;lastCT=now;
+  if(nextT<now-.05){nextT=now+.03;vis.length=0;hits.length=0}   // fell behind (tab hidden, clock jump): pick up the beat instead of firing a burst
+  let guard=0;
+  while(nextT<now+.12&&guard++<32){
+    try{
     if(step===0&&queued!==null){S.pat=queued;queued=null;undoStack=[];drawPats();drawGrid();save()}
-    const P=S.pats[S.pat],t=nextT+(step%2?S.g.swing*dur*.42:0),acc=P.acc[step];
-    VO.forEach(k=>{if(P[k][step]&&!S.v[k].m)trig(k,t,acc)});
-    vis.push([t,step]);step=(step+1)%16;nextT+=dur;
+      const P=S.pats[S.pat],t=nextT+(step%2?S.g.swing*dur*.42:0),acc=P.acc[step];
+    VO.forEach(k=>{try{if(P[k][step]&&!S.v[k].m)trig(k,t,acc)}catch(e){console.warn('trig',k,e)}});
+    vis.push([t,step]);
+    }catch(e){console.warn('sched',e)}
+    step=(step+1)%16;nextT+=dur;
   }
 }
-function start(){ensure().then(()=>{if(running)return;running=true;step=0;nextT=ctx.currentTime+.06;sched();timer=setInterval(sched,25);$('play').classList.add('on');$('pi').setAttribute('d','M5 4h10v12H5z');$('play').setAttribute('aria-label','Stop')})}
-function stop(){running=false;clearInterval(timer);vis.length=0;queued=null;drawPats();$('play').classList.remove('on');$('pi').setAttribute('d','M5 3l12 7-12 7z');$('play').setAttribute('aria-label','Play');setNow(-1)}
+let clock=null;
+function tick(on){if(clock){try{clock.postMessage(on?25:0)}catch(e){}}else{clearInterval(timer);if(on)timer=setInterval(sched,25)}}
+try{clock=new Worker(URL.createObjectURL(new Blob(['let i=0;onmessage=e=>{clearInterval(i);if(e.data)i=setInterval(()=>postMessage(0),e.data)}'],{type:'text/javascript'})));clock.onmessage=()=>sched()}catch(e){clock=null}
+setInterval(()=>{if(running)sched()},250);   // backstop if the worker clock ever goes quiet
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ctx&&running)ctx.resume().catch(()=>{})});
+function start(){ensure().then(()=>{if(running)return;running=true;step=0;nextT=ctx.currentTime+.06;sched();tick(1);$('play').classList.add('on');$('pi').setAttribute('d','M5 4h10v12H5z');$('play').setAttribute('aria-label','Stop')})}
+function stop(){running=false;tick(0);vis.length=0;queued=null;drawPats();$('play').classList.remove('on');$('pi').setAttribute('d','M5 3l12 7-12 7z');$('play').setAttribute('aria-label','Play');setNow(-1)}
 $('play').onclick=()=>running?stop():start();
 let nowStep=-1;function setNow(s){if(s===nowStep)return;nowStep=s;document.querySelectorAll('.st.now').forEach(e=>e.classList.remove('now'));if(s>=0)document.querySelectorAll('.st[data-i="'+s+'"]').forEach(e=>e.classList.add('now'))}
 const hits=[];function flash(k,t){hits.push([t,k])}
@@ -202,8 +226,8 @@ $('pads').innerHTML=V.map(([k,l],i)=>'<button class="pad" data-v="'+k+'">'+l+(k!
 let lp=0;
 $('pads').addEventListener('pointerdown',e=>{const b=e.target.closest('.pad');if(!b)return;const k=b.dataset.v;
   if(k!=='acc')ensure().then(()=>trig(k,ctx.currentTime+.005,0));
-  select(k);clearTimeout(lp);lp=setTimeout(()=>{if(k!=='acc'){S.v[k].m^=1;drawVoice();save()}},550)});
-['pointerup','pointercancel','pointerleave'].forEach(ev=>$('pads').addEventListener(ev,()=>clearTimeout(lp)));
+  select(k)});
+$('pads').addEventListener('contextmenu',e=>{const b=e.target.closest('.pad');if(!b||b.dataset.v==='acc')return;e.preventDefault();S.v[b.dataset.v].m^=1;drawVoice();save()});
 function select(k){S.sel=k;drawVoice();document.querySelectorAll('.lane').forEach(l=>l.classList.toggle('sel',l.dataset.v===k));save()}
 $('grid').innerHTML=V.map(([k,l])=>'<div class="lane" data-v="'+k+'"><b data-k="'+k+'">'+l+'</b>'+Array.from({length:16},(_,i)=>'<button class="st'+((i>>2)%2?' g':'')+'" data-i="'+i+'" aria-label="'+l+' step '+(i+1)+'"><small>'+(i+1)+'</small></button>').join('')+'</div>').join('');
 $('grid').addEventListener('pointerdown',e=>{const lb=e.target.closest('.lane>b');if(lb){select(lb.dataset.k);return}
@@ -275,7 +299,7 @@ let taps=[];$('led').onclick=()=>{const t=performance.now();taps=taps.filter(x=>
 // keyboard: space plays, A..K play the eight voices
 addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('.knob'))return;if(e.key===' '&&!e.repeat){e.preventDefault();running?stop():start();return}
   const i=KEYS.indexOf(e.key.toLowerCase());if(i>=0&&!e.repeat&&!e.metaKey&&!e.ctrlKey){ensure().then(()=>trig(VO[i],ctx.currentTime+.003,e.shiftKey?1:0))}});
-function note(){const n=ctx?loaded:fetched;$('note').textContent=n<VO.length?'Loading the modular hits… '+n+'/'+VO.length:'Every sound here is a hit from the Breakglass modular sample library. Hold a pad to mute it. Tap the red readout for tap tempo.'}
+function note(){const n=ctx?loaded:fetched;$('note').textContent=n<VO.length?'Loading the modular hits… '+n+'/'+VO.length:'Every sound here is a hit from the Breakglass modular sample library. MUTE silences the selected voice. Tap the red readout for tap tempo.'}
 note();
 ['touchend','click'].forEach(ev=>document.addEventListener(ev,()=>{ensure()},{passive:true}));
 drawPats();drawVoice();Object.keys(KN).forEach(drawKnob);$('led').textContent=bpm().toFixed(1);
