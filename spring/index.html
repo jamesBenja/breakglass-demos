@@ -86,7 +86,7 @@ body{font:15px/1.4 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transp
       <button data-s="guitar">Guitar</button>
       <button data-s="voice">Voice</button>
       <button data-s="snare">Snare</button>
-      <button id="live" aria-pressed="false">Live in</button>
+      <button id="live" aria-pressed="false">Mic in</button>
       <label id="yours" aria-pressed="false">Your sound<input type="file" id="file" accept="audio/*,video/*,.mp3,.wav,.wave,.aif,.aiff,.aifc,.m4a,.aac,.caf,.flac,.ogg,.oga,.opus,.mp4,.m4v,.mov,.webm"></label>
     </div>
   </div>
@@ -170,21 +170,25 @@ function startSource(){
   srcNode=ctx.createBufferSource();srcNode.buffer=bufs[st.src];srcNode.loop=true;srcNode.connect(node);srcNode.start();
 }
 function markSrc(){document.querySelectorAll('#src [data-s]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===st.src));$('yours').setAttribute('aria-pressed',st.src==='file');$('live').setAttribute('aria-pressed',st.src==='live');if(st.src!=='live')stopMic()}
-function stopMic(){if(micNode){micNode.disconnect();micNode=null}if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null}}
+function stopMic(){if(micNode){micNode.disconnect();micNode=null}if(micStream){$('hint').textContent='Tap the springs to kick the tank.';try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}micStream.getTracks().forEach(t=>t.stop());micStream=null}}
 // live input: the phone mic, or a headset or audio interface plugged into it. Raw signal, no phone-call processing.
 $('live').onclick=async()=>{
   try{await ensure()}catch(e){return}
   if(st.src==='live'&&micStream){setPlaying(!playing);return}
-  const say=t=>{$('status').innerHTML=t};
+  const say=t=>{$('status').innerHTML=t;$('hint').innerHTML=t};
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){say('<span class="err">Live input isn\u2019t available in this browser.</span>');return}
+  // iPhone: the audio session must allow recording BEFORE asking for the mic, or Safari refuses it
+  try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}
+  say('Asking for the microphone\u2026');
   try{
     micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:{ideal:2},latency:{ideal:0}}});
   }catch(err){
+    try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
     const blocked=err&&(err.name==='NotAllowedError'||err.name==='SecurityError');
     say('<span class="err">'+(blocked?'The microphone is blocked here. Allow the mic in Settings \u203a Safari \u203a Microphone. If it\u2019s already allowed, this preview window is blocking it: use the stand-alone version to play live.':'Couldn\u2019t open an input: '+esc(err&&err.message||err))+'</span>');return}
-  try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}
+  if(ctx.state!=='running')try{await ctx.resume()}catch(e){}
   st.src='live';markSrc();setPlaying(true);
-  say('Live input on. Use headphones, or the speaker will feed back into the mic.');
+  say('Mic in. Use headphones, or the speaker will feed back into the mic.');
 };
 
 $('play').onclick=async()=>{try{await ensure()}catch(e){return}setPlaying(!playing)};
