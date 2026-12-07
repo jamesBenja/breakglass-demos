@@ -4,6 +4,8 @@ Playable phone prototypes from Breakglass Studios, served at https://demos.break
 
 - `echo/`: Breakglass Echo, a modelled tape echo
 - `spring/`: Breakglass Spring, a spring reverb
+- `tines/`, `patchwork/`: the instruments
+- `patchbay/`: a patch bay that runs all of them in one audio context on one clock. It loads the other folders' worklets and kit by relative path (`../echo/echo-processor.js`, `../spring/spring-processor.js`, `../tines/tines-processor.js` wrapped with a transport-aware processor, `../patchwork/kit/*.wav`), so those message APIs must stay compatible. Patchwork's sample offsets (`OFF`) are copied into the page: refresh them if the kit changes.
 
 Each folder is a plain page plus its AudioWorklet file, loaded by relative path. No build step.
 Live input needs headphones. To embed on breakglass.ca, the iframe needs `allow="microphone; camera; autoplay"` (camera is for the Tines hand control).

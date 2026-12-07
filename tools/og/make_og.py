@@ -36,12 +36,12 @@ left_menu = """<div class="left"><div class="logo">BREAKGLASS<small>STUDIOS · D
 <p class="head">Four instruments built from the gear at our Montréal studio.</p>
 <p class="sub">Play them in your browser, or get the plugins for Ableton Live.</p>
 <div class="tag">LA SUITE FERA DU BRUIT</div></div>"""
-grid = '<div class="grid">' + ''.join(f'<div class="unit">{p}{w}</div>' for p, w, _ in units.values()) + '</div>'
+grid = '<div class="grid">' + ''.join(f'<div class="unit">{p}{w}</div>' for fx, (p, w, _) in units.items() if fx != 'patchbay') + '</div>'
 pages = {'breakglass-demos': page(f'<div class="card">{left_menu}{grid}</div>')}
 names = {'echo':'Echo','spring':'Spring','tines':'Tines','patchwork':'Patchwork'}
 for fx, (p, w, d) in units.items():
     left = f"""<div class="left"><div class="logo">BREAKGLASS<small>STUDIOS · DEMOS</small></div><div class="rule"></div>
-<p class="head" style="font-size:25px">{d}</p><p class="sub">Play it free in your browser. Plugin for Ableton Live on Mac.</p>
+<p class="head" style="font-size:25px">{d}</p><p class="sub">{'Free in your browser. No install.' if fx == 'patchbay' else 'Play it free in your browser. Plugin for Ableton Live on Mac.'}</p>
 <div class="tag">LA SUITE FERA DU BRUIT</div></div>"""
     pages[fx] = page(f'<div class="card">{left}<div class="solo"><div class="unit">{p}{w}</div></div></div>')
 for name, html in pages.items():
