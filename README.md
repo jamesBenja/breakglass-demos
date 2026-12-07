@@ -7,3 +7,9 @@ Playable phone prototypes from Breakglass Studios, served at https://demos.break
 
 Each folder is a plain page plus its AudioWorklet file, loaded by relative path. No build step.
 Live input needs headphones. To embed on breakglass.ca, the iframe needs `allow="microphone; autoplay"`.
+
+## Link previews
+
+`og/*.jpg` are the 1200x630 share images (menu + one per plugin), made from the menu's own units.
+To rebuild after changing a unit in `index.html`:
+`N=$(python3 tools/og/make_og.py . <folder with Michroma.woff2 and Inter.woff2>) && node tools/og/shot.js og $N`, then convert the PNGs to JPG.
