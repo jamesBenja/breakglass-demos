@@ -17,7 +17,7 @@ main{max-width:560px;margin:0 auto;padding:max(22px,env(safe-area-inset-top)) 16
 h1{font:400 20px/1.2 Michroma,sans-serif;letter-spacing:.1em;margin:4px 0 8px}
 h2{font:400 11px/1.3 Michroma,sans-serif;letter-spacing:.16em;margin:28px 0 10px;color:#cfc6b8}
 p,li{color:#e2d9cb}.mute{color:var(--mute);font-size:14px}
-.dls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 6px}
+.dls{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:18px 0 6px}
 .dl{display:flex;flex-direction:column;gap:4px;padding:14px;border-radius:8px;text-decoration:none;color:var(--engr);scroll-margin-top:20px;
   background:linear-gradient(180deg,#ecece8,#c9cac5 45%,#b4b5b0 55%,#d6d6d1);box-shadow:inset 0 1px 0 #fff,0 2px 4px rgba(0,0,0,.4)}
 .dl b{font:400 15px/1 Michroma,sans-serif;letter-spacing:.12em}.dl small{font:600 12px/1.3 Inter,sans-serif;opacity:.75}
@@ -38,13 +38,14 @@ code{font:13px/1.5 ui-monospace,Menlo,monospace;background:#0e0d0c;border:1px so
   <div class="dls">
     <a class="dl" id="echo" href="downloads/Breakglass-Echo-mac.zip" download><b>ECHO</b><small>Tape echo · Mac zip</small></a>
     <a class="dl" id="spring" href="downloads/Breakglass-Spring-mac.zip" download><b>SPRING</b><small>Spring reverb · Mac zip</small></a>
+    <span class="dl" id="tines" style="opacity:.6"><b>TINES</b><small>Electric piano · building, ready in a few minutes</small></span>
   </div>
 
   <div class="note" style="margin-top:18px;border-color:#ff4d2e;color:#e9dccb"><b style="font:400 9px/1.4 Michroma,sans-serif;letter-spacing:.14em;color:#ff8a70">TEMPORARY WORKAROUND</b><br>These test builds aren't signed by Apple yet, so macOS blocks them until you run one Terminal line (step 4). A signed version is coming and will install with no Terminal at all.</div>
 
   <h2>INSTALL IN FIVE STEPS</h2>
   <ol>
-    <li>Double-click the zip. It opens a folder named <code>Breakglass Echo</code> or <code>Breakglass Spring</code>.</li>
+    <li>Double-click the zip. It opens a folder named after the plugin, for example <code>Breakglass Echo</code>.</li>
     <li>Open <b>Terminal</b> (Applications, Utilities) and paste this line. It makes sure the plugin folders exist and opens them in Finder:
       <div class="cmd"><pre id="c1">mkdir -p ~/Library/Audio/Plug-Ins/VST3 ~/Library/Audio/Plug-Ins/Components &amp;&amp; open ~/Library/Audio/Plug-Ins</pre><button type="button" data-copy="c1">COPY</button></div></li>
     <li>Drag the <code>.vst3</code> file into the <code>VST3</code> folder (not <code>VST</code>), and the <code>.component</code> file into <code>Components</code>.

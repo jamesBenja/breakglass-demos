@@ -33,6 +33,7 @@ header p{margin:14px 0 0;color:#cfc6b8;font-size:14px;max-width:34em}
 .btn b{font:400 10px/1 Michroma,sans-serif;letter-spacing:.14em}.btn small{font:600 11px/1.2 Inter,sans-serif;opacity:.75}
 .play{background:var(--ink);color:#1b1712}
 .soon{opacity:.5;cursor:default}
+.key{cursor:pointer;transition:fill .08s}.key.w.down{fill:#ffd2a0}.key.b.down{fill:#ff4d2e}.win[data-fx=tines]{cursor:default}
 .st.on.lit{fill:#ffd2a0}.st.lit{fill:#5a524a}
 .dl{background:linear-gradient(180deg,#ecece8,#c9cac5 45%,#b4b5b0 55%,#d6d6d1);color:var(--engr);box-shadow:inset 0 1px 0 #fff,0 2px 4px rgba(0,0,0,.4)}
 .plate{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:4px;color:var(--engr);position:relative;
@@ -103,6 +104,15 @@ footer b{font:400 9px/1 Michroma,sans-serif;letter-spacing:.2em;color:#cfc6b8}
     <div class="acts"><a class="btn play" href="spring/"><b>PLAY</b><small>in your browser</small></a><a class="btn dl" href="install.html#spring"><b>DOWNLOAD</b><small>VST for Ableton (Mac)</small></a></div>
   </section>
 
+  <section class="unit" aria-label="Tines, an electric piano">
+    <div class="plate"><b>TINES</b><i>ELECTRIC PIANO<br>MONTRÉAL</i></div>
+    <div class="win" data-fx="tines" role="group" aria-label="Play the keys"><span class="cue">PLAY THE KEYS</span><svg viewBox="0 0 320 120">
+      <rect class="key w" data-n="60" x="30.0" y="30" width="26" height="80" rx="3" fill="#efe9dc" stroke="#1a1714" stroke-width="1.2"/><rect class="key w" data-n="62" x="56.0" y="30" width="26" height="80" rx="3" fill="#efe9dc" stroke="#1a1714" stroke-width="1.2"/><rect class="key w" data-n="64" x="82.0" y="30" width="26" height="80" rx="3" fill="#efe9dc" stroke="#1a1714" stroke-width="1.2"/><rect class="key w" data-n="65" x="108.0" y="30" width="26" height="80" rx="3" fill="#efe9dc" stroke="#1a1714" stroke-width="1.2"/><rect class="key w" data-n="67" x="134.0" y="30" width="26" height="80" rx="3" fill="#efe9dc" stroke="#1a1714" stroke-width="1.2"/><rect class="key w" data-n="69" x="160.0" y="30" width="26" height="80" rx="3" fill="#efe9dc" stroke="#1a1714" stroke-width="1.2"/><rect class="key w" data-n="71" x="186.0" y="30" width="26" height="80" rx="3" fill="#efe9dc" stroke="#1a1714" stroke-width="1.2"/><rect class="key w" data-n="72" x="212.0" y="30" width="26" height="80" rx="3" fill="#efe9dc" stroke="#1a1714" stroke-width="1.2"/><rect class="key w" data-n="74" x="238.0" y="30" width="26" height="80" rx="3" fill="#efe9dc" stroke="#1a1714" stroke-width="1.2"/><rect class="key w" data-n="76" x="264.0" y="30" width="26" height="80" rx="3" fill="#efe9dc" stroke="#1a1714" stroke-width="1.2"/><rect class="key b" data-n="61" x="48.0" y="30" width="16" height="48" rx="2" fill="#1b1916"/><rect class="key b" data-n="63" x="74.0" y="30" width="16" height="48" rx="2" fill="#1b1916"/><rect class="key b" data-n="66" x="126.0" y="30" width="16" height="48" rx="2" fill="#1b1916"/><rect class="key b" data-n="68" x="152.0" y="30" width="16" height="48" rx="2" fill="#1b1916"/><rect class="key b" data-n="70" x="178.0" y="30" width="16" height="48" rx="2" fill="#1b1916"/><rect class="key b" data-n="73" x="230.0" y="30" width="16" height="48" rx="2" fill="#1b1916"/><rect class="key b" data-n="75" x="256.0" y="30" width="16" height="48" rx="2" fill="#1b1916"/>
+    </svg></div>
+    <div class="desc"><span>A warm electric piano with an arpeggiator. Touch keys, or plug in a MIDI keyboard.</span></div>
+    <div class="acts"><a class="btn play" href="tines/"><b>PLAY</b><small>in your browser</small></a><a class="btn dl" href="install.html#tines"><b>DOWNLOAD</b><small>VST for Ableton (Mac)</small></a></div>
+  </section>
+
   <section class="unit" aria-label="Patchwork, a drum machine">
     <div class="plate"><b style="font-size:clamp(14px,4.4vw,19px)">PATCHWORK</b><i>DRUMS<br>MONTRÉAL</i></div>
     <div class="win" data-fx="patchwork" role="button" tabindex="0" aria-label="Tap to play a beat on Patchwork"><span class="cue">TAP TO PLAY</span><svg viewBox="0 0 320 120" aria-hidden="true">
@@ -120,7 +130,7 @@ footer b{font:400 9px/1 Michroma,sans-serif;letter-spacing:.2em;color:#cfc6b8}
 <script>
 {
 // Touch sounds on the menu: the same audio engines as the demos, loaded on the first tap (that tap also unlocks audio on iPhone).
-let ac=null,ready=null,echo=null,spring=null,phrase=null,lvl={echo:0,spring:0,patchwork:0};
+let ac=null,ready=null,echo=null,spring=null,tines=null,phrase=null,lvl={echo:0,spring:0,patchwork:0,tines:0};
 const wins={};document.querySelectorAll('.win[data-fx]').forEach(w=>wins[w.dataset.fx]=w);
 function pluckPhrase(){const sr=ac.sampleRate,b=ac.createBuffer(1,Math.floor(sr*1.6),sr),d=b.getChannelData(0);let seed=5;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647*2-1;
   [[0,64],[.18,67],[.36,71],[.7,76]].forEach(([t,m])=>{const f=440*Math.pow(2,(m-69)/12),N=Math.round(sr/f),buf=new Float32Array(N);for(let i=0;i<N;i++)buf[i]=rnd()*.5;
@@ -128,7 +138,9 @@ function pluckPhrase(){const sr=ac.sampleRate,b=ac.createBuffer(1,Math.floor(sr*
 async function boot(){
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
   ac=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
-  await Promise.all([ac.audioWorklet.addModule('echo/echo-processor.js'),ac.audioWorklet.addModule('spring/spring-processor.js')]);
+  await Promise.all([ac.audioWorklet.addModule('echo/echo-processor.js'),ac.audioWorklet.addModule('spring/spring-processor.js'),ac.audioWorklet.addModule('tines/tines-processor.js')]);
+  tines=new AudioWorkletNode(ac,'tines-processor',{numberOfInputs:0,outputChannelCount:[2]});const tg=ac.createGain();tg.gain.value=.9;tines.connect(tg).connect(ac.destination);
+  tines.port.onmessage=e=>{if(e.data.t==='st')lvl.tines=Math.min(.9,(e.data.pk||0)*1.5)};
   echo=new AudioWorkletNode(ac,'tape-echo',{outputChannelCount:[2]});echo.connect(ac.destination);
   echo.port.postMessage({type:'params',p:{time:.36,repeats:.62,rec:.55,echo:.75,wear:.35,sos:0,dry:0,inGain:1,outGain:.8}});
   spring=new AudioWorkletNode(ac,'spring',{outputChannelCount:[2]});spring.connect(ac.destination);
@@ -172,6 +184,13 @@ function pwStop(){pwOn=false;clearTimeout(pwTimer);pw.classList.remove('held');l
   document.querySelectorAll('.win[data-fx=patchwork] .st').forEach(r=>r.classList.remove('lit'))}
 pw.addEventListener('pointerdown',pwToggle);
 pw.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();pwToggle()}});
+// Tines: the window is a little keyboard; each key plays the real engine
+const tw=wins.tines,held=new Map();
+async function keyOn(r,id){r.classList.add('down');held.set(id,r);try{await audio()}catch(e){return}if(held.get(id)===r)tines.port.postMessage({t:'on',n:+r.dataset.n,v:96})}
+function keyOff(id){const r=held.get(id);if(!r)return;held.delete(id);r.classList.remove('down');if(tines)tines.port.postMessage({t:'off',n:+r.dataset.n})}
+tw.addEventListener('pointerdown',e=>{const r=e.target.closest('.key');if(!r)return;e.preventDefault();tw.setPointerCapture(e.pointerId);keyOn(r,e.pointerId)});
+tw.addEventListener('pointermove',e=>{const cur=held.get(e.pointerId);if(!cur)return;const el=document.elementFromPoint(e.clientX,e.clientY),r=el&&el.closest&&el.closest('.key');if(r&&r!==cur){keyOff(e.pointerId);keyOn(r,e.pointerId)}});
+['pointerup','pointercancel'].forEach(t=>tw.addEventListener(t,e=>keyOff(e.pointerId)));
 }
 </script>
 </body>
