@@ -24,6 +24,7 @@ body{font:15px/1.4 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transp
 .src button,.src label{flex:none;font:600 13px/1 Inter;height:36px;padding:0 12px;border-radius:18px;border:1px solid #3a342c;background:#1f1b17;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;position:relative}
 .src [aria-pressed=true]{background:var(--ink);color:#1b1712;border-color:var(--ink)}
 .src input{position:absolute;inset:0;opacity:0}
+.src .sep{flex:none;width:1px;margin:6px 2px;background:#3a342c}
 .cab{position:relative;border-radius:10px;padding:16px 14px 18px;
   background:
     repeating-linear-gradient(91deg,rgba(0,0,0,.0) 0 7px,rgba(0,0,0,.09) 7px 8px,rgba(0,0,0,0) 8px 19px,rgba(255,220,170,.05) 19px 21px),
@@ -76,12 +77,13 @@ body{font:15px/1.4 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transp
     <a class="home" href="../" aria-label="All Breakglass demos">‹ ALL</a>
     <button class="play" id="play" aria-label="Play"><svg viewBox="0 0 20 20"><path id="pi" d="M5 3l12 7-12 7z" fill="currentColor"/></svg></button>
     <div class="src" id="src">
+      <button data-s="mic" id="micB">Mic in</button>
+      <label id="yours" aria-pressed="false">Your sound<input type="file" id="file" accept="audio/*,video/*,.mp3,.wav,.wave,.aif,.aiff,.aifc,.m4a,.aac,.caf,.flac,.ogg,.oga,.opus,.mp4,.m4v,.mov,.webm"></label>
+      <i class="sep" aria-hidden="true"></i>
       <button data-s="guitar" aria-pressed="true">Guitar</button>
       <button data-s="snare">Snare</button>
       <button data-s="voice">Voice</button>
       <button data-s="drums">Drums</button>
-      <button data-s="mic" id="micB">Mic (live)</button>
-      <label id="yours" aria-pressed="false">Your sound<input type="file" id="file" accept="audio/*,video/*,.mp3,.wav,.wave,.aif,.aiff,.aifc,.m4a,.aac,.caf,.flac,.ogg,.oga,.opus,.mp4,.m4v,.mov,.webm"></label>
     </div>
   </div>
   <div class="cab">
