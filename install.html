@@ -40,21 +40,23 @@ code{font:13px/1.5 ui-monospace,Menlo,monospace;background:#0e0d0c;border:1px so
     <a class="dl" id="spring" href="downloads/Breakglass-Spring-mac.zip" download><b>SPRING</b><small>Spring reverb · Mac zip</small></a>
   </div>
 
-  <h2>INSTALL IN FOUR STEPS</h2>
+  <h2>INSTALL IN FIVE STEPS</h2>
   <ol>
     <li>Double-click the zip. It opens a folder named <code>Breakglass Echo</code> or <code>Breakglass Spring</code>.</li>
-    <li>In Finder, press <b>Shift Command G</b> and go to <code>~/Library/Audio/Plug-Ins/</code>. Copy the <code>.vst3</code> file into the <code>VST3</code> folder and the <code>.component</code> file into the <code>Components</code> folder.</li>
-    <li>These test builds aren't notarized by Apple yet, so macOS blocks them at first. To unblock them, open <b>Terminal</b> and paste this line:
-      <div class="cmd"><pre id="xq">xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/Breakglass* ~/Library/Audio/Plug-Ins/Components/Breakglass*</pre><button type="button" id="copy">COPY</button></div></li>
-    <li>In Ableton Live, open <b>Settings &gt; Plug-Ins</b>, turn on <b>Use Audio Units v2</b> and <b>Use VST3 Plug-In System Folders</b>, then press <b>Rescan</b>. The plugins appear in the browser under <b>Breakglass Studios</b>.</li>
+    <li>Open <b>Terminal</b> and paste this line. It makes sure the plugin folders exist (many Macs have no <code>VST3</code> folder yet) and opens them in Finder:
+      <div class="cmd"><pre id="c1">mkdir -p ~/Library/Audio/Plug-Ins/VST3 ~/Library/Audio/Plug-Ins/Components &amp;&amp; open ~/Library/Audio/Plug-Ins</pre><button type="button" data-copy="c1">COPY</button></div></li>
+    <li>Drag the <code>.vst3</code> file into the <code>VST3</code> folder (not <code>VST</code>), and the <code>.component</code> file into <code>Components</code>.</li>
+    <li>These test builds aren't notarized by Apple yet, so macOS blocks them at first. Paste this line in Terminal to unblock them. It also moves a <code>.vst3</code> that landed in the <code>VST</code> folder by mistake:
+      <div class="cmd"><pre id="c2">cd ~/Library/Audio/Plug-Ins &amp;&amp; find VST -maxdepth 1 -name 'Breakglass*.vst3' -exec mv {} VST3/ \; ; find VST3 Components -maxdepth 1 -name 'Breakglass*' -exec xattr -dr com.apple.quarantine {} +</pre><button type="button" data-copy="c2">COPY</button></div>
+      If a warning still says Apple can't check it, click <b>Done</b>, never <b>Move to Trash</b>, and run the line again.</li>
+    <li>In Ableton Live, open <b>Settings &gt; Plug-Ins</b>, turn on <b>Use Audio Units v2</b> and <b>Use VST3 Plug-In System Folders</b>, then press <b>Rescan</b> (hold Option while clicking it for a full rescan). The plugins appear in the browser under <b>Breakglass Studios</b>.</li>
   </ol>
 
-  <div class="note">These are early test builds, made from the same sound as the browser demos. If a plugin doesn't show up after a rescan, quit and reopen Live, and run the Terminal line again.</div>
+  <div class="note">These are early test builds, made from the same sound as the browser demos. If a plugin doesn't show up after a rescan, quit and reopen Live, and run the unblock line again.</div>
 </main>
 <script>
 {
-const b=document.getElementById('copy');
-b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(document.getElementById('xq').textContent);b.textContent='COPIED'}catch(e){b.textContent='SELECT'}setTimeout(()=>b.textContent='COPY',1800)});
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent);b.textContent='COPIED'}catch(e){b.textContent='SELECT'}setTimeout(()=>b.textContent='COPY',1800)}));
 }
 </script>
 </body>
