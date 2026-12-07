@@ -47,6 +47,7 @@ body{font:15px/1.4 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transp
 .panel{padding:12px 10px 14px}
 .amountRow{display:flex;justify-content:center;align-items:center;gap:14px;margin-bottom:6px}
 .knob.gain canvas{width:64px;height:64px}
+.knob.gain{position:relative}.knob.gain canvas.led{position:absolute;top:6px;width:9px;height:54px}#k-inGain canvas.led{left:-13px}#k-outGain canvas.led{right:-13px}
 .knobs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
 .knob{display:flex;flex-direction:column;align-items:center;gap:3px;touch-action:none;cursor:ns-resize;border-radius:10px;padding:2px 0}
 .knob canvas{width:76px;height:76px}
@@ -74,7 +75,7 @@ body{font:15px/1.4 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transp
 .plate{padding:9px 12px}.plate b{font-size:21px}
 .win{margin:10px 4px}.hint{font-size:11px;margin-top:-2px}
 .panel{padding:8px 8px 10px}.knob.big canvas{width:118px;height:118px}.amountRow{margin-bottom:2px}
-.knob canvas{width:68px;height:68px}.knob.gain canvas{width:58px;height:58px}.amountRow{gap:8px}.row2{margin-top:8px}.dry{height:42px;margin-top:8px}
+.knob canvas{width:68px;height:68px}.knob.gain canvas{width:58px;height:58px}.knob.gain canvas.led{width:8px;height:50px;top:4px}.amountRow{gap:8px}.row2{margin-top:8px}.dry{height:42px;margin-top:8px}
 }
 .home{flex:none;height:46px;padding:0 4px;display:flex;align-items:center;color:#9a9286;text-decoration:none;font:400 9px/1 Michroma,sans-serif;letter-spacing:.12em}.home:focus-visible{outline:2px solid #ff4d2e}
 .srcgap{flex:none;width:1px;height:24px;margin:0 2px;background:#3a342c;align-self:center}
@@ -157,7 +158,7 @@ async function start(){
   await ctx.audioWorklet.addModule('spring-processor.js');
   node=new AudioWorkletNode(ctx,'spring',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2]});
   node.connect(ctx.destination);
-  node.port.onmessage=e=>{const m=e.data;if(m.type==='meter'){pts=m.pts;energy=m.energy;outRms=m.rms;window.__spring.last=m;onMeter()}};
+  node.port.onmessage=e=>{const m=e.data;if(m.type==='meter'){pts=m.pts;energy=m.energy;outRms=m.rms;ledIn(0,m.inPeak||0);ledIn(1,m.peak||0);window.__spring.last=m;onMeter()}};
   makeBuffers(ctx.sampleRate);send();
 }
 window.__spring={last:null};
@@ -275,8 +276,19 @@ function frame(){
   sparks=sparks.filter(s=>(s.l-=.035)>0);sparks.forEach(s=>{s.x+=s.vx;s.y+=s.vy;s.vy+=.06;g.fillStyle='rgba(255,210,150,'+s.l.toFixed(2)+')';g.fillRect(s.x,s.y,1.8,1.8)});
   kicks=kicks.filter(k=>(k.r+=W*.014)<W*.45);kicks.forEach(k=>{g.strokeStyle='rgba(255,190,120,'+(1-k.r/(W*.45)).toFixed(2)+')';g.lineWidth=2;g.beginPath();g.arc(k.x,k.y,k.r,0,Math.PI*2);g.stroke()});
   g.globalCompositeOperation='source-over';
-  drawVU();
+  drawVU();drawLeds();
 }
+// ---------- LED ladders beside IN and OUT: 8 LEDs, sample peak in dBFS, instant rise, 20 dB/s fall, 1 s peak hold ----------
+const LED_DB=[-36,-24,-18,-12,-9,-6,-3,0],LED_COL=['#3ccf4e','#3ccf4e','#3ccf4e','#3ccf4e','#f2b632','#f2b632','#f2b632','#ff3b2e'];
+const led=[{db:-90,hold:-90,ht:0},{db:-90,hold:-90,ht:0}];let ledT=0;
+function ledIn(i,pk){const d=20*Math.log10(pk+1e-9),L=led[i];if(d>L.db)L.db=d;if(d>=L.hold){L.hold=d;L.ht=performance.now()}}
+function drawLeds(){const now=performance.now(),dt=ledT?Math.min(.1,(now-ledT)/1000):0;ledT=now;
+  ['inGain','outGain'].forEach((k,i)=>{const L=led[i];L.db-=20*dt;if(now-L.ht>1000)L.hold-=20*dt;
+    const c=document.querySelector('#k-'+k+' canvas.led');if(!c)return;const x=c.getContext('2d'),W=c.width,H=c.height,n=8,gap=2*W/9,h=(H-gap*(n-1))/n;
+    x.clearRect(0,0,W,H);x.fillStyle='#1e1e1c';x.fillRect(0,0,W,H);
+    for(let j=0;j<n;j++){const y=H-(j+1)*h-j*gap,on=L.db>=LED_DB[j],hold=!on&&L.hold>=LED_DB[j]&&(j===n-1||L.hold<LED_DB[j+1]);
+      x.globalAlpha=on||hold?1:.16;x.fillStyle=LED_COL[j];x.fillRect(W*.15,y,W*.7,h);if(on||hold){x.globalAlpha=.35;x.fillRect(0,y-1,W,h+2)}}
+    x.globalAlpha=1})}
 // ---------- VU meter: 300 ms needle, -20 to +3 VU ----------
 const vc=$('vu'),vg=vc.getContext('2d');let vuDb=-20;
 function drawVU(){
@@ -304,7 +316,7 @@ stage.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventD
 // ---------- knobs: ivory caps on the metal plate ----------
 const A0=Math.PI*.75,SPAN=Math.PI*1.5;
 const TOP=['inGain','amount','outGain'];
-K.forEach(([k,l])=>{const big=k==='amount',g=k==='inGain'||k==='outGain';const html='<div class="knob'+(big?' big':g?' gain':'')+'" id="k-'+k+'" role="slider" tabindex="0" aria-label="'+(g?(k==='inGain'?'Input gain':'Output gain'):l)+'" aria-valuemin="0" aria-valuemax="100"><canvas width="'+(big?264:140)+'" height="'+(big?264:140)+'"></canvas><b>'+l+'</b><span></span></div>';(TOP.includes(k)?$('amountRow'):$('knobs')).insertAdjacentHTML('beforeend',html)});
+K.forEach(([k,l])=>{const big=k==='amount',g=k==='inGain'||k==='outGain';const html='<div class="knob'+(big?' big':g?' gain':'')+'" id="k-'+k+'" role="slider" tabindex="0" aria-label="'+(g?(k==='inGain'?'Input gain':'Output gain'):l)+'" aria-valuemin="0" aria-valuemax="100"><canvas width="'+(big?264:140)+'" height="'+(big?264:140)+'"></canvas>'+(g?'<canvas class="led" width="18" height="108" aria-hidden="true"></canvas>':'')+'<b>'+l+'</b><span></span></div>';(TOP.includes(k)?$('amountRow'):$('knobs')).insertAdjacentHTML('beforeend',html)});
 function drawKnob(k){
   const el=$('k-'+k),cvk=el.querySelector('canvas'),S=cvk.width,c2=cvk.getContext('2d'),v=st[k],f=K.find(x=>x[0]===k)[2],m=S/2,big=k==='amount';
   c2.clearRect(0,0,S,S);

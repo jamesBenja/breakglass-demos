@@ -28,7 +28,7 @@ class SpringProc extends AudioWorkletProcessor {
     this.warm = [{ a: 0, b: 0, lo: 0 }, { a: 0, b: 0, lo: 0 }]; // output tone: 2-pole low-pass + low-mid body
     this.kick = 0; this.kickT = 0; this.seed = 9;
     this.lim = 0; this.snap = [new Float32Array(1024), new Float32Array(1024)]; this.si = 0;
-    this.en = [0, 0]; this.frames = 0; this.peak = 0; this.outE = 0;
+    this.en = [0, 0]; this.frames = 0; this.peak = 0; this.inPeak = 0; this.outE = 0;
     this.port.onmessage = (e) => {
       const m = e.data;
       if (m.type === 'params') Object.assign(this.tgt, m.p);
@@ -49,6 +49,7 @@ class SpringProc extends AudioWorkletProcessor {
       c.inGain += (t.inGain - c.inGain) * 0.0015; c.outGain += (t.outGain - c.outGain) * 0.0015;
       c.dry += (t.dry - c.dry) * 0.004; c.dual += (t.dual - c.dual) * 0.002;
       const dl = (iL ? iL[s] : 0) * c.inGain, dr = (iR ? iR[s] : 0) * c.inGain, mono = (dl + dr) * 0.5;
+      { const ip = Math.max(Math.abs(dl), Math.abs(dr)); if (ip > this.inPeak) this.inPeak = ip; } // input meter: after IN gain
       let k = 0;
       if (this.kick > 0.001) {
         const tt = this.kickT++ / sr;
@@ -113,8 +114,8 @@ class SpringProc extends AudioWorkletProcessor {
     if (this.frames >= 1024) {
       const pts = [new Float32Array(128), new Float32Array(128)];
       for (let ch = 0; ch < 2; ch++) for (let i = 0; i < 128; i++) pts[ch][i] = this.snap[ch][(this.si + i * 8) & 1023];
-      this.port.postMessage({ type: 'meter', pts, energy: this.en.map((e) => Math.sqrt(e / this.frames)), peak: this.peak, rms: Math.sqrt(this.outE / this.frames) });
-      this.frames = 0; this.en = [0, 0]; this.peak = 0; this.outE = 0;
+      this.port.postMessage({ type: 'meter', pts, energy: this.en.map((e) => Math.sqrt(e / this.frames)), peak: this.peak, inPeak: this.inPeak, rms: Math.sqrt(this.outE / this.frames) });
+      this.frames = 0; this.en = [0, 0]; this.peak = 0; this.inPeak = 0; this.outE = 0;
     }
     return true;
   }
