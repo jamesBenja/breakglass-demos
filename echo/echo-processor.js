@@ -26,7 +26,7 @@ class EchoProc extends AudioWorkletProcessor {
     this.N = Math.round(sr * LOOP_SEC);
     this.tape = new Float32Array(this.N);
     this.bins = new Float32Array(NB); this.bs = this.N / NB; this.curBin = -1; this.curMax = 0;
-    this.tgt = { time: 0.3, repeats: 0.45, rec: 0.5, echo: 0.5, wear: 0.3, sos: 0, dry: 0 };
+    this.tgt = { time: 0.3, repeats: 0.45, rec: 0.5, echo: 0.5, wear: 0.3, sos: 0, dry: 0, inGain: 1, outGain: 1 };
     this.cur = { ...this.tgt };
     this.D = this.tgt.time * sr;                 // record head distance from play head, in cells
     this.pos = 0; this.prevRec = this.D; this.xPrev = 0;
@@ -63,7 +63,8 @@ class EchoProc extends AudioWorkletProcessor {
     for (let s = 0; s < n; s++) {
       c.repeats += (t.repeats - c.repeats) * 0.002; c.rec += (t.rec - c.rec) * 0.002;
       c.echo += (t.echo - c.echo) * 0.002; c.sos += (t.sos - c.sos) * 0.002; c.dry += (t.dry - c.dry) * 0.004;
-      const dl = iL ? iL[s] : 0, dr = iR ? iR[s] : 0, mono = (dl + dr) * 0.5;
+      c.inGain += (t.inGain - c.inGain) * 0.002; c.outGain += (t.outGain - c.outGain) * 0.002;
+      const dl = (iL ? iL[s] : 0) * c.inGain, dr = (iR ? iR[s] : 0) * c.inGain, mono = (dl + dr) * 0.5;
 
       // ---- tape speed: wow, flutter, and the finger ----
       this.t += 1 / sr; const tt = this.t;
@@ -140,7 +141,7 @@ class EchoProc extends AudioWorkletProcessor {
       const pk = Math.max(Math.abs(L), Math.abs(R));
       this.lim = pk > this.lim ? pk : this.lim * rel + pk * (1 - rel);
       const gl = this.lim > 0.85 ? 0.85 / this.lim : 1;
-      L = Math.tanh(L * gl * 1.1) / 1.1; R = Math.tanh(R * gl * 1.1) / 1.1;
+      L = Math.tanh(L * gl * 1.1) / 1.1 * c.outGain; R = Math.tanh(R * gl * 1.1) / 1.1 * c.outGain;  // output gain is the very last step
       oL[s] = L; if (oR !== oL) oR[s] = R;
       this.outE += (L * L + R * R) * 0.5; if (pk > this.peak) this.peak = pk;
     }

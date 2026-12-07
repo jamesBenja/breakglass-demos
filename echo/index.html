@@ -44,7 +44,8 @@ body{font:15px/1.4 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transp
 .stage{position:relative;width:100%;aspect-ratio:16/10;touch-action:none;cursor:grab;border-radius:3px;overflow:hidden;background:radial-gradient(90% 80% at 50% 40%,#2b2a27,#0e0d0c)}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%}
 .panel{padding:12px 10px 14px}
-.amountRow{display:flex;justify-content:center;margin-bottom:6px}
+.amountRow{display:flex;justify-content:center;align-items:center;gap:4px;margin-bottom:6px}
+.knob.side{flex:1;align-self:flex-end;padding-bottom:18px}.knob.side canvas{width:60px;height:60px}
 .knobs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
 .knob{display:flex;flex-direction:column;align-items:center;gap:3px;touch-action:none;cursor:ns-resize;border-radius:10px;padding:2px 0}
 .knob canvas{width:76px;height:76px}
@@ -66,7 +67,7 @@ body{font:15px/1.4 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transp
 .plate{padding:9px 12px}.plate b{font-size:21px}
 .win{margin:10px 4px}.hint{font-size:11px;margin-top:-2px}
 .panel{padding:8px 8px 10px}.knob.big canvas{width:118px;height:118px}.amountRow{margin-bottom:2px}
-.knob canvas{width:68px;height:68px}.row2{margin-top:8px}.dry{height:42px;margin-top:8px}
+.knob canvas{width:68px;height:68px}.knob.side canvas{width:54px;height:54px}.row2{margin-top:8px}.dry{height:42px;margin-top:8px}
 }
 .home{flex:none;height:46px;padding:0 4px;display:flex;align-items:center;color:#9a9286;text-decoration:none;font:400 9px/1 Michroma,sans-serif;letter-spacing:.12em}.home:focus-visible{outline:2px solid #ff4d2e}
 </style>
@@ -102,9 +103,9 @@ body{font:15px/1.4 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transp
 <script>
 {
 const TM=v=>0.06*Math.pow(12.5,v),TMi=s=>Math.log(s/0.06)/Math.log(12.5); // record head: 60 to 750 ms
-const RDB=v=>-12+26*v;
-const K=[['repeats','REPEATS',v=>v>.91&&st.sos<.5?'runaway':(v*10).toFixed(1)],['time','TIME',v=>Math.round(TM(v)*1000)+' ms'],['rec','RECORD',v=>{const d=RDB(v);return (d>0?'+':'')+d.toFixed(0)+' dB'}],['echo','ECHO',v=>Math.round(v*100)+'%'],['wear','WEAR',v=>v<.2?'fresh':v<.5?'used':v<.8?'worn':'tired']];
-const DEF={repeats:.45,time:.62,rec:.5,echo:.55,wear:.3,sos:0,src:'guitar'};
+const RDB=v=>-12+26*v,GDB=v=>-24+36*v,dbs=d=>(d>0?'+':d<0?'−':'')+Math.abs(d).toFixed(1)+' dB',lin=v=>Math.pow(10,GDB(v)/20);
+const K=[['repeats','REPEATS',v=>v>.91&&st.sos<.5?'runaway':(v*10).toFixed(1)],['time','TIME',v=>Math.round(TM(v)*1000)+' ms'],['rec','RECORD',v=>{const d=RDB(v);return (d>0?'+':'')+d.toFixed(0)+' dB'}],['echo','ECHO',v=>Math.round(v*100)+'%'],['wear','WEAR',v=>v<.2?'fresh':v<.5?'used':v<.8?'worn':'tired'],['inGain','IN',v=>dbs(GDB(v))],['outGain','OUT',v=>dbs(GDB(v))]];
+const DEF={inGain:2/3,outGain:2/3,repeats:.45,time:.62,rec:.5,echo:.55,wear:.3,sos:0,src:'guitar'};
 let st={...DEF};
 try{const s=JSON.parse(localStorage.getItem('bg-echo-1')||'null');if(s)st={...DEF,...s,src:(s.src==='file'||s.src==='mic')?'guitar':s.src}}catch(e){}
 const save=()=>{try{localStorage.setItem('bg-echo-1',JSON.stringify(st))}catch(e){}};
@@ -112,7 +113,7 @@ const $=id=>document.getElementById(id);
 let ctx=null,node=null,srcNode=null,playing=false,bufs={},starting=null,media=null,mediaNode=null,mediaURL=null,dry=false;
 let M={pos:0,N:216000,D:0,spd:1,sr:48000,bins:new Float32Array(512),rec:0,rms:0,at:0},outRms=0;
 
-function send(){if(node)node.port.postMessage({type:'params',p:{time:TM(st.time),repeats:st.repeats,rec:st.rec,echo:st.echo,wear:st.wear,sos:st.sos,dry:dry?1:0}})}
+function send(){if(node)node.port.postMessage({type:'params',p:{time:TM(st.time),repeats:st.repeats,rec:st.rec,echo:st.echo,wear:st.wear,sos:st.sos,dry:dry?1:0,inGain:lin(st.inGain),outGain:lin(st.outGain)}})}
 
 // ---------- sources (made in the page) ----------
 function makeBuffers(sr){
@@ -359,7 +360,8 @@ stage.addEventListener('keyup',e=>{if(e.key===' '){touch=null;sendTouch()}});
 
 // ---------- knobs: black knurled skirts, brushed caps ----------
 const A0=Math.PI*.75,SPAN=Math.PI*1.5;
-K.forEach(([k,l],i)=>{const html='<div class="knob'+(i?'':' big')+'" id="k-'+k+'" role="slider" tabindex="0" aria-label="'+l+'" aria-valuemin="0" aria-valuemax="100"><canvas width="'+(i?140:264)+'" height="'+(i?140:264)+'"></canvas><b>'+l+'</b><span></span></div>';(i?$('knobs'):$('amountRow')).insertAdjacentHTML('beforeend',html)});
+const AR=['inGain','repeats','outGain'];
+[...K].sort((a,b)=>AR.indexOf(a[0])-AR.indexOf(b[0])).forEach(([k,l])=>{const big=k==='repeats',side=k==='inGain'||k==='outGain';const html='<div class="knob'+(big?' big':side?' side':'')+'" id="k-'+k+'" role="slider" tabindex="0" aria-label="'+(side?(k==='inGain'?'Input gain':'Output gain'):l)+'" aria-valuemin="0" aria-valuemax="100"><canvas width="'+(big?264:140)+'" height="'+(big?264:140)+'"></canvas><b>'+l+'</b><span></span></div>';(AR.includes(k)?$('amountRow'):$('knobs')).insertAdjacentHTML('beforeend',html)});
 function drawKnob(k){
   const el=$('k-'+k),cvk=el.querySelector('canvas'),S=cvk.width,c2=cvk.getContext('2d'),v=st[k],f=K.find(x=>x[0]===k)[2],m=S/2,big=k==='repeats';
   c2.clearRect(0,0,S,S);
