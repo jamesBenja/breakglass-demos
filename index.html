@@ -65,6 +65,7 @@ header p{margin:14px 0 0;color:#cfc6b8;font-size:14px;max-width:34em}
 .slot b{display:block;font:400 10px/1.4 Michroma,sans-serif;letter-spacing:.18em;color:#cfc6b8;margin-bottom:6px}
 footer{margin-top:22px;text-align:center;color:var(--mute);font-size:12px}
 footer b{font:400 9px/1 Michroma,sans-serif;letter-spacing:.2em;color:#cfc6b8}
+.win[data-fx=patchbay]{cursor:pointer}
 .coil{stroke-dasharray:3 5;animation:run 1.6s linear infinite}
 .tape{stroke-dasharray:2 9;animation:run 2.4s linear infinite}
 .glow{animation:pulse 2.6s ease-in-out infinite}
@@ -139,6 +140,18 @@ footer b{font:400 9px/1 Michroma,sans-serif;letter-spacing:.2em;color:#cfc6b8}
     <div class="acts"><a class="btn play" href="patchwork/"><b>PLAY</b><small>in your browser</small></a><a class="btn dl" href="install.html#patchwork"><b>DOWNLOAD</b><small>VST for Ableton (Mac)</small></a></div>
   </section>
 
+  <section class="unit" aria-label="Patch bay: play the instruments through the effects together">
+    <div class="plate"><b style="font-size:clamp(14px,4.4vw,19px)">PATCH BAY</b><i>ALL TOGETHER<br>ONE CLOCK</i></div>
+    <div class="win" data-fx="patchbay" role="link" tabindex="0" aria-label="Open the patch bay"><span class="cue">PATCH IT UP</span><svg viewBox="0 0 320 120" aria-hidden="true">
+      <rect x="6" y="6" width="308" height="108" rx="4" fill="#121212"/><rect x="10" y="26" width="300" height=".6" fill="#f1ece2" fill-opacity=".2"/>
+      <text x="40" y="20" text-anchor="middle" fill="#f1ece2" fill-opacity=".6" font-family="Michroma,sans-serif" font-size="5.5" letter-spacing=".5">TINES</text><text x="88" y="20" text-anchor="middle" fill="#f1ece2" fill-opacity=".6" font-family="Michroma,sans-serif" font-size="5.5" letter-spacing=".5">PATCHWORK</text><text x="136" y="20" text-anchor="middle" fill="#f1ece2" fill-opacity=".6" font-family="Michroma,sans-serif" font-size="5.5" letter-spacing=".5">MIC</text><text x="184" y="20" text-anchor="middle" fill="#f1ece2" fill-opacity=".6" font-family="Michroma,sans-serif" font-size="5.5" letter-spacing=".5">ECHO</text><text x="232" y="20" text-anchor="middle" fill="#f1ece2" fill-opacity=".6" font-family="Michroma,sans-serif" font-size="5.5" letter-spacing=".5">SPRING</text><text x="280" y="20" text-anchor="middle" fill="#f1ece2" fill-opacity=".6" font-family="Michroma,sans-serif" font-size="5.5" letter-spacing=".5">MAIN</text><circle cx="40" cy="40" r="9" fill="#bdbdb8"/><circle cx="40" cy="40" r="4.5" fill="#050505"/><circle cx="88" cy="40" r="9" fill="#bdbdb8"/><circle cx="88" cy="40" r="4.5" fill="#050505"/><circle cx="136" cy="40" r="9" fill="#bdbdb8"/><circle cx="136" cy="40" r="4.5" fill="#050505"/><circle cx="184" cy="40" r="9" fill="#bdbdb8"/><circle cx="184" cy="40" r="4.5" fill="#050505"/><circle cx="232" cy="40" r="9" fill="#bdbdb8"/><circle cx="232" cy="40" r="4.5" fill="#050505"/><circle cx="280" cy="40" r="9" fill="#bdbdb8"/><circle cx="280" cy="40" r="4.5" fill="#050505"/><circle cx="184" cy="86" r="9" fill="#bdbdb8"/><circle cx="184" cy="86" r="4.5" fill="#050505"/><circle cx="232" cy="86" r="9" fill="#bdbdb8"/><circle cx="232" cy="86" r="4.5" fill="#050505"/><circle cx="280" cy="86" r="9" fill="#bdbdb8"/><circle cx="280" cy="86" r="4.5" fill="#050505"/><circle cx="40" cy="86" r="2.5" fill="#555"/><circle cx="88" cy="86" r="2.5" fill="#555"/><circle cx="136" cy="86" r="2.5" fill="#555"/>
+      <circle class="glow" cx="280" cy="104" r="2.5" fill="#3ccf4e"/>
+      <path d="M40 40C40 66 184 112 184 86" stroke="#000" stroke-opacity=".4" stroke-width="6" fill="none" transform="translate(0 2)"/><path class="cab" d="M40 40C40 66 184 112 184 86" stroke="#ff4d2e" stroke-width="4.5" fill="none"/><circle cx="40" cy="40" r="7.5" fill="#ff4d2e"/><circle cx="40" cy="40" r="3" fill="#cfcfca"/><circle cx="184" cy="86" r="7.5" fill="#ff4d2e"/><circle cx="184" cy="86" r="3" fill="#cfcfca"/><path d="M184 40C184 66 280 112 280 86" stroke="#000" stroke-opacity=".4" stroke-width="6" fill="none" transform="translate(0 2)"/><path class="cab" d="M184 40C184 66 280 112 280 86" stroke="#f2b632" stroke-width="4.5" fill="none"/><circle cx="184" cy="40" r="7.5" fill="#f2b632"/><circle cx="184" cy="40" r="3" fill="#cfcfca"/><circle cx="280" cy="86" r="7.5" fill="#f2b632"/><circle cx="280" cy="86" r="3" fill="#cfcfca"/><path d="M88 40C88 66 232 112 232 86" stroke="#000" stroke-opacity=".4" stroke-width="6" fill="none" transform="translate(0 2)"/><path class="cab" d="M88 40C88 66 232 112 232 86" stroke="#3a7bd5" stroke-width="4.5" fill="none"/><circle cx="88" cy="40" r="7.5" fill="#3a7bd5"/><circle cx="88" cy="40" r="3" fill="#cfcfca"/><circle cx="232" cy="86" r="7.5" fill="#3a7bd5"/><circle cx="232" cy="86" r="3" fill="#cfcfca"/><path d="M232 40C232 66 280 112 280 86" stroke="#000" stroke-opacity=".4" stroke-width="6" fill="none" transform="translate(0 2)"/><path class="cab" d="M232 40C232 66 280 112 280 86" stroke="#3ccf4e" stroke-width="4.5" fill="none"/><circle cx="232" cy="40" r="7.5" fill="#3ccf4e"/><circle cx="232" cy="40" r="3" fill="#cfcfca"/><circle cx="280" cy="86" r="7.5" fill="#3ccf4e"/><circle cx="280" cy="86" r="3" fill="#cfcfca"/>
+    </svg></div>
+    <div class="desc"><span>Patch Tines, Patchwork and your mic through Echo and Spring with cables, all locked to one tempo.</span></div>
+    <div class="acts" style="grid-template-columns:1fr"><a class="btn play" href="patchbay/"><b>OPEN THE PATCH BAY</b><small>play them all together in your browser</small></a></div>
+  </section>
+
   <div class="slot"><b>NEXT ON THE SHELF</b>Captured from the studio's own spring and tape units, and the rooms at Clark.</div>
 
   <footer><b>LA SUITE FERA DU BRUIT</b><br>Prototypes. Sound may change between visits.</footer>
@@ -146,7 +159,7 @@ footer b{font:400 9px/1 Michroma,sans-serif;letter-spacing:.2em;color:#cfc6b8}
 <script>
 {
 // Touch sounds on the menu: the same audio engines as the demos, loaded on the first tap (that tap also unlocks audio on iPhone).
-let ac=null,ready=null,echo=null,spring=null,tines=null,phrase=null,lvl={echo:0,spring:0,patchwork:0,tines:0};
+let ac=null,ready=null,echo=null,spring=null,tines=null,phrase=null,lvl={echo:0,spring:0,patchwork:0,tines:0,patchbay:0};
 const wins={};document.querySelectorAll('.win[data-fx]').forEach(w=>wins[w.dataset.fx]=w);
 function pluckPhrase(){const sr=ac.sampleRate,b=ac.createBuffer(1,Math.floor(sr*1.6),sr),d=b.getChannelData(0);let seed=5;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647*2-1;
   [[0,64],[.18,67],[.36,71],[.7,76]].forEach(([t,m])=>{const f=440*Math.pow(2,(m-69)/12),N=Math.round(sr/f),buf=new Float32Array(N);for(let i=0;i<N;i++)buf[i]=rnd()*.5;
@@ -200,6 +213,8 @@ function pwStop(){pwOn=false;clearTimeout(pwTimer);pw.classList.remove('held');l
   document.querySelectorAll('.win[data-fx=patchwork] .st').forEach(r=>r.classList.remove('lit'))}
 pw.addEventListener('pointerdown',pwToggle);
 pw.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();pwToggle()}});
+// Patch bay: the window opens the page
+{const bw=wins.patchbay,go=()=>{location.href='patchbay/'};bw.addEventListener('click',go);bw.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})}
 // Tines: the window is a little keyboard; each key plays the real engine
 const tw=wins.tines,held=new Map();
 async function keyOn(r,id){r.classList.add('down');held.set(id,r);try{await audio()}catch(e){return}if(held.get(id)===r)tines.port.postMessage({t:'on',n:+r.dataset.n,v:96})}

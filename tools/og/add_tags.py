@@ -8,12 +8,13 @@ PAGES = {
  'echo/index.html': ('Breakglass Echo', 'A tape echo you can play in your browser. Touch the tape to make it warble. Repeats that run away, sound on sound. Plugin for Ableton Live on Mac.', 'echo/', 'echo'),
  'spring/index.html': ('Breakglass Spring', 'A long, warm two-channel spring reverb you can play in your browser. Plugin for Ableton Live on Mac.', 'spring/', 'spring'),
  'tines/index.html': ('Breakglass Tines', 'Electric piano and poly synth with sound banks and an arpeggiator. Play it in your browser with a MIDI keyboard, or with your hands in front of the camera. Plugin for Ableton Live on Mac.', 'tines/', 'tines'),
+ 'patchbay/index.html': ('Breakglass Patch Bay', 'Patch the Breakglass instruments through the effects with cables, like the studio patch bay. Tines, Patchwork and your mic into Echo and Spring, all on one clock. Free in your browser.', 'patchbay/', 'patchbay'),
  'patchwork/index.html': ('Breakglass Patchwork', 'A drum machine built from our own modular hits. Sixteen steps, eight voices, every sound tunable. Play it in your browser. Plugin for Ableton Live on Mac.', 'patchwork/', 'patchwork'),
 }
 esc = lambda s: s.replace('&', '&amp;').replace('"', '&quot;')
 for f, (t, d, u, img) in PAGES.items():
     s = open(f).read()
-    alt = 'Breakglass Echo, Spring, Tines and Patchwork plugins' if img == 'breakglass-demos' else f'{t} plugin'
+    alt = 'Breakglass Echo, Spring, Tines and Patchwork plugins' if img == 'breakglass-demos' else 'Breakglass Patch Bay: instruments patched through effects with cables' if img == 'patchbay' else f'{t} plugin'
     tags = f'''<!-- og:start -->
 <meta name="description" content="{esc(d)}">
 <meta property="og:type" content="website">
