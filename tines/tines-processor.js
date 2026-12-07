@@ -87,6 +87,9 @@ class TinesEngine {
     this.slfo = 0; this.slfoAge = 0; this.lfoBuf = new Float64Array(1024);
     this.hpL = 0; this.hpR = 0; this.sHp = 0;
     this.cBuf = new Float64Array(CHO_N); this.cW = 0; this.cPh = 0; this.sCho = 0;
+    // performance controls (pitch bend in semitones, expression, brightness, mod wheel): MIDI and the camera
+    this.bendT = 0; this.sBend = 0; this.exprT = 1; this.sExpr = 1; this.brightT = 0; this.sBright = 0; this.modT = 0;
+    this.ratioBuf = new Float64Array(1024); this.brightBuf = new Float64Array(1024);
     this.snap();
   }
 
@@ -147,6 +150,11 @@ class TinesEngine {
       if (this.sustain) vo.sustained = true; else this.releaseVoice(vo);
     }
   }
+
+  setBend(semis) { this.bendT = clamp(semis, -48, 48); }
+  setExpression(x) { this.exprT = clamp(x, 0, 1); }
+  setBright(x) { this.brightT = clamp(x, -1, 1); }
+  setModWheel(x) { this.modT = clamp(x, 0, 1); }
 
   setSustain(on) {
     this.sustain = on;
@@ -347,6 +355,10 @@ class TinesEngine {
   render(outL, outR, off, n) {
     const sr = this.sr, p = this.p;
     for (let j = 0; j < n; j++) { outL[off + j] = 0; outR[off + j] = 0; }
+    for (let j = 0; j < n; j++) {
+      this.sBend += (this.bendT - this.sBend) * 0.003; this.sBright += (this.brightT - this.sBright) * 0.003;
+      this.ratioBuf[j] = Math.pow(2, this.sBend / 12); this.brightBuf[j] = this.sBright;
+    }
     let anySyn = false;
     for (const vo of this.v) if (vo.on && vo.syn) anySyn = true;
     if (anySyn) this.synthLfo(n);
@@ -357,7 +369,7 @@ class TinesEngine {
     }
     // FX
     const tVol = Math.pow(10, map.volumeDb(p.volume) / 20), tTone = map.toneDb(p.tone), tDrive = map.driveGain(p.drive);
-    const tDepth = p.vibDepth, tMode = p.vibMode > 0.5 ? 1 : 0, k1 = this.k1;
+    const tDepth = clamp(p.vibDepth + this.modT, 0, 1), tMode = p.vibMode > 0.5 ? 1 : 0, k1 = this.k1;
     const lfoInc = map.vibHz(p.vibRate) / sr;
     const hpHz = HPF_HZ[p.hpf | 0] || 0, tHp = hpHz > 0 ? 1 : 0, hpC = 1 - Math.exp(-2 * Math.PI * (hpHz > 0 ? hpHz : 90) / sr);
     const cm = p.chorus | 0, tCho = cm > 0 ? 1 : 0, cInc = (CHO_HZ[cm] || CHO_HZ[1]) / sr;
@@ -367,7 +379,8 @@ class TinesEngine {
     for (let j = 0; j < n; j++) {
       this.sVol += (tVol - this.sVol) * k1; this.sTone += (tTone - this.sTone) * k1;
       this.sDrive += (tDrive - this.sDrive) * k1; this.sDepth += (tDepth - this.sDepth) * k1; this.sMode += (tMode - this.sMode) * k1;
-      const gH = Math.pow(10, this.sTone / 40), gL = 1 / gH;
+      this.sExpr += (this.exprT - this.sExpr) * k1;
+      const gH = Math.pow(10, (this.sTone + 9 * this.brightBuf[j]) / 40), gL = 1 / gH;
       let l = outL[off + j], r = outR[off + j];
       this.lpL += (l - this.lpL) * this.lpC; this.lpR += (r - this.lpR) * this.lpC;
       l = this.lpL * gL + (l - this.lpL) * gH; r = this.lpR * gL + (r - this.lpR) * gH;
@@ -391,7 +404,8 @@ class TinesEngine {
       const th = Math.PI / 4 * (1 + d * s);
       const pl = Math.cos(th) * Math.SQRT2, pr = Math.sin(th) * Math.SQRT2, tr = 1 - d * (0.5 + 0.5 * s);
       const m = this.sMode;
-      l *= (pl + (tr - pl) * m) * this.sVol; r *= (pr + (tr - pr) * m) * this.sVol;
+      const ev = this.sVol * this.sExpr * this.sExpr;
+      l *= (pl + (tr - pl) * m) * ev; r *= (pr + (tr - pr) * m) * ev;
       l = soft(l); r = soft(r);
       outL[off + j] = l; outR[off + j] = r;
       const a = Math.max(Math.abs(l), Math.abs(r));
@@ -427,8 +441,8 @@ class TinesEngine {
     const k = 4.1 * p.reso, comp = 1 + 0.5 * k;
     const base = 10 * p.cutoff + p.kybd * (vo.note - 60) / 12;
     const eA = p.envAmt * 8, lA = p.lfoAmt * 3, fMax = 0.45 * sr;
-    const dt = vo.dt;
     for (let j = 0; j < n; j++) {
+      const dt = vo.dt * this.ratioBuf[j];
       // envelope
       if (vo.released) { vo.env *= rMul; vo.gate *= gMul; }
       else if (vo.stage === 0) { vo.env += aInc; if (vo.env >= 1) { vo.env = 1; vo.stage = 1; } }
@@ -452,7 +466,7 @@ class TinesEngine {
       vo.ph += dt; if (vo.ph >= 1) { vo.ph -= 1; vo.sub = -vo.sub; }
       // filter cutoff, every 4 samples
       if ((vo.cnt++ & 3) === 0) {
-        let fc = 20 * Math.pow(2, base + eA * vo.env + lA * lfo);
+        let fc = 20 * Math.pow(2, base + eA * vo.env + lA * lfo + 4 * this.brightBuf[j]);
         if (fc > fMax) fc = fMax;
         const g = Math.tan(Math.PI * fc / sr);
         vo.G = g / (1 + g);
@@ -508,7 +522,7 @@ class TinesEngine {
         const bl = (B.L[ip] + (B.L[ip + 1] - B.L[ip]) * fr) * vo.wB;
         l += bl; r += B.R ? (B.R[ip] + (B.R[ip + 1] - B.R[ip]) * fr) * vo.wB : bl;
       }
-      vo.pos += vo.inc;
+      vo.pos += vo.inc * this.ratioBuf[j];
       let k = vo.rel * g;
       vo.rel *= vo.relMul;
       if (vo.kill > 0) { k *= vo.kill / (0.005 * this.sr); if (--vo.kill === 0) { vo.on = false; outL[off + j] += l * k; outR[off + j] += r * k; return; } }
@@ -554,6 +568,10 @@ if (typeof registerProcessor === 'function') {
         else if (m.t === 'sus') e.setSustain(!!m.v);
         else if (m.t === 'panic') e.allNotesOff();
         else if (m.t === 'zones') e.setZones(m.zones);
+        else if (m.t === 'bend') e.setBend(m.v);
+        else if (m.t === 'expr') e.setExpression(m.v);
+        else if (m.t === 'bright') e.setBright(m.v);
+        else if (m.t === 'mod') e.setModWheel(m.v);
       };
     }
     process(inputs, outputs) {

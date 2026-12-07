@@ -6,20 +6,6 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#141210">
 <title>Breakglass Tines</title>
-<meta name="description" content="Electric piano and poly synth with sound banks and an arpeggiator. Play it in your browser or with a MIDI keyboard. Plugin for Ableton Live on Mac.">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Breakglass Studios">
-<meta property="og:title" content="Breakglass Tines">
-<meta property="og:description" content="Electric piano and poly synth with sound banks and an arpeggiator. Play it in your browser or with a MIDI keyboard. Plugin for Ableton Live on Mac.">
-<meta property="og:url" content="https://demos.breakglass.ca/tines/">
-<meta property="og:image" content="https://demos.breakglass.ca/og/tines.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Breakglass Tines: the plugin">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Breakglass Tines">
-<meta name="twitter:description" content="Electric piano and poly synth with sound banks and an arpeggiator. Play it in your browser or with a MIDI keyboard. Plugin for Ableton Live on Mac.">
-<meta name="twitter:image" content="https://demos.breakglass.ca/og/tines.jpg">
 <style>
 /* Breakglass Tines: electric piano. One page for the web demo and the plugin window.
    Walnut cabinet, brushed aluminium plates, ivory keys, black engraving. */
@@ -76,7 +62,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 .lbl{flex:none;width:58px;font:400 7.5px/1.2 Michroma,sans-serif;letter-spacing:.12em;opacity:.8}
 .row .seg{flex:1}
 .lamp{height:34px;min-width:64px;padding:0 12px;border:0;border-radius:6px;background:linear-gradient(#2e2a25,#1c1915);color:#e8e1d2;font:400 9px/1 Michroma,sans-serif;letter-spacing:.14em;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 2px 3px rgba(0,0,0,.5)}
-.lamp i{width:8px;height:8px;border-radius:50%;background:#4a1e14;box-shadow:inset 0 1px 1px #000}
+.lamp i{flex:none;width:8px;height:8px;border-radius:50%;background:#4a1e14;box-shadow:inset 0 1px 1px #000}
 .lamp[aria-pressed=true] i{background:#ff6a3d;box-shadow:0 0 8px #ff6a3d}
 .lamp[aria-pressed=true]{color:#fff}
 .arpTop{display:flex;gap:8px;align-items:center}
@@ -114,6 +100,20 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 #start{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(20,18,16,.55);z-index:5}
 #start button{height:54px;padding:0 26px;border:0;border-radius:27px;background:linear-gradient(#f3efe5,#d7cfbd);color:#1b1712;font:400 11px/1 Michroma,sans-serif;letter-spacing:.16em;box-shadow:0 8px 24px rgba(0,0,0,.6);cursor:pointer}
 input[type=file]{display:none}
+.hands{flex:none;height:clamp(150px,34vh,300px);display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:8px}
+.hands[hidden]{display:none}
+.cam{position:relative;border-radius:6px;overflow:hidden;background:#0d0b09;box-shadow:inset 0 3px 10px #000}
+.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);opacity:.55;filter:grayscale(.4) sepia(.3)}
+.cam canvas{position:absolute;inset:0;width:100%;height:100%}
+.cam p{position:absolute;left:0;right:0;bottom:8px;margin:0;text-align:center;font-size:12px;color:#f3e6d0;text-shadow:0 1px 3px #000}
+.hctl{display:flex;flex-direction:column;gap:6px;min-height:0;overflow:auto}
+.hctl .seg button{height:30px}
+.hctl select{flex:1;height:30px;border-radius:5px;border:0;background:#2b2b29;color:#e8e1d2;font:500 12px Inter;padding:0 8px}
+.hhelp{margin:0;color:#e9dccb;opacity:.8;font-size:12px;line-height:1.35}
+/* small screens: with HANDS on, the camera takes the place of the knob panels */
+@media (max-width:899px){.cab.handsOn .tabs,.cab.handsOn .panels,.cab.handsOn .hint{display:none!important}}
+@media (max-width:600px){.hands{grid-template-columns:minmax(0,1fr);height:auto}.cam{height:clamp(150px,32vh,300px)}.hhelp{display:none}.hctl .seg button{font-size:7px}}
+@media (max-height:500px) and (orientation:landscape){.cab.handsOn .tabs,.cab.handsOn .panels{display:none!important}.cab.handsOn .plate{padding-right:12px}.hands{height:clamp(120px,50vh,240px);grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}.hhelp{display:none}.hctl .seg button{font-size:7px;height:28px}}
 
 /* sizes */
 @media (max-width:899px){
@@ -217,6 +217,16 @@ input[type=file]{display:none}
       <button class="lamp" id="zoomOut" aria-label="More keys">&minus;</button>
       <button class="lamp" id="zoomIn" aria-label="Bigger keys">+</button>
       <button class="lamp" id="sus" aria-pressed="false"><i></i>SUSTAIN</button>
+      <button class="lamp" id="handsBtn" aria-pressed="false" title="Play with your hands in front of the camera"><i></i>HANDS</button>
+    </div>
+    <div class="hands" id="hands" hidden>
+      <div class="cam" id="cam"><video id="camV" playsinline muted></video><canvas id="camCv"></canvas><p id="camMsg">Starting the camera&hellip;</p></div>
+      <div class="hctl">
+        <div class="seg" id="hMode"><button data-v="0" aria-pressed="true">THEREMIN</button><button data-v="1">CONTROL</button></div>
+        <div class="seg" id="hScale"><button data-v="0">SMOOTH</button><button data-v="1">CHROM</button><button data-v="2" aria-pressed="true">MAJOR</button><button data-v="3">MINOR</button><button data-v="4">PENTA</button></div>
+        <div class="row hmidi" id="hMidiRow" hidden><span class="lbl">MIDI OUT</span><select id="hMidi"><option value="">This page</option></select></div>
+        <p class="hhelp" id="hHelp"></p>
+      </div>
     </div>
     <div class="kbd" id="kbd"><canvas id="kbCv"></canvas></div>
     <p class="hint" id="hint">Play near the front of a key for loud, near the back for soft. Slide across the keys to glide.</p>
@@ -315,6 +325,9 @@ class TinesEngine {
     this.slfo = 0; this.slfoAge = 0; this.lfoBuf = new Float64Array(1024);
     this.hpL = 0; this.hpR = 0; this.sHp = 0;
     this.cBuf = new Float64Array(CHO_N); this.cW = 0; this.cPh = 0; this.sCho = 0;
+    // performance controls (pitch bend in semitones, expression, brightness, mod wheel): MIDI and the camera
+    this.bendT = 0; this.sBend = 0; this.exprT = 1; this.sExpr = 1; this.brightT = 0; this.sBright = 0; this.modT = 0;
+    this.ratioBuf = new Float64Array(1024); this.brightBuf = new Float64Array(1024);
     this.snap();
   }
 
@@ -375,6 +388,11 @@ class TinesEngine {
       if (this.sustain) vo.sustained = true; else this.releaseVoice(vo);
     }
   }
+
+  setBend(semis) { this.bendT = clamp(semis, -48, 48); }
+  setExpression(x) { this.exprT = clamp(x, 0, 1); }
+  setBright(x) { this.brightT = clamp(x, -1, 1); }
+  setModWheel(x) { this.modT = clamp(x, 0, 1); }
 
   setSustain(on) {
     this.sustain = on;
@@ -575,6 +593,10 @@ class TinesEngine {
   render(outL, outR, off, n) {
     const sr = this.sr, p = this.p;
     for (let j = 0; j < n; j++) { outL[off + j] = 0; outR[off + j] = 0; }
+    for (let j = 0; j < n; j++) {
+      this.sBend += (this.bendT - this.sBend) * 0.003; this.sBright += (this.brightT - this.sBright) * 0.003;
+      this.ratioBuf[j] = Math.pow(2, this.sBend / 12); this.brightBuf[j] = this.sBright;
+    }
     let anySyn = false;
     for (const vo of this.v) if (vo.on && vo.syn) anySyn = true;
     if (anySyn) this.synthLfo(n);
@@ -585,7 +607,7 @@ class TinesEngine {
     }
     // FX
     const tVol = Math.pow(10, map.volumeDb(p.volume) / 20), tTone = map.toneDb(p.tone), tDrive = map.driveGain(p.drive);
-    const tDepth = p.vibDepth, tMode = p.vibMode > 0.5 ? 1 : 0, k1 = this.k1;
+    const tDepth = clamp(p.vibDepth + this.modT, 0, 1), tMode = p.vibMode > 0.5 ? 1 : 0, k1 = this.k1;
     const lfoInc = map.vibHz(p.vibRate) / sr;
     const hpHz = HPF_HZ[p.hpf | 0] || 0, tHp = hpHz > 0 ? 1 : 0, hpC = 1 - Math.exp(-2 * Math.PI * (hpHz > 0 ? hpHz : 90) / sr);
     const cm = p.chorus | 0, tCho = cm > 0 ? 1 : 0, cInc = (CHO_HZ[cm] || CHO_HZ[1]) / sr;
@@ -595,7 +617,8 @@ class TinesEngine {
     for (let j = 0; j < n; j++) {
       this.sVol += (tVol - this.sVol) * k1; this.sTone += (tTone - this.sTone) * k1;
       this.sDrive += (tDrive - this.sDrive) * k1; this.sDepth += (tDepth - this.sDepth) * k1; this.sMode += (tMode - this.sMode) * k1;
-      const gH = Math.pow(10, this.sTone / 40), gL = 1 / gH;
+      this.sExpr += (this.exprT - this.sExpr) * k1;
+      const gH = Math.pow(10, (this.sTone + 9 * this.brightBuf[j]) / 40), gL = 1 / gH;
       let l = outL[off + j], r = outR[off + j];
       this.lpL += (l - this.lpL) * this.lpC; this.lpR += (r - this.lpR) * this.lpC;
       l = this.lpL * gL + (l - this.lpL) * gH; r = this.lpR * gL + (r - this.lpR) * gH;
@@ -619,7 +642,8 @@ class TinesEngine {
       const th = Math.PI / 4 * (1 + d * s);
       const pl = Math.cos(th) * Math.SQRT2, pr = Math.sin(th) * Math.SQRT2, tr = 1 - d * (0.5 + 0.5 * s);
       const m = this.sMode;
-      l *= (pl + (tr - pl) * m) * this.sVol; r *= (pr + (tr - pr) * m) * this.sVol;
+      const ev = this.sVol * this.sExpr * this.sExpr;
+      l *= (pl + (tr - pl) * m) * ev; r *= (pr + (tr - pr) * m) * ev;
       l = soft(l); r = soft(r);
       outL[off + j] = l; outR[off + j] = r;
       const a = Math.max(Math.abs(l), Math.abs(r));
@@ -655,8 +679,8 @@ class TinesEngine {
     const k = 4.1 * p.reso, comp = 1 + 0.5 * k;
     const base = 10 * p.cutoff + p.kybd * (vo.note - 60) / 12;
     const eA = p.envAmt * 8, lA = p.lfoAmt * 3, fMax = 0.45 * sr;
-    const dt = vo.dt;
     for (let j = 0; j < n; j++) {
+      const dt = vo.dt * this.ratioBuf[j];
       // envelope
       if (vo.released) { vo.env *= rMul; vo.gate *= gMul; }
       else if (vo.stage === 0) { vo.env += aInc; if (vo.env >= 1) { vo.env = 1; vo.stage = 1; } }
@@ -680,7 +704,7 @@ class TinesEngine {
       vo.ph += dt; if (vo.ph >= 1) { vo.ph -= 1; vo.sub = -vo.sub; }
       // filter cutoff, every 4 samples
       if ((vo.cnt++ & 3) === 0) {
-        let fc = 20 * Math.pow(2, base + eA * vo.env + lA * lfo);
+        let fc = 20 * Math.pow(2, base + eA * vo.env + lA * lfo + 4 * this.brightBuf[j]);
         if (fc > fMax) fc = fMax;
         const g = Math.tan(Math.PI * fc / sr);
         vo.G = g / (1 + g);
@@ -736,7 +760,7 @@ class TinesEngine {
         const bl = (B.L[ip] + (B.L[ip + 1] - B.L[ip]) * fr) * vo.wB;
         l += bl; r += B.R ? (B.R[ip] + (B.R[ip + 1] - B.R[ip]) * fr) * vo.wB : bl;
       }
-      vo.pos += vo.inc;
+      vo.pos += vo.inc * this.ratioBuf[j];
       let k = vo.rel * g;
       vo.rel *= vo.relMul;
       if (vo.kill > 0) { k *= vo.kill / (0.005 * this.sr); if (--vo.kill === 0) { vo.on = false; outL[off + j] += l * k; outR[off + j] += r * k; return; } }
@@ -782,6 +806,10 @@ if (typeof registerProcessor === 'function') {
         else if (m.t === 'sus') e.setSustain(!!m.v);
         else if (m.t === 'panic') e.allNotesOff();
         else if (m.t === 'zones') e.setZones(m.zones);
+        else if (m.t === 'bend') e.setBend(m.v);
+        else if (m.t === 'expr') e.setExpression(m.v);
+        else if (m.t === 'bright') e.setBright(m.v);
+        else if (m.t === 'mod') e.setModWheel(m.v);
       };
     }
     process(inputs, outputs) {
@@ -1349,6 +1377,194 @@ if (isPlugin) {
   });
   $('midiChip').title = 'MIDI comes from your DAW track';
   $('hint').textContent = 'Play from your DAW, a MIDI keyboard, or the keys below (front of a key is loud).';
+}
+
+// ---------- hands: camera gesture control ----------
+// THEREMIN: the hand on the right plays (left-right = pitch, up-down = brightness), the hand on the left is volume.
+// CONTROL: pinch and move up or down to turn a knob, left hand and right hand each have one.
+const MP_VER = '1.2.3';
+const H = { on: false, mode: 0, scale: 2, lm: null, stream: null, last: 0, note: -1, n0: -1, gone: 0, pitch: 0, sm: {},
+            grab: [null, null], midiOut: null, vol: 1, bright: 0, lastBend: 0, lastExpr: 1, lastBright: 0 };
+const SCALES = [null, [0,1,2,3,4,5,6,7,8,9,10,11], [0,2,4,5,7,9,11], [0,2,3,5,7,8,10], [0,2,4,7,9]];
+const NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const SPAN = 24;   // two octaves across the camera
+function handsBase() { let c = whites[kb.first]; c -= c % 12; return clamp(c, 36, 72); }
+function ctlTargets() { return st.engine > .5 ? [['cutoff', 'FREQ'], ['reso', 'RES']] : [['tone', 'TONE'], ['vibDepth', 'VIBRATO']]; }
+function handsHelp() {
+  const t = ctlTargets();
+  $('hHelp').textContent = H.mode === 0
+    ? 'Right hand plays: move it left and right for pitch, up for brighter. Left hand is volume: raise it to play louder. Take your right hand away to stop.'
+    : 'Pinch your thumb and finger, then move up or down. Left hand turns ' + t[0][1] + ', right hand turns ' + t[1][1] + '. Works great with ARP and LATCH.';
+}
+// output: the internal sound, or MIDI to another app (Ableton: set Tines' "Pitch bend range" to 12)
+const hOut = {
+  on(n, v) { if (H.midiOut) H.midiOut.send([0x90, n, v]); else press(n, v); },
+  off(n) { if (H.midiOut) H.midiOut.send([0x80, n, 0]); else lift(n); },
+  bend(semis) {
+    if (Math.abs(semis - H.lastBend) < 0.01) return; H.lastBend = semis;
+    if (H.midiOut) { const v = clamp(Math.round(8192 + semis / 12 * 8192), 0, 16383); H.midiOut.send([0xe0, v & 127, v >> 7]); }
+    else if (isPlugin) emit('perf', { bend: semis }); else post({ t: 'bend', v: semis });
+  },
+  expr(x) {
+    if (Math.abs(x - H.lastExpr) < 0.01) return; H.lastExpr = x;
+    if (H.midiOut) H.midiOut.send([0xb0, 11, Math.round(x * 127)]);
+    else if (isPlugin) emit('perf', { expr: x }); else post({ t: 'expr', v: x });
+  },
+  bright(x) {
+    if (Math.abs(x - H.lastBright) < 0.02) return; H.lastBright = x;
+    if (H.midiOut) H.midiOut.send([0xb0, 74, clamp(Math.round(64 + x * 63), 0, 127)]);
+    else if (isPlugin) emit('perf', { bright: x }); else post({ t: 'bright', v: x });
+  },
+};
+function handsReset() {
+  if (H.note >= 0) { hOut.off(H.note); H.note = -1; }
+  hOut.bend(0); hOut.expr(1); hOut.bright(0);
+  H.grab.forEach((g, i) => { if (g) sound.gesture(g.k, false); H.grab[i] = null; });
+}
+async function handsStart() {
+  $('hands').hidden = false; $('cab').classList.add('handsOn'); H.on = true; $('handsBtn').setAttribute('aria-pressed', true); handsHelp(); sizeKb();
+  wake();
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('nocam');
+    H.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+    const v = $('camV'); v.srcObject = H.stream; await v.play();
+    $('camMsg').textContent = 'Loading hand tracking…';
+    if (!H.lm) {
+      const mp = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@' + MP_VER + '/vision_bundle.mjs');
+      const fs = await mp.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@' + MP_VER + '/wasm');
+      const opts = d => ({ baseOptions: { modelAssetPath: d, delegate: 'GPU' }, runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: 0.5, minTrackingConfidence: 0.5 });
+      try { H.lm = await mp.HandLandmarker.createFromOptions(fs, opts('hand_landmarker.task')); }
+      catch (e) { H.lm = await mp.HandLandmarker.createFromOptions(fs, opts('https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task')); }
+    }
+    $('camMsg').textContent = 'Show your hands';
+    requestAnimationFrame(handsLoop);
+  } catch (e) {
+    $('camMsg').textContent = '';
+    $('hHelp').textContent = isPlugin
+      ? 'This DAW does not let plugins use the camera. Open demos.breakglass.ca/tines in Chrome, turn on HANDS and pick your IAC bus under MIDI OUT: your hands then play Tines in Ableton.'
+      : (e && e.name === 'NotAllowedError') ? 'Camera access was refused. Allow the camera for this site and try again.'
+      : location.hostname.includes('breakglass') || location.hostname === 'localhost' ? 'The camera could not start (' + (e.message || e.name) + ').'
+      : 'The camera is not available here. Try it at demos.breakglass.ca/tines.';
+  }
+}
+function handsStop() {
+  H.on = false; $('hands').hidden = true; $('cab').classList.remove('handsOn'); $('handsBtn').setAttribute('aria-pressed', false);
+  handsReset();
+  if (H.stream) { H.stream.getTracks().forEach(t => t.stop()); H.stream = null; }
+  sizeKb();
+}
+$('handsBtn').addEventListener('click', () => H.on ? handsStop() : handsStart());
+document.querySelectorAll('#hMode button').forEach(b => b.onclick = () => { handsReset(); H.mode = +b.dataset.v; document.querySelectorAll('#hMode button').forEach(x => x.setAttribute('aria-pressed', x === b)); handsHelp(); });
+document.querySelectorAll('#hScale button').forEach(b => b.onclick = () => { H.scale = +b.dataset.v; document.querySelectorAll('#hScale button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+// Web MIDI out (desktop Chrome): send the hands to Ableton through the IAC bus
+if (!isPlugin && navigator.requestMIDIAccess) navigator.requestMIDIAccess().then(acc => {
+  const fill = () => {
+    const sel = $('hMidi'), cur = sel.value; sel.innerHTML = '<option value="">This page</option>';
+    acc.outputs.forEach(o => { const op = document.createElement('option'); op.value = o.id; op.textContent = o.name; sel.appendChild(op); });
+    sel.value = [...sel.options].some(o => o.value === cur) ? cur : '';
+    $('hMidiRow').hidden = acc.outputs.size === 0;
+  };
+  fill(); acc.addEventListener('statechange', fill);
+  $('hMidi').onchange = () => { handsReset(); H.midiOut = $('hMidi').value ? acc.outputs.get($('hMidi').value) : null; };
+}).catch(() => {});
+
+const sm = (key, v, a) => { const o = H.sm[key]; H.sm[key] = o === undefined ? v : o + (v - o) * a; return H.sm[key]; };
+function handsLoop(now) {
+  if (!H.on || !H.lm) return;
+  const v = $('camV');
+  if (v.readyState >= 2 && v.currentTime !== H.last) {
+    H.last = v.currentTime;
+    let res = null; try { res = H.lm.detectForVideo(v, now); } catch (e) {}
+    // mirrored view: x' = 1 - x, so the screen matches a mirror
+    const hands = (res && res.landmarks || []).map(l => ({ x: 1 - l[9].x, y: l[9].y, pinch: Math.hypot(l[4].x - l[8].x, l[4].y - l[8].y) / (Math.hypot(l[0].x - l[9].x, l[0].y - l[9].y) + 1e-6), pts: l }));
+    hands.sort((a, b) => a.x - b.x);
+    handsApply(hands, now);
+    handsDraw(hands);
+  }
+  requestAnimationFrame(handsLoop);
+}
+// pure mapping, also driven by tests: hands = [{x, y, pinch}] sorted left to right on the (mirrored) screen
+function handsApply(hands, now) {
+  if (H.mode === 0) {
+    const play = hands.length ? hands[hands.length - 1] : null, volH = hands.length > 1 ? hands[0] : null;
+    H.vol = volH ? clamp((0.85 - sm('vy', volH.y, .5)) / 0.6, 0, 1) : 1;
+    hOut.expr(H.vol);
+    if (!play) {
+      if (H.note >= 0 && now - H.gone > 150) { hOut.off(H.note); H.note = -1; H.n0 = -1; hOut.bend(0); }
+      return;
+    }
+    H.gone = now;
+    const px = sm('px', play.x, .55), py = sm('py', play.y, .4);
+    H.bright = clamp((0.6 - py) * 2, -1, 1); hOut.bright(H.bright);
+    const base = handsBase(), raw = clamp((px - 0.12) / 0.76, 0, 1) * SPAN;
+    const canBend = st.engine > .5 || st.source > .5 || H.midiOut;
+    let target = raw;
+    const sc = SCALES[H.scale] || (canBend ? null : SCALES[1]);
+    if (sc) {
+      // nearest scale note, with a little hysteresis so it does not flicker on a boundary
+      let best = null, bd = 1e9;
+      for (let o = 0; o <= SPAN + 12; o += 12) for (const d of sc) { const s2 = o + d; if (s2 > SPAN) continue; const dd = Math.abs(s2 - raw) - (H.note >= 0 && s2 === H.pitch ? 0.35 : 0); if (dd < bd) { bd = dd; best = s2; } }
+      target = best;
+    }
+    H.pitch = target;
+    if (canBend) {
+      if (H.note < 0) { H.n0 = base + Math.round(target); H.note = H.n0; hOut.on(H.note, 100); }
+      let bend = base + target - H.n0;
+      if (Math.abs(bend) > 11) { hOut.off(H.note); H.n0 = base + Math.round(target); H.note = H.n0; hOut.bend(0); hOut.on(H.note, 100); bend = base + target - H.n0; }
+      hOut.bend(bend);
+    } else {
+      const n = base + Math.round(target);
+      if (n !== H.note) { if (H.note >= 0) hOut.off(H.note); H.note = n; hOut.on(n, Math.round(60 + 60 * H.vol)); }
+    }
+  } else {
+    const t = ctlTargets();
+    [0, 1].forEach(side => {
+      const h = hands.length === 2 ? hands[side] : hands.length === 1 && (hands[0].x < 0.5) === (side === 0) ? hands[0] : null;
+      const g = H.grab[side];
+      const pinched = h && h.pinch < (g ? 0.45 : 0.32);
+      if (pinched && !g) { const k = t[side][0]; H.grab[side] = { k, y: h.y, v0: st[k] }; sound.gesture(k, true); grabbed.add(k); }
+      else if (!pinched && g) { sound.gesture(g.k, false); grabbed.delete(g.k); H.grab[side] = null; }
+      else if (pinched && g) {
+        const nv = clamp(g.v0 + (g.y - sm('g' + side, h.y, .5)) * 1.6, 0, 1);
+        if (Math.abs(nv - st[g.k]) > 0.002) { setParam(g.k, nv); userEdited(); if (H.midiOut) H.midiOut.send([0xb0, side ? 1 : 74, Math.round(nv * 127)]); }
+      }
+      if (!pinched) delete H.sm['g' + side];
+    });
+  }
+}
+function handsDraw(hands) {
+  const cv = $('camCv'), r = cv.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+  if (cv.width !== Math.round(r.width * dpr)) { cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); }
+  const g = cv.getContext('2d'), W = r.width, Hh = r.height;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, Hh);
+  g.font = '600 10px Inter'; g.textAlign = 'center';
+  if (H.mode === 0) {
+    const base = handsBase(), sc = SCALES[H.scale] || SCALES[1];
+    for (let s2 = 0; s2 <= SPAN; s2++) {
+      if (!sc.includes(s2 % 12)) continue;
+      const x = (0.12 + 0.76 * s2 / SPAN) * W, cur = H.note >= 0 && s2 === Math.round(H.pitch);
+      g.fillStyle = cur ? 'rgba(255,122,68,.9)' : (base + s2) % 12 === 0 ? 'rgba(255,240,220,.5)' : 'rgba(255,240,220,.18)';
+      g.fillRect(x - (cur ? 1.5 : 0.5), 0, cur ? 3 : 1, Hh - 16);
+      if ((base + s2) % 12 === 0 || cur) { g.fillStyle = 'rgba(255,240,220,.85)'; g.fillText(NAMES[(base + s2) % 12] + (Math.floor((base + s2) / 12) - 2), x, Hh - 4); }
+    }
+    g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(6, 10, 8, Hh - 30);
+    g.fillStyle = '#ff7a44'; g.fillRect(6, 10 + (Hh - 30) * (1 - H.vol), 8, (Hh - 30) * H.vol);
+  } else {
+    const t = ctlTargets();
+    [0, 1].forEach(side => {
+      const k = t[side][0], x = side ? W - 34 : 34;
+      g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(x - 7, 14, 14, Hh - 40);
+      g.fillStyle = H.grab[side] ? '#ffd36a' : '#ff7a44'; g.fillRect(x - 7, 14 + (Hh - 40) * (1 - st[k]), 14, (Hh - 40) * st[k]);
+      g.fillStyle = 'rgba(255,240,220,.9)'; g.fillText(t[side][1], x, Hh - 10);
+    });
+  }
+  hands.forEach(h => {
+    g.fillStyle = 'rgba(255,211,106,.9)';
+    for (const p of h.pts || []) { g.beginPath(); g.arc((1 - p.x) * W, p.y * Hh, 2.2, 0, 7); g.fill(); }
+    g.strokeStyle = h.pinch < 0.32 ? '#ffd36a' : 'rgba(255,122,68,.9)'; g.lineWidth = 2;
+    g.beginPath(); g.arc(h.x * W, h.y * Hh, 14, 0, 7); g.stroke();
+  });
+  $('camMsg').textContent = hands.length ? '' : 'Show your hands';
 }
 
 // ---------- frame loop ----------

@@ -6,7 +6,7 @@ Playable phone prototypes from Breakglass Studios, served at https://demos.break
 - `spring/`: Breakglass Spring, a spring reverb
 
 Each folder is a plain page plus its AudioWorklet file, loaded by relative path. No build step.
-Live input needs headphones. To embed on breakglass.ca, the iframe needs `allow="microphone; autoplay"`.
+Live input needs headphones. To embed on breakglass.ca, the iframe needs `allow="microphone; camera; autoplay"` (camera is for the Tines hand control).
 
 ## Link previews
 
