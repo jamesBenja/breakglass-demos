@@ -35,7 +35,7 @@ class EchoProc extends AudioWorkletProcessor {
     this.drop = 1; this.dropT = 1; this.dropLeft = 0;
     this.emph = 0; this.gap = 0; this.fb = 0; this.hp = { x: 0, y: 0 }; this.dc = { x: 0, y: 0 };
     this.bump = biquad(); this.lp = biquad(); this.lp2 = biquad(); this.wearSet = -1;
-    this.lim = 0; this.frames = 0; this.recE = 0; this.outE = 0; this.peak = 0;
+    this.inPk = 0; this.outPk = 0; this.lim = 0; this.frames = 0; this.recE = 0; this.outE = 0; this.peak = 0;
     this.port.onmessage = (e) => {
       const m = e.data;
       if (m.type === 'params') Object.assign(this.tgt, m.p);
@@ -65,6 +65,7 @@ class EchoProc extends AudioWorkletProcessor {
       c.echo += (t.echo - c.echo) * 0.002; c.sos += (t.sos - c.sos) * 0.002; c.dry += (t.dry - c.dry) * 0.004;
       c.inGain += (t.inGain - c.inGain) * 0.002; c.outGain += (t.outGain - c.outGain) * 0.002;
       const dl = (iL ? iL[s] : 0) * c.inGain, dr = (iR ? iR[s] : 0) * c.inGain, mono = (dl + dr) * 0.5;
+      const ia = Math.max(Math.abs(dl), Math.abs(dr)); if (ia > this.inPk) this.inPk = ia;   // IN meter: after input gain
 
       // ---- tape speed: wow, flutter, and the finger ----
       this.t += 1 / sr; const tt = this.t;
@@ -143,12 +144,14 @@ class EchoProc extends AudioWorkletProcessor {
       const gl = this.lim > 0.85 ? 0.85 / this.lim : 1;
       L = Math.tanh(L * gl * 1.1) / 1.1 * c.outGain; R = Math.tanh(R * gl * 1.1) / 1.1 * c.outGain;  // output gain is the very last step
       oL[s] = L; if (oR !== oL) oR[s] = R;
+      const oa = Math.max(Math.abs(L), Math.abs(R)); if (oa > this.outPk) this.outPk = oa;  // OUT meter: the final output
       this.outE += (L * L + R * R) * 0.5; if (pk > this.peak) this.peak = pk;
     }
     this.frames += n;
     if (this.frames >= 1024) {
       this.port.postMessage({ type: 'm', pos: this.pos, N, D: this.D, spd: this.spd, sr, bins: this.bins.slice(),
-        rec: Math.sqrt(this.recE / this.frames), rms: Math.sqrt(this.outE / this.frames), peak: this.peak });
+        rec: Math.sqrt(this.recE / this.frames), rms: Math.sqrt(this.outE / this.frames), peak: this.peak, inPeak: this.inPk, outPeak: this.outPk });
+      this.inPk = 0; this.outPk = 0;
       this.frames = 0; this.recE = 0; this.outE = 0; this.peak = 0;
     }
     return true;
