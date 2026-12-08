@@ -138,6 +138,19 @@ button{font:inherit;color:inherit}
 .keys .b{height:46px;background:#1b1712;z-index:1}
 .keys .w.down{background:#ffd2a0}.keys .b.down{background:#ff4d2e}
 .keys .w.arp{background:#f6d9b6}.keys .b.arp{background:#7b2c1c}
+/* Tines hands (camera) */
+.hands{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:8px;margin-top:10px}
+.hands[hidden]{display:none}
+.cam{position:relative;height:clamp(160px,30vh,260px);border-radius:6px;overflow:hidden;background:#0d0b09;box-shadow:inset 0 3px 10px #000}
+.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);opacity:.55;filter:grayscale(.4) sepia(.3)}
+.cam canvas{position:absolute;inset:0;width:100%;height:100%}
+.cam p{position:absolute;left:0;right:0;bottom:8px;margin:0;text-align:center;font-size:12px;color:#f3e6d0;text-shadow:0 1px 3px #000}
+.hctl{display:flex;flex-direction:column;gap:6px}
+.seg{display:flex;border-radius:6px;background:#2b2b29;padding:3px;gap:2px;box-shadow:inset 0 1px 3px #000}
+.seg button{flex:1;height:30px;border:0;border-radius:4px;background:transparent;color:#bdbdb6;font:400 7.5px/1 Michroma,sans-serif;letter-spacing:.06em;cursor:pointer;padding:0 2px;white-space:nowrap}
+.seg button[aria-pressed=true]{background:linear-gradient(#f3efe5,#d7cfbd);color:#1b1712}
+.hhelp{margin:0;color:#f3e6d4;font-size:12.5px;line-height:1.4}
+@media (max-width:600px){.hands{grid-template-columns:minmax(0,1fr)}}
 footer{margin-top:22px;text-align:center;color:var(--mute);font-size:12px}
 footer b{font:400 9px/1 Michroma,sans-serif;letter-spacing:.2em;color:#cfc6b8}
 @media (max-width:420px){.bar{gap:5px}.led{min-width:76px;padding:0 4px}.led b{font-size:14px}.tap{width:38px}.beats{gap:3px}.beats i{width:7px;height:7px}.bay{padding:10px 22px 12px}.ear{width:16px}.ear.l{left:3px}.ear.r{right:3px}.jack,.blank{width:27px;height:27px}.bar .kw{width:40px}}
@@ -171,6 +184,14 @@ footer b{font:400 9px/1 Michroma,sans-serif;letter-spacing:.2em;color:#cfc6b8}
       <div class="alu plate"><span class="bl" data-bl></span><b>TINES</b><a href="../tines/">FULL ›</a><i>KEYS &amp; SYNTH</i></div>
       <div class="alu panel" id="p-tines"></div>
       <div class="alu panel" style="padding:8px"><div class="keys" id="keys" aria-label="Keyboard"></div></div>
+      <div class="hands" id="hands" hidden>
+        <div class="cam"><video id="camV" playsinline muted></video><canvas id="camCv"></canvas><p id="camMsg">Starting the camera…</p></div>
+        <div class="hctl">
+          <div class="seg" id="hMode"><button data-v="0" aria-pressed="true">THEREMIN</button><button data-v="1">CONTROL</button></div>
+          <div class="seg" id="hScale"><button data-v="0">SMOOTH</button><button data-v="1">CHROM</button><button data-v="2" aria-pressed="true">MAJOR</button><button data-v="3">MINOR</button><button data-v="4">PENTA</button></div>
+          <p class="hhelp" id="hHelp"></p>
+        </div>
+      </div>
       <p class="note">On PLAY, Tines plays the chosen part on the shared clock. Pick YOUR KEYS to play it yourself here, with your computer keys (A to K) or a MIDI keyboard.</p>
     </section>
     <section class="unit" aria-label="Patchwork">
@@ -247,6 +268,8 @@ const fresh=()=>({bpm:112,swing:.15,main:.75,cables:DEFAULT_CABLES.map(c=>c.slic
   echo:{div:4,repeats:.5,wear:.3,mix:.5},spring:{amount:.5,decay:.3,tone:.45},mic:{level:.7}});
 let S;try{S=JSON.parse(localStorage.getItem('bg-patchbay'))}catch(e){}
 if(!S||S.v!==1){S=fresh();S.v=1}
+const H={on:false,mode:0,scale:2,lm:null,stream:null,last:0,note:-1,n0:-1,gone:0,pitch:0,sm:{},grab:[null,null],vol:1,bright:0,lastBend:0,lastExpr:1,lastBright:0,val:{}};
+{const s0=SOUNDS[S.tines.sound]||SOUNDS[0];H.val={...(s0[1]?SYN_BASE:EP_BASE),...s0[2]}}
 const save=()=>{try{localStorage.setItem('bg-patchbay',JSON.stringify(S))}catch(e){}};
 
 // ---------- the bay ----------
@@ -423,6 +446,7 @@ class TinesBay extends AudioWorkletProcessor{
       else if(m.t==='on')e.noteOn(m.n,m.v);else if(m.t==='off')e.noteOff(m.n);
       else if(m.t==='ps'){const arp='arpOn' in m.p&&(m.p.arpOn>0.5)!==(e.p.arpOn>0.5);for(const k in m.p)e.setParam(k,m.p[k]);if(m.snap)e.snap();
         if(arp&&this.auto&&this.on&&this.bar>=0){this.cur=[];this.chord(this.bar)}}
+      else if(m.t==='bend')e.setBend(m.v);else if(m.t==='expr')e.setExpression(m.v);else if(m.t==='bright')e.setBright(m.v);
       else if(m.t==='panic')e.allNotesOff();};
   }
   release(){const e=this.e;if(e.p.arpOn>0.5){e.down=[];e.held=[];e.arpStop()}else for(const n of this.cur)e.noteOff(n);this.cur=[]}
@@ -482,7 +506,7 @@ async function build(){
 }
 function levels(){if(!A)return;const t=A.ac.currentTime;A.out.tines.gain.setTargetAtTime(S.tines.level*S.tines.level*1.6,t,.02);
   A.out.drums.gain.setTargetAtTime(S.drums.level*S.drums.level*1.5,t,.02);A.out.mic.gain.setTargetAtTime(micState===2?Math.pow(10,(-24+36*S.mic.level)/20):0,t,.02)}
-function tinesSound(snap){if(!A)return;const s=SOUNDS[S.tines.sound];A.tines.port.postMessage({t:'ps',p:{...(s[1]?SYN_BASE:EP_BASE),...s[2],engine:s[1],volume:2/3},snap:!!snap})}
+function tinesSound(snap){const s=SOUNDS[S.tines.sound];H.val={...(s[1]?SYN_BASE:EP_BASE),...s[2]};if(typeof handsHelp==='function'&&H.on)handsHelp();if(!A)return;A.tines.port.postMessage({t:'ps',p:{...(s[1]?SYN_BASE:EP_BASE),...s[2],engine:s[1],volume:2/3},snap:!!snap})}
 function tinesArp(){if(!A)return;const t=S.tines;A.tines.port.postMessage({t:'ps',p:{arpOn:t.arp>0?1:0,arpRate:Math.max(0,t.arp-1),arpMode:MODES[t.mode][1],arpOct:t.oct,arpGate:t.gate,arpLatch:0}})}
 function tinesProg(){if(!A)return;A.tines.port.postMessage({t:'prog',prog:PARTS[S.tines.part][1]})}
 function sendSwing(){if(!A)return;A.tines.port.postMessage({t:'ps',p:{arpSwing:Math.min(1,S.swing*.42/.33)}})}
@@ -543,8 +567,86 @@ $('kick').onclick=async()=>{await boot();if(A)A.spring.port.postMessage({type:'k
 if(navigator.requestMIDIAccess&&navigator.permissions){navigator.permissions.query({name:'midi'}).then(p=>{if(p.state==='granted')midi()}).catch(()=>{})}
 function midi(){navigator.requestMIDIAccess().then(m=>{const hook=()=>m.inputs.forEach(i=>i.onmidimessage=e=>{const [s,n,v]=e.data,c=s&0xf0;
   if(c===0x90&&v>0)kOn(n,v);else if(c===0x80||(c===0x90&&v===0))kOff(n)});hook();m.onstatechange=hook}).catch(()=>{})}
-pT.insertAdjacentHTML('beforeend','<div class="stp"><b>MIDI IN</b><button class="btn" id="midib">CONNECT</button></div>');
+pT.insertAdjacentHTML('beforeend','<div class="stp"><b>MIDI IN</b><button class="btn" id="midib">CONNECT</button></div><div class="stp"><b>CAMERA</b><button class="btn" id="handsBtn" aria-pressed="false" title="Play Tines with your hands in front of the camera">HANDS</button></div>');
 $('midib').onclick=()=>{midi();$('midib').textContent='LISTENING'};
+
+// ---------- hands: camera gesture control of Tines (same gestures as the Tines page) ----------
+// THEREMIN: the hand on the right plays (left-right = pitch, up-down = brightness), the hand on the left is volume.
+// CONTROL: pinch and move up or down to turn a knob; left hand and right hand each have one.
+const MP_VER='1.2.3',SPAN=24,BASE=48;
+const SCALES=[null,[0,1,2,3,4,5,6,7,8,9,10,11],[0,2,4,5,7,9,11],[0,2,3,5,7,8,10],[0,2,4,7,9]],NAMES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const clamp=(x,a,b)=>x<a?a:x>b?b:x;
+const isPoly=()=>SOUNDS[S.tines.sound][1]===1;
+function ctlTargets(){return isPoly()?[['cutoff','FREQ'],['reso','RES']]:[['tone','TONE'],['vibDepth','VIBRATO']]}
+function handsHelp(){const t=ctlTargets();$('hHelp').textContent=H.mode===0
+  ?'Right hand plays: left and right for pitch, up for brighter. Left hand is volume: raise it to play louder. Take your right hand away to stop. For a pure theremin set PART to YOUR KEYS and ARP to OFF; with the arp on, your hand adds its note to the arp. It all runs through your patch, so try it into Echo.'
+  :'Pinch your thumb and finger, then move up or down. Left hand turns '+t[0][1]+', right hand turns '+t[1][1]+'. Great with the arp running on PLAY.'}
+const tpost=m=>{if(A)A.tines.port.postMessage(m)};
+const hOut={on(n,v){kOn(n,v)},off(n){kOff(n)},
+  bend(x){if(Math.abs(x-H.lastBend)<.01)return;H.lastBend=x;tpost({t:'bend',v:x})},
+  expr(x){if(Math.abs(x-H.lastExpr)<.01)return;H.lastExpr=x;tpost({t:'expr',v:x})},
+  bright(x){if(Math.abs(x-H.lastBright)<.02)return;H.lastBright=x;tpost({t:'bright',v:x})}};
+function handsReset(){if(H.note>=0){hOut.off(H.note);H.note=-1}hOut.bend(0);hOut.expr(1);hOut.bright(0);H.grab=[null,null]}
+async function handsStart(){boot();$('hands').hidden=false;H.on=true;$('handsBtn').setAttribute('aria-pressed',true);handsHelp();$('camMsg').textContent='Starting the camera…';
+  try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('no camera');
+    H.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});
+    const v=$('camV');v.srcObject=H.stream;await v.play();
+    $('camMsg').textContent='Loading hand tracking…';
+    if(!H.lm){const mp=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@'+MP_VER+'/vision_bundle.mjs');
+      const fs=await mp.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@'+MP_VER+'/wasm');
+      const opts=d=>({baseOptions:{modelAssetPath:d,delegate:'GPU'},runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:.5,minTrackingConfidence:.5});
+      try{H.lm=await mp.HandLandmarker.createFromOptions(fs,opts('../tines/hand_landmarker.task'))}
+      catch(e){H.lm=await mp.HandLandmarker.createFromOptions(fs,opts('https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task'))}}
+    if(!H.on)return;$('camMsg').textContent='Show your hands';requestAnimationFrame(handsLoop)}
+  catch(e){$('camMsg').textContent='';$('hHelp').textContent=(e&&e.name==='NotAllowedError')?'Camera access was refused. Allow the camera for this site and try again.':'The camera could not start ('+((e&&(e.message||e.name))||'unknown')+').'}}
+function handsStop(){H.on=false;$('hands').hidden=true;$('handsBtn').setAttribute('aria-pressed',false);handsReset();if(H.stream){H.stream.getTracks().forEach(t=>t.stop());H.stream=null}}
+$('handsBtn').addEventListener('click',()=>H.on?handsStop():handsStart());
+document.querySelectorAll('#hMode button').forEach(b=>b.onclick=()=>{handsReset();H.mode=+b.dataset.v;document.querySelectorAll('#hMode button').forEach(x=>x.setAttribute('aria-pressed',x===b));handsHelp()});
+document.querySelectorAll('#hScale button').forEach(b=>b.onclick=()=>{H.scale=+b.dataset.v;document.querySelectorAll('#hScale button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+const sm=(key,v,a)=>{const o=H.sm[key];H.sm[key]=o===undefined?v:o+(v-o)*a;return H.sm[key]};
+function handsLoop(now){if(!H.on||!H.lm)return;const v=$('camV');
+  if(v.readyState>=2&&v.currentTime!==H.last){H.last=v.currentTime;let res=null;try{res=H.lm.detectForVideo(v,now)}catch(e){}
+    // mirrored view: x' = 1 - x, so the screen matches a mirror
+    const hands=(res&&res.landmarks||[]).map(l=>({x:1-l[9].x,y:l[9].y,pinch:Math.hypot(l[4].x-l[8].x,l[4].y-l[8].y)/(Math.hypot(l[0].x-l[9].x,l[0].y-l[9].y)+1e-6),pts:l}));
+    hands.sort((a,b)=>a.x-b.x);handsApply(hands,now);handsDraw(hands)}
+  requestAnimationFrame(handsLoop)}
+// pure mapping: hands = [{x, y, pinch}] sorted left to right on the (mirrored) screen
+function handsApply(hands,now){
+  if(H.mode===0){const play=hands.length?hands[hands.length-1]:null,volH=hands.length>1?hands[0]:null;
+    H.vol=volH?clamp((.85-sm('vy',volH.y,.5))/.6,0,1):1;hOut.expr(H.vol);
+    if(!play){if(H.note>=0&&now-H.gone>150){hOut.off(H.note);H.note=-1;H.n0=-1;hOut.bend(0)}return}
+    H.gone=now;const px=sm('px',play.x,.55),py=sm('py',play.y,.4);
+    H.bright=clamp((.6-py)*2,-1,1);hOut.bright(H.bright);
+    const raw=clamp((px-.12)/.76,0,1)*SPAN,canBend=isPoly();let target=raw;
+    const sc=SCALES[H.scale]||(canBend?null:SCALES[1]);
+    if(sc){let best=null,bd=1e9;for(let o=0;o<=SPAN+12;o+=12)for(const d of sc){const s2=o+d;if(s2>SPAN)continue;const dd=Math.abs(s2-raw)-(H.note>=0&&s2===H.pitch?.35:0);if(dd<bd){bd=dd;best=s2}}target=best}
+    H.pitch=target;
+    if(canBend){if(H.note<0){H.n0=BASE+Math.round(target);H.note=H.n0;hOut.on(H.note,100)}
+      let bend=BASE+target-H.n0;
+      if(Math.abs(bend)>11){hOut.off(H.note);H.n0=BASE+Math.round(target);H.note=H.n0;hOut.bend(0);hOut.on(H.note,100);bend=BASE+target-H.n0}
+      hOut.bend(bend)}
+    else{const n=BASE+Math.round(target);if(n!==H.note){if(H.note>=0)hOut.off(H.note);H.note=n;hOut.on(n,Math.round(60+60*H.vol))}}}
+  else{const t=ctlTargets();
+    [0,1].forEach(side=>{const h=hands.length===2?hands[side]:hands.length===1&&(hands[0].x<.5)===(side===0)?hands[0]:null;
+      const g=H.grab[side],pinched=h&&h.pinch<(g?.45:.32);
+      if(pinched&&!g){const k=t[side][0];H.grab[side]={k,y:h.y,v0:H.val[k]}}
+      else if(!pinched&&g)H.grab[side]=null;
+      else if(pinched&&g){const nv=clamp(g.v0+(g.y-sm('g'+side,h.y,.5))*1.6,0,1);if(Math.abs(nv-H.val[g.k])>.002){H.val[g.k]=nv;tpost({t:'ps',p:{[g.k]:nv}})}}
+      if(!pinched)delete H.sm['g'+side]})}}
+function handsDraw(hands){const cv=$('camCv'),r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;
+  if(cv.width!==Math.round(r.width*dpr)){cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr)}
+  const g=cv.getContext('2d'),W=r.width,Hh=r.height;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,Hh);g.font='600 10px Inter';g.textAlign='center';
+  if(H.mode===0){const sc=SCALES[H.scale]||SCALES[1];
+    for(let s2=0;s2<=SPAN;s2++){if(!sc.includes(s2%12))continue;const x=(.12+.76*s2/SPAN)*W,cur=H.note>=0&&s2===Math.round(H.pitch);
+      g.fillStyle=cur?'rgba(255,122,68,.9)':(BASE+s2)%12===0?'rgba(255,240,220,.5)':'rgba(255,240,220,.18)';g.fillRect(x-(cur?1.5:.5),0,cur?3:1,Hh-16);
+      if((BASE+s2)%12===0||cur){g.fillStyle='rgba(255,240,220,.85)';g.fillText(NAMES[(BASE+s2)%12]+(Math.floor((BASE+s2)/12)-2),x,Hh-4)}}
+    g.fillStyle='rgba(0,0,0,.4)';g.fillRect(6,10,8,Hh-30);g.fillStyle='#ff7a44';g.fillRect(6,10+(Hh-30)*(1-H.vol),8,(Hh-30)*H.vol)}
+  else{const t=ctlTargets();[0,1].forEach(side=>{const k=t[side][0],x=side?W-34:34,v=H.val[k]||0;
+    g.fillStyle='rgba(0,0,0,.45)';g.fillRect(x-7,14,14,Hh-40);g.fillStyle=H.grab[side]?'#ffd36a':'#ff7a44';g.fillRect(x-7,14+(Hh-40)*(1-v),14,(Hh-40)*v);
+    g.fillStyle='rgba(255,240,220,.9)';g.fillText(t[side][1],x,Hh-10)})}
+  hands.forEach(h=>{g.fillStyle='rgba(255,211,106,.9)';for(const p of h.pts||[]){g.beginPath();g.arc((1-p.x)*W,p.y*Hh,2.2,0,7);g.fill()}
+    g.strokeStyle=h.pinch<.32?'#ffd36a':'rgba(255,122,68,.9)';g.lineWidth=2;g.beginPath();g.arc(h.x*W,h.y*Hh,14,0,7);g.stroke()});
+  $('camMsg').textContent=hands.length?'':'Show your hands'}
 // ---------- meters, beat lights ----------
 const beatEl=[...document.querySelectorAll('.beats i')],blinks=[...document.querySelectorAll('[data-bl]')];
 let lastLit=-1;
