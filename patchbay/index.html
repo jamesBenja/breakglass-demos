@@ -184,6 +184,12 @@ button{font:inherit;color:inherit}
 .mix .ch>em{font:400 6.5px/1 Michroma,sans-serif;letter-spacing:.06em;font-style:normal;white-space:nowrap;cursor:pointer;padding:4px 0}
 .mix .ch.m>em{opacity:.35;text-decoration:line-through}
 .mix .kw{width:auto;gap:3px}.mix .kn{width:32px;height:32px}.mix .kn::before{inset:-4px}.mix .kw b{font-size:5.5px}.mix .kw span{font-size:9px}
+.mix .ab{height:24px;width:100%;max-width:44px;border-radius:12px;border:1px solid rgba(27,27,26,.4);background:#1f1b17;color:#bdbdb6;font:400 6.5px/1 Michroma,sans-serif;letter-spacing:.08em;cursor:pointer;padding:0}
+.mix .ab.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.mix .ab.sel{box-shadow:0 0 0 2px #ffd2a0}
+.arped{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-around;gap:8px}
+.arped>p{flex-basis:100%;margin:0;font-size:12px;color:var(--engr);text-align:center}
+.arped>p b{font:400 8px/1 Michroma,sans-serif;letter-spacing:.14em}
 @media (max-width:420px){.mix .kn{width:28px;height:28px}.mix .kw span{font-size:8px}}
 footer{margin-top:22px;text-align:center;color:var(--mute);font-size:12px}
 footer b{font:400 9px/1 Michroma,sans-serif;letter-spacing:.2em;color:#cfc6b8}
@@ -470,7 +476,32 @@ const vt=k=>S.drums.vt[k]??.5,vl=k=>S.drums.vl[k]??.8;
 let audT=0;const audition=k=>{clearTimeout(audT);audT=setTimeout(()=>{if(!running&&A)hitDrum(k,A.ac.currentTime+.005,0)},60)};
 VO.forEach(k=>{const h=document.querySelector('[data-ch="'+k+'"]');
   knob(h,'vt-'+k,'TUNE',()=>vt(k),v=>{S.drums.vt[k]=v;audition(k)},v=>{const s=(v-.5)*24;return (s>0?'+':'')+s.toFixed(1)},.5);
-  knob(h,'vl-'+k,'LEVEL',()=>vl(k),v=>{S.drums.vl[k]=v;audition(k)},v=>Math.round(v*100)+'%',.8)});
+  knob(h,'vl-'+k,'LEVEL',()=>vl(k),v=>{S.drums.vl[k]=v;audition(k)},v=>Math.round(v*100)+'%',.8);
+  h.insertAdjacentHTML('beforeend','<button class="ab" data-arp="'+k+'" aria-label="'+LNAME[k]+' arpeggiator">ARP</button>')});
+// per-voice arp, like Patchwork's own: 1 to 4 hits per step, walking a minor pentatonic (or through the kit's sounds)
+S.drums.arp=S.drums.arp||{};let arpSel=S.drums.arpSel||'kick';
+const PENT=[0,3,5,7,10,12,15,17,19,22,24],AMODES=['UP','DOWN','UP-DN','RANDOM','SOUNDS'],ARATES=['OFF','1','2','3','4'];
+const arpOf=k=>S.drums.arp[k]||(S.drums.arp[k]={rate:0,mode:0,range:.5,fade:.2});
+const aRate=k=>Math.round(arpOf(k).rate*4),aMode=k=>Math.round(arpOf(k).mode*4),aRange=k=>Math.round(arpOf(k).range*24);
+$('mix').insertAdjacentHTML('afterend','<div class="alu panel arped" id="arpEd"><p id="arpT"></p></div>');
+const ed=$('arpEd');
+knob(ed,'arate','RATE',()=>arpOf(arpSel).rate,v=>{arpOf(arpSel).rate=v;drawArp()},()=>ARATES[aRate(arpSel)],0);
+knob(ed,'amode','MODE',()=>arpOf(arpSel).mode,v=>{arpOf(arpSel).mode=v;drawArp()},()=>AMODES[aMode(arpSel)],0);
+knob(ed,'arange','RANGE',()=>arpOf(arpSel).range,v=>{arpOf(arpSel).range=v;drawArp()},()=>aMode(arpSel)===4?(1+Math.round(aRange(arpSel)/3))+' snd':aRange(arpSel)+' st',.5);
+knob(ed,'afade','FADE',()=>arpOf(arpSel).fade,v=>{arpOf(arpSel).fade=v},v=>Math.round(v*100)+'%',.2);
+function drawArp(){const k=arpSel,R=aRate(k),m=aMode(k);
+  document.querySelectorAll('#mix .ab').forEach(b=>{const kk=b.dataset.arp,r=aRate(kk);b.classList.toggle('on',r>0);b.classList.toggle('sel',kk===k);b.textContent=r?'ARP ×'+r:'ARP'});
+  $('arpT').innerHTML='<b>ARP · '+LNAME[k]+'</b> &nbsp;'+(!R?'off: one hit per step':R+' hit'+(R>1?'s':'')+' per step, '+(m===4?'walking through the sounds':AMODES[m].toLowerCase()+' over '+aRange(k)+' semitones'));
+  ['arate','amode','arange','afade'].forEach(id=>KN[id]())}
+$('mix').addEventListener('click',e=>{const b=e.target.closest('[data-arp]');if(!b)return;arpSel=S.drums.arpSel=b.dataset.arp;drawArp();save()});
+drawArp();
+const arpPos={};
+function arpNote(k){const m=aMode(k),r=aRange(k),nk=OFF[k].length;let n=m===4?1+Math.round(r/3):PENT.filter(x=>x<=r).length;n=Math.max(1,n);
+  const j=arpPos[k]||0;arpPos[k]=j+1;let x;
+  if(m===0)x=j%n;else if(m===1)x=n-1-j%n;else if(m===2){const L=Math.max(1,2*n-2);x=j%L;if(x>=n)x=L-x}else if(m===3)x=Math.floor(Math.random()*n);else x=j%n;
+  return m===4?[0,x%Math.max(1,nk)]:[PENT[x],0]}
+function playDrum(k,t,acc,dur){const R=aRate(k);if(!R){hitDrum(k,t,acc);return}
+  const f=arpOf(k).fade;for(let j=0;j<R;j++){const [semi,so]=arpNote(k);hitDrum(k,t+j*dur/R,acc&&j===0,semi,so,Math.pow(1-f*.85,j))}}
 $('mix').addEventListener('click',e=>{const m=e.target.closest('[data-mm]');if(!m)return;const k=m.dataset.mm;S.drums.m[k]=!S.drums.m[k];drawSeq();save()});
 drawPats();drawSeq();
 // Echo
@@ -548,7 +579,7 @@ VO.forEach(k=>{raw[k]=fetch('../patchwork/kit/'+k+'.wav').then(r=>{if(!r.ok)thro
   let o=12,data=0,len=0;while(o<ab.byteLength-8){const id=String.fromCharCode(dv.getUint8(o),dv.getUint8(o+1),dv.getUint8(o+2),dv.getUint8(o+3)),sz=dv.getUint32(o+4,true);if(id==='data'){data=o+8;len=sz;break}o+=8+sz+(sz&1)}
   return new Int16Array(ab.slice(data,data+len))})});
 let kitN=0;Promise.allSettled(VO.map(k=>raw[k])).then(r=>{kitN=r.filter(x=>x.status==='fulfilled').length;
-  $('dnote').textContent=kitN<VO.length?'Some drum sounds could not load. Check the connection and reload.':'Every hit is from the Breakglass modular sample library. Tap a step to change the beat, tap a name to mute that voice. Each channel has its own TUNE and LEVEL; ALL TUNE moves the whole kit.'});
+  $('dnote').textContent=kitN<VO.length?'Some drum sounds could not load. Check the connection and reload.':'Every hit is from the Breakglass modular sample library. Tap a step to change the beat, tap a name to mute that voice. Each channel has its own TUNE, LEVEL and ARP (tap ARP under a channel to set it); ALL TUNE moves the whole kit.'});
 function boot(){if(!booting)booting=build().catch(e=>{console.warn(e);booting=null;hint('Audio could not start in this browser: '+(e&&e.message||e),1)});
   if(A&&A.ac.state!=='running')A.ac.resume().catch(()=>{});return booting}
 async function build(){
@@ -606,12 +637,12 @@ const vis=[];
 function sched(){if(!running||!A)return;const now=A.ac.currentTime,dur=60/bpm()/4;
   if(stepTime(nextStep)<now-.05){nextStep=Math.ceil((now+.03-t0)/dur);vis.length=0}
   let guard=0;while(stepTime(nextStep)<now+.12&&guard++<32){const i=nextStep,s=i%16,t=stepTime(i),P=S.drums.pats[S.drums.pat];
-    VO.forEach(k=>{if(P[k][s]&&!S.drums.m[k])hitDrum(k,t,P.acc[s])});vis.push([t,i]);nextStep++}}
-function hitDrum(k,t,acc){if(!A)return;const b=A.banks[k];if(!b)return;const V=A.voices,ac=A.ac;
+    VO.forEach(k=>{if(P[k][s]&&!S.drums.m[k])playDrum(k,t,P.acc[s],dur)});vis.push([t,i]);nextStep++}}
+function hitDrum(k,t,acc,semi=0,soff=0,gm=1){if(!A)return;const b=A.banks[k];if(!b)return;const V=A.voices,ac=A.ac;
   const fade=v=>{try{v.g.gain.cancelScheduledValues(t);v.g.gain.setTargetAtTime(0,t,.0015)}catch(e){}try{v.s.stop(t+.02)}catch(e){}};
   if(V[k])fade(V[k]);if(k==='chat'&&V.ohat){fade(V.ohat);V.ohat=null}
-  const s=ac.createBufferSource();s.buffer=b[Math.min(b.length-1,S.drums.s[k]|0)];s.playbackRate.value=Math.pow(2,((S.drums.tune-.5)*12+(((S.drums.vt||{})[k]??.5)-.5)*24)/12);
-  const g=ac.createGain();g.gain.setValueAtTime(((S.drums.vl||{})[k]??.8)**1.6*(acc?1.54:.85)*.9,t);s.connect(g);g.connect(A.dbus);s.start(t);
+  const s=ac.createBufferSource();s.buffer=b[((S.drums.s[k]|0)+soff)%b.length];s.playbackRate.value=Math.pow(2,((S.drums.tune-.5)*12+(((S.drums.vt||{})[k]??.5)-.5)*24+semi)/12);
+  const g=ac.createGain();g.gain.setValueAtTime(gm*((S.drums.vl||{})[k]??.8)**1.6*(acc?1.54:.85)*.9,t);s.connect(g);g.connect(A.dbus);s.start(t);
   V[k]={s,g};s.onended=()=>{if(V[k]&&V[k].s===s)V[k]=null;try{s.disconnect();g.disconnect()}catch(e){}}}
 let clock=null,timer=0;
 try{clock=new Worker(URL.createObjectURL(new Blob(['let i=0;onmessage=e=>{clearInterval(i);if(e.data)i=setInterval(()=>postMessage(0),e.data)}'],{type:'text/javascript'})));clock.onmessage=()=>sched()}catch(e){clock=null}
@@ -619,7 +650,7 @@ function tick(on){if(clock)clock.postMessage(on?25:0);else{clearInterval(timer);
 setInterval(()=>{if(running)sched()},250);
 function sendTransport(){if(!A)return;A.tines.port.postMessage({t:'tr',on:running,f0:Math.round(t0*A.ac.sampleRate),bpm:bpm()})}
 async function start(){await boot();if(!A||running)return;if(A.ac.state!=='running')await A.ac.resume();
-  running=true;t0=A.ac.currentTime+.08;nextStep=0;sendTransport();sched();tick(1);
+  running=true;t0=A.ac.currentTime+.08;nextStep=0;for(const k in arpPos)arpPos[k]=0;sendTransport();sched();tick(1);
   $('play').classList.add('on');$('pi').setAttribute('d','M5 4h10v12H5z');$('play').setAttribute('aria-label','Stop')}
 function stop(){running=false;tick(0);vis.length=0;sendTransport();
   $('play').classList.remove('on');$('pi').setAttribute('d','M5 3l12 7-12 7z');$('play').setAttribute('aria-label','Play');
