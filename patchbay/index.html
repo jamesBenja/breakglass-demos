@@ -179,6 +179,12 @@ button{font:inherit;color:inherit}
 .takes .ti{flex:1;font-size:12px;color:#d8cdbd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .takes button,.takes a{flex:none;height:32px;min-width:44px;padding:0 10px;border-radius:16px;border:1px solid #5a4a3a;background:#1f1b17;color:var(--ink);font:400 7.5px/30px Michroma,sans-serif;letter-spacing:.12em;text-decoration:none;text-align:center;cursor:pointer}
 .takes a{background:var(--ink);color:#1b1712;border-color:var(--ink)}
+.mix{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px 2px;padding:10px 6px 12px}
+.mix .ch{display:flex;flex-direction:column;align-items:center;gap:6px}
+.mix .ch>em{font:400 6.5px/1 Michroma,sans-serif;letter-spacing:.06em;font-style:normal;white-space:nowrap;cursor:pointer;padding:4px 0}
+.mix .ch.m>em{opacity:.35;text-decoration:line-through}
+.mix .kw{width:auto;gap:3px}.mix .kn{width:32px;height:32px}.mix .kn::before{inset:-4px}.mix .kw b{font-size:5.5px}.mix .kw span{font-size:9px}
+@media (max-width:420px){.mix .kn{width:28px;height:28px}.mix .kw span{font-size:8px}}
 footer{margin-top:22px;text-align:center;color:var(--mute);font-size:12px}
 footer b{font:400 9px/1 Michroma,sans-serif;letter-spacing:.2em;color:#cfc6b8}
 @media (max-width:420px){.bar{gap:5px}.led{min-width:76px;padding:0 4px}.led b{font-size:14px}.tap{width:38px}.beats{gap:3px}.beats i{width:7px;height:7px}.bay{padding:10px 22px 12px}.ear{width:16px}.ear.l{left:3px}.ear.r{right:3px}.jack,.blank{width:27px;height:27px}.bar .kw{width:40px}}
@@ -262,6 +268,7 @@ footer b{font:400 9px/1 Michroma,sans-serif;letter-spacing:.2em;color:#cfc6b8}
       <div class="alu plate"><span class="bl" data-bl></span><b>PATCHWORK</b><a href="../patchwork/">FULL ›</a><i>DRUMS</i></div>
       <div class="alu panel" id="p-drums"></div>
       <div class="alu panel" style="padding:8px 8px 10px"><div class="seq" id="seq"></div></div>
+      <div class="alu panel mix" id="mix" aria-label="Drum channels"></div>
       <p class="note" id="dnote">Loading the modular hits…</p>
     </section>
     <section class="unit" aria-label="Echo">
@@ -449,19 +456,28 @@ knob(pT,'tlevel','LEVEL',()=>S.tines.level,v=>{S.tines.level=v;levels()},pct,.7)
 // Patchwork
 const pD=$('p-drums');
 pD.insertAdjacentHTML('beforeend','<div class="stp"><b>PATTERN</b><div class="pats" id="pats">'+['A','B','C','D'].map((n,i)=>'<button data-i="'+i+'" aria-label="Pattern '+n+'">'+n+'</button>').join('')+'</div></div>');
-knob(pD,'dtune','TUNE',()=>S.drums.tune,v=>{S.drums.tune=v},v=>{const s=(v-.5)*12;return (s>0?'+':'')+s.toFixed(1)+' st'},.5);
+knob(pD,'dtune','ALL TUNE',()=>S.drums.tune,v=>{S.drums.tune=v},v=>{const s=(v-.5)*12;return (s>0?'+':'')+s.toFixed(1)+' st'},.5);
 knob(pD,'ddrive','DRIVE',()=>S.drums.drive,v=>{S.drums.drive=v;setDrive()},pct,.3);
 knob(pD,'dlevel','LEVEL',()=>S.drums.level,v=>{S.drums.level=v;levels()},pct,.75);
 pD.insertAdjacentHTML('beforeend','<div class="stp"><b>SOUNDS</b><button class="btn" id="dice" aria-label="New random kit">NEW KIT</button></div>');
 function drawPats(){document.querySelectorAll('#pats button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===S.drums.pat))}
 $('pats').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.drums.pat=+b.dataset.i;drawPats();drawSeq();save()};
 $('seq').innerHTML=LANES.map(k=>'<div style="display:contents" class="'+(k==='acc'?'acc':'')+'" data-l="'+k+'"><em data-m="'+k+'" title="Tap to mute">'+LNAME[k]+'</em>'+Array.from({length:16},(_,i)=>'<button class="'+((i>>2)%2?'q':'')+'" data-i="'+i+'" aria-label="'+LNAME[k]+' step '+(i+1)+'"></button>').join('')+'</div>').join('');
-function drawSeq(){const P=S.drums.pats[S.drums.pat];document.querySelectorAll('#seq [data-l]').forEach(l=>{const k=l.dataset.l;l.classList.toggle('m',!!S.drums.m[k]);
+function drawSeq(){document.querySelectorAll('#mix .ch').forEach(c=>c.classList.toggle('m',!!S.drums.m[c.dataset.ch]));const P=S.drums.pats[S.drums.pat];document.querySelectorAll('#seq [data-l]').forEach(l=>{const k=l.dataset.l;l.classList.toggle('m',!!S.drums.m[k]);
   l.querySelectorAll('button').forEach(b=>b.classList.toggle('on',!!P[k][+b.dataset.i]))})}
 $('seq').addEventListener('pointerdown',e=>{const m=e.target.closest('em');if(m&&m.dataset.m!=='acc'){S.drums.m[m.dataset.m]=!S.drums.m[m.dataset.m];drawSeq();save();return}
   const b=e.target.closest('button');if(!b)return;e.preventDefault();boot();const k=b.closest('[data-l]').dataset.l,P=S.drums.pats[S.drums.pat],i=+b.dataset.i;P[k][i]^=1;drawSeq();save();
   if(P[k][i]&&!running&&k!=='acc'&&A)hitDrum(k,A.ac.currentTime+.005,0)});
 $('dice').onclick=()=>{boot();VO.forEach(k=>{S.drums.s[k]=Math.floor(Math.random()*OFF[k].length)});save();if(!running&&A){const t=A.ac.currentTime+.03;['kick','snare','chat'].forEach((k,i)=>hitDrum(k,t+i*.16,0))}};
+// channel strip per voice: TUNE (+/-12 st, on top of the master TUNE) and LEVEL
+S.drums.vt=S.drums.vt||{};S.drums.vl=S.drums.vl||{};
+$('mix').innerHTML=VO.map(k=>'<div class="ch" data-ch="'+k+'"><em data-mm="'+k+'" title="Tap to mute">'+LNAME[k]+'</em></div>').join('');
+const vt=k=>S.drums.vt[k]??.5,vl=k=>S.drums.vl[k]??.8;
+let audT=0;const audition=k=>{clearTimeout(audT);audT=setTimeout(()=>{if(!running&&A)hitDrum(k,A.ac.currentTime+.005,0)},60)};
+VO.forEach(k=>{const h=document.querySelector('[data-ch="'+k+'"]');
+  knob(h,'vt-'+k,'TUNE',()=>vt(k),v=>{S.drums.vt[k]=v;audition(k)},v=>{const s=(v-.5)*24;return (s>0?'+':'')+s.toFixed(1)},.5);
+  knob(h,'vl-'+k,'LEVEL',()=>vl(k),v=>{S.drums.vl[k]=v;audition(k)},v=>Math.round(v*100)+'%',.8)});
+$('mix').addEventListener('click',e=>{const m=e.target.closest('[data-mm]');if(!m)return;const k=m.dataset.mm;S.drums.m[k]=!S.drums.m[k];drawSeq();save()});
 drawPats();drawSeq();
 // Echo
 const pE=$('p-echo');
@@ -538,7 +554,7 @@ VO.forEach(k=>{raw[k]=fetch('../patchwork/kit/'+k+'.wav').then(r=>{if(!r.ok)thro
   let o=12,data=0,len=0;while(o<ab.byteLength-8){const id=String.fromCharCode(dv.getUint8(o),dv.getUint8(o+1),dv.getUint8(o+2),dv.getUint8(o+3)),sz=dv.getUint32(o+4,true);if(id==='data'){data=o+8;len=sz;break}o+=8+sz+(sz&1)}
   return new Int16Array(ab.slice(data,data+len))})});
 let kitN=0;Promise.allSettled(VO.map(k=>raw[k])).then(r=>{kitN=r.filter(x=>x.status==='fulfilled').length;
-  $('dnote').textContent=kitN<VO.length?'Some drum sounds could not load. Check the connection and reload.':'Every hit is from the Breakglass modular sample library. Tap a step to change the beat, tap a name to mute that voice.'});
+  $('dnote').textContent=kitN<VO.length?'Some drum sounds could not load. Check the connection and reload.':'Every hit is from the Breakglass modular sample library. Tap a step to change the beat, tap a name to mute that voice. Each channel has its own TUNE and LEVEL; ALL TUNE moves the whole kit.'});
 function boot(){if(!booting)booting=build().catch(e=>{console.warn(e);booting=null;hint('Audio could not start in this browser: '+(e&&e.message||e),1)});
   if(A&&A.ac.state!=='running')A.ac.resume().catch(()=>{});return booting}
 async function build(){
@@ -600,8 +616,8 @@ function sched(){if(!running||!A)return;const now=A.ac.currentTime,dur=60/bpm()/
 function hitDrum(k,t,acc){if(!A)return;const b=A.banks[k];if(!b)return;const V=A.voices,ac=A.ac;
   const fade=v=>{try{v.g.gain.cancelScheduledValues(t);v.g.gain.setTargetAtTime(0,t,.0015)}catch(e){}try{v.s.stop(t+.02)}catch(e){}};
   if(V[k])fade(V[k]);if(k==='chat'&&V.ohat){fade(V.ohat);V.ohat=null}
-  const s=ac.createBufferSource();s.buffer=b[Math.min(b.length-1,S.drums.s[k]|0)];s.playbackRate.value=Math.pow(2,(S.drums.tune-.5)*12/12);
-  const g=ac.createGain();g.gain.setValueAtTime(.8**1.6*(acc?1.54:.85)*.9,t);s.connect(g);g.connect(A.dbus);s.start(t);
+  const s=ac.createBufferSource();s.buffer=b[Math.min(b.length-1,S.drums.s[k]|0)];s.playbackRate.value=Math.pow(2,((S.drums.tune-.5)*12+(((S.drums.vt||{})[k]??.5)-.5)*24)/12);
+  const g=ac.createGain();g.gain.setValueAtTime(((S.drums.vl||{})[k]??.8)**1.6*(acc?1.54:.85)*.9,t);s.connect(g);g.connect(A.dbus);s.start(t);
   V[k]={s,g};s.onended=()=>{if(V[k]&&V[k].s===s)V[k]=null;try{s.disconnect();g.disconnect()}catch(e){}}}
 let clock=null,timer=0;
 try{clock=new Worker(URL.createObjectURL(new Blob(['let i=0;onmessage=e=>{clearInterval(i);if(e.data)i=setInterval(()=>postMessage(0),e.data)}'],{type:'text/javascript'})));clock.onmessage=()=>sched()}catch(e){clock=null}
