@@ -163,13 +163,14 @@ button{font:inherit;color:inherit}
 .vu .clip{position:absolute;right:8px;top:8px;width:7px;height:7px;border-radius:50%;background:#6b2216}
 .vu .clip.on{background:#ff3b2e;box-shadow:0 0 8px #ff3b2e}
 .trans{display:flex;gap:6px;margin-top:10px;align-items:stretch;flex-wrap:wrap}
-.tk{flex:1;min-width:52px;height:46px;border:0;border-radius:4px;cursor:pointer;font:400 7.5px/1 Michroma,sans-serif;letter-spacing:.12em;color:#1b1712;
+.tk{flex:1;min-width:52px;height:46px;border:0;border-radius:4px;cursor:pointer;font:400 7px/1 Michroma,sans-serif;letter-spacing:.06em;color:#1b1712;
   background:linear-gradient(180deg,#f1ede4,#cfc8b9);box-shadow:0 3px 0 #6d675d,0 4px 6px rgba(0,0,0,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .tk svg{width:14px;height:14px}
 .tk:active,.tk.on{transform:translateY(2px);box-shadow:0 1px 0 #6d675d,0 2px 3px rgba(0,0,0,.5)}
 .tk.rec{color:#b3200f}.tk.rec.on{background:linear-gradient(180deg,#ff6a4a,#d8371d);color:#fff}
 .tk:disabled{opacity:.45;cursor:default}
-.ctr{flex:none;min-width:96px;border-radius:4px;background:#0c0b0a;box-shadow:inset 0 2px 5px #000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0 8px}
+.tk[aria-pressed=true]:not(.rec){background:linear-gradient(180deg,#ffd9a8,#e9b46c);transform:translateY(2px);box-shadow:0 1px 0 #6d675d,0 2px 3px rgba(0,0,0,.5)}
+.ctr{flex:1 0 96px;min-width:96px;border-radius:4px;background:#0c0b0a;box-shadow:inset 0 2px 5px #000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0 8px}
 .ctr b{font:400 16px/1 Michroma,sans-serif;letter-spacing:.08em;color:#f3e2b8}
 .ctr small{font:400 6px/1 Michroma,sans-serif;letter-spacing:.2em;color:#8f8a82}
 .ctr.rec b{color:#ff5a3a;text-shadow:0 0 8px rgba(255,70,40,.6)}
@@ -250,13 +251,15 @@ footer b{font:400 9px/1 Michroma,sans-serif;letter-spacing:.2em;color:#cfc6b8}
           <button class="tk" id="tRew" aria-label="Rewind"><svg viewBox="0 0 20 20"><path d="M10 4L2 10l8 6zM18 4l-8 6 8 6z" fill="currentColor"/></svg>REW</button>
           <button class="tk" id="tPlay" aria-label="Play the selected take"><svg viewBox="0 0 20 20"><path d="M5 3l12 7-12 7z" fill="currentColor"/></svg>PLAY</button>
           <button class="tk" id="tStop" aria-label="Stop the tape"><svg viewBox="0 0 20 20"><path d="M5 5h10v10H5z" fill="currentColor"/></svg>STOP</button>
+          <button class="tk" id="tHalf" aria-pressed="false" aria-label="Half speed playback"><svg viewBox="0 0 20 20"><text x="10" y="15" text-anchor="middle" font-size="13" font-family="Inter,sans-serif" font-weight="600" fill="currentColor">½</text></svg>HALF</button>
+          <button class="tk" id="tRev" aria-pressed="false" aria-label="Reverse playback"><svg viewBox="0 0 20 20"><path d="M15 3L3 10l12 7z" fill="currentColor"/></svg>REVERSE</button>
           <button class="tk rec" id="tRec" aria-label="Record" aria-pressed="false"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="6" fill="currentColor"/></svg>REC</button>
           <div class="ctr" id="ctr"><b id="ctrv">00:00</b><small id="ctrl">TAPE</small></div>
         </div>
       </div>
       <div class="alu panel" id="p-tape"></div>
       <ul class="takes" id="takes"></ul>
-      <p class="note" id="tnote">REC rolls tape on whatever reaches MAIN. If the band is stopped, it counts in and starts on the downbeat. Push INPUT until the needles kiss the red for that tape squash. Once a take is down, drag the tape left and right to scrub through it, then PLAY from there. Takes stay in this page until you close it: SAVE downloads a WAV.</p>
+      <p class="note" id="tnote">REC rolls tape on whatever reaches MAIN. If the band is stopped, it counts in and starts on the downbeat. Push INPUT until the needles kiss the red for that tape squash. Once a take is down, drag the tape left and right to scrub through it, then PLAY from there. HALF plays it an octave down at half speed, REVERSE plays it backwards; SAVE downloads a WAV of the take the way it is set to play. Takes stay in this page until you close it.</p>
     </section>
     <section class="unit" aria-label="Tines">
       <div class="alu plate"><span class="bl" data-bl></span><b>TINES</b><a href="../tines/">FULL ›</a><i>KEYS &amp; SYNTH</i></div>
@@ -786,24 +789,35 @@ async function tapeRec(){if(T.state==='rec'){tapeStop();return}
   const at=Math.max(Math.round(A.ac.currentTime*sr)+256,Math.round(t0*sr));   // a fresh start begins on the downbeat
   T.cur={n:++T.n,chunks:[],frames:0,bpm:bpm(),sr,startPos:T.pos,when:new Date()};
   A.tape.port.postMessage({t:'rec',at});T.state='rec';T.recT0=at/sr;T.target=1;tapeUI()}
-function tapeStop(){if(T.state==='play'&&T.play&&A){T.head=A.ac.currentTime-T.playT0;T.headTake=T.play}if(T.state==='rec'&&A){A.tape.port.postMessage({t:'stop',at:Math.round(A.ac.currentTime*A.ac.sampleRate)})}tapeHalt();T.target=0;T.state='stop';tapeUI()}
+function tapeStop(){if(T.state==='play'&&T.play&&A){T.head=playHead();T.headTake=T.play}if(T.state==='rec'&&A){A.tape.port.postMessage({t:'stop',at:Math.round(A.ac.currentTime*A.ac.sampleRate)})}tapeHalt();T.target=0;T.state='stop';tapeUI()}
 function tapeHalt(){if(T.src){try{T.src.stop()}catch(e){}T.src=null}}
 function takeBuffer(k){if(k.buf)return k.buf;const b=A.ac.createBuffer(2,k.frames,k.sr),l=b.getChannelData(0),r=b.getChannelData(1);let o=0;
   for(const c of k.chunks){for(let i=0;i<c.length/2;i++){l[o+i]=c[2*i]/32768;r[o+i]=c[2*i+1]/32768}o+=c.length/2}k.buf=b;return b}
-async function tapePlay(i){await boot();if(!A)return;if(T.state==='rec')tapeStop();tapeHalt();if(running)stop();   // listen back like in the control room: the band stops
+// half speed and reverse: like the varispeed and a tape flipped over. The take plays at half rate (an octave down, twice as long) and/or backwards.
+T.half=false;T.rev=false;
+const pRate=()=>T.half?.5:1;
+function playHead(){if(!T.play)return 0;const d=T.play.frames/T.play.sr,h=T.playOff+(T.rev?-1:1)*(A.ac.currentTime-T.playStart)*pRate();return Math.max(0,Math.min(d,h))}
+function revBuffer(k){if(k.rbuf)return k.rbuf;const b=takeBuffer(k),r=A.ac.createBuffer(2,b.length,b.sampleRate);for(let c=0;c<2;c++){const x=b.getChannelData(c),y=r.getChannelData(c),n=x.length;for(let i=0;i<n;i++)y[i]=x[n-1-i]}k.rbuf=r;return r}
+function setMode(half,rev){const wasPlaying=T.state==='play'&&T.play,k=T.play,h=wasPlaying?playHead():null;T.half=half;T.rev=rev;
+  $('tHalf').setAttribute('aria-pressed',half);$('tRev').setAttribute('aria-pressed',rev);
+  if(wasPlaying){T.head=h;T.headTake=k;tapePlay(null,true)}}
+$('tHalf').onclick=()=>setMode(!T.half,T.rev);$('tRev').onclick=()=>setMode(T.half,!T.rev);
+async function tapePlay(i,resume){await boot();if(!A)return;if(T.state==='rec')tapeStop();tapeHalt();if(running)stop();   // listen back like in the control room: the band stops
   
   const k=T.takes[i!=null?i:T.sel];if(!k){hint('<b>TAPE</b> Nothing recorded yet. Press REC to roll tape.');return}
-  T.sel=T.takes.indexOf(k);const s=A.ac.createBufferSource();s.buffer=takeBuffer(k);const g=A.ac.createGain();g.gain.value=1;s.connect(g).connect(A.repro);
+  T.sel=T.takes.indexOf(k);const s=A.ac.createBufferSource();s.buffer=T.rev?revBuffer(k):takeBuffer(k);const g=A.ac.createGain();g.gain.value=1;s.connect(g).connect(A.repro);
   // play from where the head was left (after STOP or a scrub), or from the top
-  let off=i==null&&T.headTake===k?T.head:0;if(off>=k.frames/k.sr-.05)off=0;
-  s.start(0,off);T.src=s;T.playT0=A.ac.currentTime-off;T.play=k;T.pos=k.startPos+off;T.state='play';T.target=1;
+  const dur=k.frames/k.sr;let off=i==null&&T.headTake===k?T.head:T.rev?dur:0;
+  if(!resume){if(!T.rev&&off>=dur-.05)off=0;if(T.rev&&off<=.05)off=dur}       // at an end: start again from the other one
+  s.playbackRate.value=pRate();
+  s.start(0,T.rev?dur-off:off);T.src=s;T.playStart=A.ac.currentTime;T.playOff=off;T.play=k;T.pos=k.startPos+off;T.state='play';T.target=(T.rev?-1:1)*pRate();
   s.onended=()=>{if(T.src===s){T.src=null;T.state='stop';T.target=0;T.head=0;T.headTake=k;tapeUI()}};tapeUI();drawTakes()}
 // scrub: drag the tape (anywhere on the deck) left and right; the reels and the sound follow the hand
 const deckSvg=$('deckSvg');let scr=null;
 deckSvg.addEventListener('pointerdown',async e=>{if(T.state==='rec')return;const k=T.takes[T.sel];
   if(!k){hint('<b>TAPE</b> Record a take first, then drag the tape to scrub through it.');return}
   e.preventDefault();deckSvg.setPointerCapture(e.pointerId);await boot();if(!A)return;
-  const head=T.state==='play'&&T.play===k?A.ac.currentTime-T.playT0:T.headTake===k?T.head:0;
+  const head=T.state==='play'&&T.play===k?playHead():T.headTake===k?T.head:0;
   tapeHalt();if(running)stop();
   if(T.scrubTake!==k){const b=takeBuffer(k);A.scrub.port.postMessage({t:'load',L:b.getChannelData(0).slice(),R:b.getChannelData(1).slice(),sr:k.sr});T.scrubTake=k}
   A.scrub.port.postMessage({t:'at',f:head*k.sr});A.scrub.port.postMessage({t:'on',v:true});
@@ -825,17 +839,23 @@ $('takes').addEventListener('click',e=>{const p=e.target.closest('[data-play]'),
   if(p)tapePlay(+p.dataset.play);
   if(s){e.preventDefault();saveTake(T.takes[+s.dataset.save])}
   if(d){const i=+d.dataset.del;if(T.play===T.takes[i])tapeStop();T.takes.splice(i,1);T.sel=Math.min(T.sel,T.takes.length-1);drawTakes()}});
-function wav(k){const n=k.frames,b=new ArrayBuffer(44+n*4),v=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+// the take as it plays now: half speed doubles the length (linear interpolation), reverse flips it
+function asPlayed(k){let x=new Int16Array(k.frames*2),o=0;for(const c of k.chunks){x.set(c,o);o+=c.length}
+  if(T.rev){const y=new Int16Array(x.length),n=k.frames;for(let i=0;i<n;i++){y[2*i]=x[2*(n-1-i)];y[2*i+1]=x[2*(n-1-i)+1]}x=y}
+  if(T.half){const n=k.frames,m=n*2,y=new Int16Array(m*2);for(let j=0;j<m;j++){const p=j/2,i0=Math.min(n-1,p|0),i1=Math.min(n-1,i0+1),f=p-(p|0);
+    y[2*j]=Math.round(x[2*i0]+(x[2*i1]-x[2*i0])*f);y[2*j+1]=Math.round(x[2*i0+1]+(x[2*i1+1]-x[2*i0+1])*f)}x=y}
+  return x}
+function wav(k){const pcm=asPlayed(k),n=pcm.length/2,b=new ArrayBuffer(44+n*4),v=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
   w(0,'RIFF');v.setUint32(4,36+n*4,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,2,true);v.setUint32(24,k.sr,true);v.setUint32(28,k.sr*4,true);v.setUint16(32,4,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*4,true);
-  let o=44;for(const c of k.chunks){new Int16Array(b,o,c.length).set(c);o+=c.length*2}return new Blob([b],{type:'audio/wav'})}
-function saveTake(k){if(!k)return;const d=k.when,p=x=>String(x).padStart(2,'0'),name='Breakglass-PatchBay-'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+'-take'+p(k.n)+'-'+k.bpm+'bpm.wav';
+  new Int16Array(b,44,pcm.length).set(pcm);return new Blob([b],{type:'audio/wav'})}
+function saveTake(k){if(!k)return;const d=k.when,p=x=>String(x).padStart(2,'0'),name='Breakglass-PatchBay-'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+'-take'+p(k.n)+'-'+k.bpm+'bpm'+(T.half?'-half':'')+(T.rev?'-reverse':'')+'.wav';
   const url=URL.createObjectURL(wav(k)),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
   hint('<b>SAVED</b> '+name)}
 // reels: tape moves at constant speed, so each reel turns at speed / pack radius; the packs trade tape as it runs
 const RH=26,RMAX=96;
 function deckFrame(dt){const sp=T.target,acc=T.state==='rew'?8:2.6;T.speed+=(sp-T.speed)*Math.min(1,dt*acc);if(Math.abs(T.speed)<.002&&sp===0)T.speed=0;
   if(A){if(T.state==='rec')T.pos=T.cur?T.cur.startPos+Math.max(0,A.ac.currentTime-T.recT0):T.pos;
-    else if(T.state==='play'&&T.play)T.pos=T.play.startPos+(A.ac.currentTime-T.playT0);
+    else if(T.state==='play'&&T.play)T.pos=T.play.startPos+playHead();
     else if(T.state==='scrub'&&scr){const np=scr.k.startPos+T.scrubPos;T.speed=dt>0?(np-T.pos)/dt:0;T.pos=np}
     else T.pos+=T.speed*dt}
   if(T.state==='rew'&&T.pos<=T.rewTo){T.pos=T.rewTo;T.state='stop';T.target=0;tapeUI()}
@@ -846,7 +866,7 @@ function deckFrame(dt){const sp=T.target,acc=T.state==='rew'?8:2.6;T.speed+=(sp-
   $('reelL').setAttribute('transform','translate(140 112) rotate('+(T.ang[0]%360).toFixed(1)+')');$('reelR').setAttribute('transform','translate(500 112) rotate('+(T.ang[1]%360).toFixed(1)+')');
   // tape path: off the bottom of the left pack, round the guides and heads, onto the right pack
   $('tapeP').setAttribute('d','M'+(140-rl*.15)+' '+(112+rl*.99)+' L232 223 L408 223 L'+(500+rr*.15)+' '+(112+rr*.99));
-  $('ctrv').textContent=T.state==='rec'&&T.cur?fmt(A.ac.currentTime-T.recT0):T.state==='play'&&T.play?fmt(A.ac.currentTime-T.playT0):T.state==='scrub'?fmt(T.scrubPos):fmt(T.pos);
+  $('ctrv').textContent=T.state==='rec'&&T.cur?fmt(A.ac.currentTime-T.recT0):T.state==='play'&&T.play?fmt(playHead()):T.state==='scrub'?fmt(T.scrubPos):fmt(T.pos);
   // playback and scrub drive the meters, like monitoring off the repro head
   if(A&&(T.state==='play'||T.state==='scrub')){T.vuT=T.vuT||[-30,-30];const buf=T.rbuf||(T.rbuf=new Float32Array(256));
     for(let c=0;c<2;c++){A.ran[c].getFloatTimeDomainData(buf);let e=0,pk=0;for(let i=0;i<buf.length;i++){const v=buf[i];e+=v*v;const av=v<0?-v:v;if(av>pk)pk=av}
