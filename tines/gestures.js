@@ -38,6 +38,7 @@ const CONTROLS = {
   tap:        { label: 'TAP TEMPO',   kind: 'act',  cc: 22 },
   preset:     { label: 'PRESET',      kind: 'act',  midi: 'program change' },
   pattern:    { label: 'PATTERN',     kind: 'act',  cc: 14 },
+  chords:     { label: 'CHORD SIZE',  kind: 'act',  midi: 'notes' },
   none:       { label: 'NOTHING',     kind: 'none' },
 };
 const KNOBS = ['filter', 'reso', 'echo', 'spring', 'space', 'drive', 'vibrato', 'expression'];
@@ -48,6 +49,7 @@ const SLOTS = [
   { id: 'tapfist', label: 'Quick fist',               mode: 'all', opts: ['tap', 'play', 'none'] },
   { id: 'clap',    label: 'Clap',                     mode: 'all', opts: ['play', 'tap', 'none'] },
   { id: 'tilt',    label: 'Tilt right hand',          mode: 'all', opts: ['bend', 'vibrato', 'none'] },
+  { id: 'chords',  label: 'Left hand 1 to 5 fingers', mode: 'theremin', opts: ['chords', 'none'] },
   { id: 'pinch1',  label: 'Pinch index + move',       mode: 'control', opts: KNOBS.concat('none') },
   { id: 'pinch2',  label: 'Pinch middle + move',      mode: 'control', opts: KNOBS.concat('none') },
   { id: 'pinch3',  label: 'Pinch ring + move',        mode: 'control', opts: KNOBS.concat('none') },
@@ -58,7 +60,7 @@ const SLOTS = [
   { id: 'open',    label: 'Left hand open',           mode: 'control', opts: ['sustain', 'none'] },
   { id: 'fingers', label: 'Left hand 1 to 4 fingers', mode: 'control', opts: ['pattern', 'preset', 'none'] },
 ];
-const DEFAULT_MAP = { fist: 'mute', tapfist: 'tap', clap: 'play', tilt: 'bend', pinch1: 'filter', pinch2: 'echo', pinch3: 'spring',
+const DEFAULT_MAP = { chords: 'chords', fist: 'mute', tapfist: 'tap', clap: 'play', tilt: 'bend', pinch1: 'filter', pinch2: 'echo', pinch3: 'spring',
   pinch4: 'vibrato', stretch: 'space', near: 'expression', swipe: 'preset', open: 'sustain', fingers: 'pattern' };
 
 const SCALES = [null, [0,1,2,3,4,5,6,7,8,9,10,11], [0,2,4,5,7,9,11], [0,2,3,5,7,8,10], [0,2,4,7,9]];
@@ -151,7 +153,7 @@ function create(o) {
     map: { ...defaults, ...store.get('map:' + page, {}) },
     midiOut: null, midiAcc: null,
     // theremin
-    note: -1, n0: -1, gone: 0, pitch: 0, vol: 1, bright: 0,
+    note: -1, n0: -1, held: [], size: 1, cnt: null, gone: 0, pitch: 0, vol: 1, bright: 0,
     // per hand role (0 = left, 1 = right)
     hs: [{}, {}], stretch: null, muted: false, sus: false, tilt: 0, bendT: 0, bendTilt: 0, vibBase: null,
     pair: [], lastClap: -1e9, lastSwipe: -1e9, taps: [], pick: 0, prevHands: [],
@@ -179,7 +181,7 @@ function create(o) {
   function toast(t) { TOAST.textContent = t; TOAST.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => TOAST.classList.remove('on'), 1300); if (o.onEvent) o.onEvent(t); }
 
   const has = id => !!(o.controls && o.controls[id]) || id === 'expression' || id === 'bend';
-  const actHas = id => !!(o.actions && o.actions[id]);
+  const actHas = id => id === 'chords' || !!(o.actions && o.actions[id]);
   const label = id => { const L = typeof o.labels === 'function' ? o.labels() : o.labels; return (L && L[id]) || CONTROLS[id].label; };
   const target = slot => G.map[slot] || 'none';
   function midiTxt(id) {
@@ -191,13 +193,13 @@ function create(o) {
     if (o.help) { const t = o.help(G.mode); if (t) { HELP.textContent = t; return; } }
     const t = n => label(target(n));
     HELP.textContent = G.mode === 0
-      ? 'Right hand plays: left and right for pitch, up for brighter, closer to the camera for harder. Left hand height is volume. A fist mutes, a clap starts and stops.'
+      ? 'Right hand plays: left and right for pitch, up for brighter, closer to the camera for harder. Left hand height is volume, and its fingers are how many notes you play: 1 a single note, 3 a chord, 5 a big one. A fist mutes, a clap starts and stops.'
       : 'Pinch a finger and move up or down: index ' + t('pinch1') + ', middle ' + t('pinch2') + ', ring ' + t('pinch3') + ', pinky ' + t('pinch4') +
         '. Pinch with both hands and pull apart for ' + t('stretch') + '. Swipe your right hand for the next sound.';
   }
   const CUES = [
     ['THEREMIN', ['<b>Right hand</b> plays: left and right for pitch, up for brighter.', '<b>Closer</b> to the camera plays harder.',
-      '<b>Left hand</b> up and down is volume.', '<b>Tilt</b> your right hand to bend the note.', '<b>Fist</b> mutes. <b>Clap</b> starts and stops. Two <b>quick fists</b> tap the tempo.']],
+      '<b>Left hand</b> up and down is volume. Its <b>fingers</b> are how many notes: 1 a single note, 2 a power chord, 3 a triad, 4 a seventh, 5 a ninth. With the arp on, it plays them.', '<b>Tilt</b> your right hand to bend the note.', '<b>Fist</b> mutes. <b>Clap</b> starts and stops. Two <b>quick fists</b> tap the tempo.']],
     ['CONTROL', ['<b>Pinch</b> thumb and a finger, then move up or down: each finger grabs its own knob.', '<b>Pinch with both hands</b> and pull apart to make it bigger.',
       '<b>Swipe</b> your right hand for the next or previous sound.', '<b>Left hand open</b> holds the notes, a <b>fist</b> cuts them.', 'Hold up <b>1 to 4 fingers</b> on your left hand to pick a pattern.']],
   ];
@@ -222,7 +224,7 @@ function create(o) {
     MAP.innerHTML = '<div class="ghd"><b>GESTURE MAP</b><button class="gbtn" data-r>RESET</button><button class="gbtn" data-x>CLOSE</button></div><table>' +
       sect('EVERYWHERE', SLOTS.filter(s => s.mode === 'all').map(row).join('')) +
       sect('THEREMIN', fixed('Right hand left and right', 'Pitch', 'notes') + fixed('Right hand up and down', 'Brightness', 'CC 74') +
-        fixed('Right hand closer', 'How hard', 'velocity') + fixed('Left hand up and down', 'Volume', 'CC 11')) +
+        fixed('Right hand closer', 'How hard', 'velocity') + fixed('Left hand up and down', 'Volume', 'CC 11') + SLOTS.filter(s => s.mode === 'theremin').map(row).join('')) +
       sect('CONTROL', SLOTS.filter(s => s.mode === 'control').map(row).join('')) +
       '</table><p>Every move sends the same MIDI on every Breakglass instrument, so in Ableton you can map it once with MIDI Map and keep it.' +
       (G.midiAcc ? '' : ' MIDI OUT appears in Chrome on a computer when a MIDI port is available.') + '</p>';
@@ -305,7 +307,7 @@ function create(o) {
     if (id === 'mute') {
       if (G.midiOut) { send([0xb0, 20, a ? 127 : 0]); if (a) send([0xb0, 123, 0]); }
       if (A.mute) A.mute(a);
-      if (a && G.note >= 0) { out.off(G.note); G.note = -1; G.n0 = -1; }
+      if (a && G.held.length) releaseAll();
       res = a ? 'MUTE' : '';
     } else if (id === 'sustain') {
       if (G.sus === a) return; G.sus = a;
@@ -388,7 +390,7 @@ function create(o) {
     if (G.stretch) { endC(G.stretch.k); G.stretch = null; }
   }
   function reset() {
-    if (G.note >= 0) { out.off(G.note); G.note = -1; G.n0 = -1; }
+    releaseAll();
     endAll();
     if (G.muted) { G.muted = false; act('mute', false); }
     act('sustain', false);
@@ -470,13 +472,35 @@ function create(o) {
   }
   function clap(now) { G.lastClap = now; G.pair = []; const tg = target('clap'); if (tg !== 'none') act(tg, tg === 'tap' ? now : 1); }
 
+  // chords: the left hand's fingers say how many notes the right hand plays (1 = single note ... 5 = ninth chord)
+  const SHAPES = [null, [0], [0, 7], [0, 4, 7], [0, 4, 7, 11], [0, 4, 7, 11, 14]];
+  const CHORD_NAMES = [null, 'SINGLE NOTE', 'POWER CHORD', 'TRIAD', 'SEVENTH', 'NINTH'];
+  function chordNotes(root, size) {
+    if (G.scale < 2 || size === 1) return SHAPES[size].map(i => root + i);
+    // stack every other note of the scale on the root, so MAJOR and MINOR give the right chord on each step
+    const sc = SCALES[G.scale], L = sc.length, pc = ((root % 12) + 12) % 12;
+    let idx = sc.indexOf(pc); if (idx < 0) idx = 0;
+    const degs = size === 2 ? [0, L === 7 ? 4 : 3] : [0, 2, 4, 6, 8].slice(0, size);
+    return degs.map(d => { const k = idx + d; return root - sc[idx] + Math.floor(k / L) * 12 + sc[k % L]; });
+  }
+  function releaseAll() { G.held.forEach(n => out.off(n)); G.held = []; G.note = -1; G.n0 = -1; G.bendT = 0; }
+  function chordSize(volH) {
+    if (!volH || volH.fist || target('chords') === 'none') { G.cnt = null; return 1; }
+    const c = clamp(volH.count, 1, 5);
+    if (!G.cnt || G.cnt.c !== c) G.cnt = { c, n: 0 };
+    if (++G.cnt.n >= 3 && G.size !== c) return c;   // three steady frames before the chord changes
+    return G.size || 1;
+  }
+
   function theremin(hands, now) {
     const play = hands.length ? hands[hands.length - 1] : null, volH = hands.length > 1 ? hands[0] : null;
     G.vol = volH ? clamp((0.85 - sm('vy', volH.y, 0.5)) / 0.6, 0, 1) : 1;
     out.expr(G.vol);
-    if (!play || G.muted && play.fist) {
-      if (G.note >= 0 && (now - G.gone > 150 || G.muted)) { out.off(G.note); G.note = -1; G.n0 = -1; G.bendT = 0; }
-      if (!play) return;
+    const size = chordSize(volH);
+    if (size !== G.size) { if (G.size && G.held.length) toast(CHORD_NAMES[size]); G.size = size; }
+    if (!play || G.muted) {
+      if (G.held.length && (now - G.gone > 150 || G.muted)) releaseAll();
+      return;
     }
     if (play.fist) return;
     G.gone = now;
@@ -498,14 +522,21 @@ function create(o) {
       tgt = best;
     }
     G.pitch = tgt;
-    if (bendable) {
-      if (G.note < 0) { G.n0 = base + Math.round(tgt); G.note = G.n0; G.bendT = 0; pushBend(); out.on(G.note, vel); }
+    if (bendable && (size === 1 || !sc)) {
+      // glide: the whole chord shape rides the pitch bend, retriggered when it has gone too far or changed size
+      const fresh = () => { releaseAll(); G.n0 = base + Math.round(tgt); G.held = SHAPES[size].map(i => G.n0 + i); G.note = G.n0; pushBend(); G.held.forEach(n => out.on(n, vel)); };
+      if (!G.held.length || G.held.length !== size || G.held[0] !== G.n0) fresh();
       let b = base + tgt - G.n0;
-      if (Math.abs(b) > 11) { out.off(G.note); G.n0 = base + Math.round(tgt); G.note = G.n0; G.bendT = 0; pushBend(); out.on(G.note, vel); b = base + tgt - G.n0; }
+      if (Math.abs(b) > 11) { fresh(); b = base + tgt - G.n0; }
       G.bendT = b;
     } else {
-      const n = base + Math.round(tgt);
-      if (n !== G.note) { if (G.note >= 0) out.off(G.note); G.note = n; out.on(n, Math.round(clamp(vel * (0.5 + 0.5 * G.vol), 1, 127))); }
+      // snapped: notes the new chord shares with the old one keep ringing, only the others change
+      if (G.bendT) { G.bendT = 0; pushBend(); }
+      const want = chordNotes(base + Math.round(tgt), size);
+      const v = bendable ? vel : Math.round(clamp(vel * (0.5 + 0.5 * G.vol), 1, 127));
+      G.held.filter(n => !want.includes(n)).forEach(n => out.off(n));
+      want.filter(n => !G.held.includes(n)).forEach(n => out.on(n, v));
+      G.held = want; G.note = want[0]; G.n0 = want[0];
     }
   }
 
@@ -581,11 +612,12 @@ function create(o) {
       const base = N.base ? N.base() : 48, sc = SCALES[G.scale] || SCALES[1];
       for (let s2 = 0; s2 <= SPAN; s2++) {
         if (!sc.includes(s2 % 12)) continue;
-        const x = (0.12 + 0.76 * s2 / SPAN) * W, cur = G.note >= 0 && s2 === Math.round(G.pitch);
+        const x = (0.12 + 0.76 * s2 / SPAN) * W, cur = G.held.includes(base + s2);
         g.fillStyle = cur ? 'rgba(255,122,68,.9)' : (base + s2) % 12 === 0 ? 'rgba(255,240,220,.5)' : 'rgba(255,240,220,.18)';
         g.fillRect(x - (cur ? 1.5 : 0.5), 0, cur ? 3 : 1, Hh - 16);
         if ((base + s2) % 12 === 0 || cur) { g.fillStyle = 'rgba(255,240,220,.85)'; g.fillText(NAMES[(base + s2) % 12] + (Math.floor((base + s2) / 12) - 2), x, Hh - 4); }
       }
+      if (hands.length > 1 && target('chords') !== 'none') { const L = hands[0]; g.fillStyle = 'rgba(255,240,220,.9)'; g.fillText(CHORD_NAMES[G.size], L.x * W, Math.max(12, L.y * Hh - 34)); }
       g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(6, 10, 8, Hh - 30);
       g.fillStyle = '#ff7a44'; g.fillRect(6, 10 + (Hh - 30) * (1 - G.vol), 8, (Hh - 30) * G.vol);
     } else {
