@@ -606,7 +606,8 @@ async function build(){
   a.inp={echo:a.echo,spring:a.spring,main:a.main};
   a.tape=new AudioWorkletNode(ac,'bay-tape',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2],channelCount:2,channelCountMode:'explicit'});
   a.lim.connect(a.tape);a.tape.connect(g(0)).connect(ac.destination);a.tape.port.onmessage=e=>tapeMsg(e.data);
-  a.scrub=new AudioWorkletNode(ac,'bay-scrub',{numberOfInputs:0,outputChannelCount:[2]});a.scrub.connect(ac.destination);a.scrub.port.onmessage=e=>{if(e.data.t==='p'&&T.scrubTake)T.scrubPos=e.data.f/T.scrubTake.sr};
+  a.repro=g(1);a.repro.connect(ac.destination);{const sp=ac.createChannelSplitter(2);a.repro.connect(sp);a.ran=[an(),an()];sp.connect(a.ran[0],0);sp.connect(a.ran[1],1)}
+  a.scrub=new AudioWorkletNode(ac,'bay-scrub',{numberOfInputs:0,outputChannelCount:[2]});a.scrub.connect(a.repro);a.scrub.port.onmessage=e=>{if(e.data.t==='p'&&T.scrubTake)T.scrubPos=e.data.f/T.scrubTake.sr};
   a.an={};for(const k in a.out){a.an[k]=an();a.out[k].connect(a.an[k])}a.an.main=an();a.lim.connect(a.an.main);
   a.cab=new Map();a.buf=new Float32Array(256);
   a.banks={};VO.forEach(k=>raw[k].then(pcm=>{a.banks[k]=OFF[k].map(([n,s0,l])=>{const b=ac.createBuffer(1,l,48000),ch=b.getChannelData(0);for(let i=0;i<l;i++)ch[i]=pcm[s0+i]/32768;return b})}).catch(()=>{}));
@@ -775,7 +776,7 @@ function vuFace(el){el.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 200 10
   '<text x="100" y="70" font-size="11" letter-spacing="2">VU</text></g><line class="ndl" x1="100" y1="104" x2="100" y2="22" stroke="#141210" stroke-width="1.6"/><circle cx="100" cy="104" r="7" fill="#141210"/></svg>')}
 function vuAng(d){const x=(Math.pow(10,d/20)-0.1)/(Math.pow(10,3/20)-0.1);return Math.PI*(0.8-0.6*Math.max(0,Math.min(1.05,x)))}
 const vuEls=[$('vuL'),$('vuR')];vuEls.forEach(vuFace);
-function tapeMsg(m){if(m.t==='m'){for(let c=0;c<2;c++){const d=20*Math.log10(m.r[c]+1e-9)+VU_REF;T.vuT=T.vuT||[ -30,-30];T.vuT[c]=d;if(m.p[c]>=.985)T.clip[c]=performance.now()}}
+function tapeMsg(m){if(m.t==='m'&&T.state!=='play'&&T.state!=='scrub'){for(let c=0;c<2;c++){const d=20*Math.log10(m.r[c]+1e-9)+VU_REF;T.vuT=T.vuT||[ -30,-30];T.vuT[c]=d;if(m.p[c]>=.985)T.clip[c]=performance.now()}}
   else if(m.t==='c'){if(T.cur){T.cur.chunks.push(m.d);T.cur.frames+=m.d.length/2;if(T.cur.frames>A.ac.sampleRate*60*20)tapeStop()}}
   else if(m.t==='end'){const k=T.cur;T.cur=null;if(k&&k.frames>A.ac.sampleRate*.2){T.takes.push(k);T.sel=T.takes.length-1;drawTakes()}}}
 // transport
@@ -792,7 +793,7 @@ function takeBuffer(k){if(k.buf)return k.buf;const b=A.ac.createBuffer(2,k.frame
 async function tapePlay(i){await boot();if(!A)return;if(T.state==='rec')tapeStop();tapeHalt();if(running)stop();   // listen back like in the control room: the band stops
   
   const k=T.takes[i!=null?i:T.sel];if(!k){hint('<b>TAPE</b> Nothing recorded yet. Press REC to roll tape.');return}
-  T.sel=T.takes.indexOf(k);const s=A.ac.createBufferSource();s.buffer=takeBuffer(k);const g=A.ac.createGain();g.gain.value=1;s.connect(g).connect(A.ac.destination);
+  T.sel=T.takes.indexOf(k);const s=A.ac.createBufferSource();s.buffer=takeBuffer(k);const g=A.ac.createGain();g.gain.value=1;s.connect(g).connect(A.repro);
   // play from where the head was left (after STOP or a scrub), or from the top
   let off=i==null&&T.headTake===k?T.head:0;if(off>=k.frames/k.sr-.05)off=0;
   s.start(0,off);T.src=s;T.playT0=A.ac.currentTime-off;T.play=k;T.pos=k.startPos+off;T.state='play';T.target=1;
@@ -846,6 +847,10 @@ function deckFrame(dt){const sp=T.target,acc=T.state==='rew'?8:2.6;T.speed+=(sp-
   // tape path: off the bottom of the left pack, round the guides and heads, onto the right pack
   $('tapeP').setAttribute('d','M'+(140-rl*.15)+' '+(112+rl*.99)+' L232 223 L408 223 L'+(500+rr*.15)+' '+(112+rr*.99));
   $('ctrv').textContent=T.state==='rec'&&T.cur?fmt(A.ac.currentTime-T.recT0):T.state==='play'&&T.play?fmt(A.ac.currentTime-T.playT0):T.state==='scrub'?fmt(T.scrubPos):fmt(T.pos);
+  // playback and scrub drive the meters, like monitoring off the repro head
+  if(A&&(T.state==='play'||T.state==='scrub')){T.vuT=T.vuT||[-30,-30];const buf=T.rbuf||(T.rbuf=new Float32Array(256));
+    for(let c=0;c<2;c++){A.ran[c].getFloatTimeDomainData(buf);let e=0,pk=0;for(let i=0;i<buf.length;i++){const v=buf[i];e+=v*v;const av=v<0?-v:v;if(av>pk)pk=av}
+      T.vuT[c]=20*Math.log10(Math.sqrt(e/buf.length)+1e-9)+VU_REF;if(pk>=.985)T.clip[c]=performance.now()}}
   // VU ballistics: about 300 ms to settle
   const tg=T.vuT||[-30,-30];for(let c=0;c<2;c++){T.vu[c]+=(tg[c]-T.vu[c])*Math.min(1,dt/.09);const a=vuAng(Math.max(-22,T.vu[c]));
     const nd=vuEls[c].querySelector('.ndl');nd.setAttribute('x2',(100+Math.cos(a)*86).toFixed(1));nd.setAttribute('y2',(104-Math.sin(a)*86).toFixed(1));
