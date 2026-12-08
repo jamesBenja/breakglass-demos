@@ -154,6 +154,7 @@ button{font:inherit;color:inherit}
 /* tape deck */
 .deck{margin-top:10px;border-radius:6px;padding:10px;background:linear-gradient(180deg,#2c2b29,#1b1a19 60%,#232220);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 -2px 6px rgba(0,0,0,.6)}
 .deck svg{display:block;width:100%;height:auto}
+#deckSvg.scrub{cursor:grab;touch-action:none}#deckSvg.scrub:active{cursor:grabbing}
 .reel{transform-box:fill-box;transform-origin:center}
 .vus{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
 .vu{position:relative;border-radius:4px;background:radial-gradient(120% 90% at 50% 100%,#fff3cf,#f0d9a0 70%,#d9bd7c);box-shadow:inset 0 2px 6px rgba(0,0,0,.5),0 0 0 3px #0d0c0b;aspect-ratio:2/1.05;overflow:hidden}
@@ -240,6 +241,7 @@ footer b{font:400 9px/1 Michroma,sans-serif;letter-spacing:.2em;color:#cfc6b8}
           <rect x="258" y="200" width="124" height="40" rx="5" fill="#141312" stroke="#3a3936"/>
           <g fill="url(#headg)"><rect x="272" y="204" width="20" height="16" rx="6"/><rect x="310" y="204" width="20" height="16" rx="6"/><rect x="348" y="204" width="20" height="16" rx="6"/></g>
           <g font-family="Michroma,sans-serif" font-size="6" fill="#8f8a82" text-anchor="middle" letter-spacing="1"><text x="282" y="232">ERASE</text><text x="320" y="232">REC</text><text x="358" y="232">PLAY</text></g>
+          <text id="scrubCue" x="320" y="16" text-anchor="middle" font-family="Michroma,sans-serif" font-size="7" letter-spacing="2" fill="#f1ece2" fill-opacity=".5" style="display:none">DRAG THE TAPE TO SCRUB</text>
           <circle id="recLamp" cx="320" cy="190" r="4" fill="#4a1b12"/>
           <circle cx="440" cy="222" r="11" fill="#2a2928"/><circle cx="440" cy="222" r="5" fill="#9a9b96"/>
         </svg>
@@ -254,7 +256,7 @@ footer b{font:400 9px/1 Michroma,sans-serif;letter-spacing:.2em;color:#cfc6b8}
       </div>
       <div class="alu panel" id="p-tape"></div>
       <ul class="takes" id="takes"></ul>
-      <p class="note" id="tnote">REC rolls tape on whatever reaches MAIN. If the band is stopped, it counts in and starts on the downbeat. Push INPUT until the needles kiss the red for that tape squash. Takes stay in this page until you close it: SAVE downloads a WAV.</p>
+      <p class="note" id="tnote">REC rolls tape on whatever reaches MAIN. If the band is stopped, it counts in and starts on the downbeat. Push INPUT until the needles kiss the red for that tape squash. Once a take is down, drag the tape left and right to scrub through it, then PLAY from there. Takes stay in this page until you close it: SAVE downloads a WAV.</p>
     </section>
     <section class="unit" aria-label="Tines">
       <div class="alu plate"><span class="bl" data-bl></span><b>TINES</b><a href="../tines/">FULL ›</a><i>KEYS &amp; SYNTH</i></div>
@@ -604,6 +606,7 @@ async function build(){
   a.inp={echo:a.echo,spring:a.spring,main:a.main};
   a.tape=new AudioWorkletNode(ac,'bay-tape',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2],channelCount:2,channelCountMode:'explicit'});
   a.lim.connect(a.tape);a.tape.connect(g(0)).connect(ac.destination);a.tape.port.onmessage=e=>tapeMsg(e.data);
+  a.scrub=new AudioWorkletNode(ac,'bay-scrub',{numberOfInputs:0,outputChannelCount:[2]});a.scrub.connect(ac.destination);a.scrub.port.onmessage=e=>{if(e.data.t==='p'&&T.scrubTake)T.scrubPos=e.data.f/T.scrubTake.sr};
   a.an={};for(const k in a.out){a.an[k]=an();a.out[k].connect(a.an[k])}a.an.main=an();a.lim.connect(a.an.main);
   a.cab=new Map();a.buf=new Float32Array(256);
   a.banks={};VO.forEach(k=>raw[k].then(pcm=>{a.banks[k]=OFF[k].map(([n,s0,l])=>{const b=ac.createBuffer(1,l,48000),ch=b.getChannelData(0);for(let i=0;i<l;i++)ch[i]=pcm[s0+i]/32768;return b})}).catch(()=>{}));
@@ -732,8 +735,30 @@ class BayTape extends AudioWorkletProcessor{
     if((this.f+=n)>=1024){this.port.postMessage({t:'m',r:[Math.sqrt(this.e[0]/this.f),Math.sqrt(this.e[1]/this.f)],p:this.pk.slice()});this.f=0;this.e=[0,0];this.pk=[0,0]}
     return true}
 }
-registerProcessor('bay-tape',BayTape);`;
-const T={state:'stop',takes:[],sel:-1,cur:null,pos:0,speed:0,target:0,ang:[0,0],vu:[0,0],clip:[0,0],src:null,playT0:0,recT0:0,last:0,input:.5,mode:1,n:0};
+registerProcessor('bay-tape',BayTape);
+// Scrub: the playback head on a tape with mass. A spring pulls it toward where the hand put the tape, damping stops it ringing,
+// so rocking the reels gives the slurred, rising and falling sound of tape dragged across the head.
+class BayScrub extends AudioWorkletProcessor{
+  constructor(){super();this.L=null;this.R=null;this.p=0;this.tg=0;this.v=0;this.on=false;this.g=0;this.y=[0,0];this.f=0;
+    this.port.onmessage=({data:m})=>{if(m.t==='load'){this.L=m.L;this.R=m.R;this.sr=m.sr}else if(m.t==='at'){this.p=this.tg=m.f;this.v=0}
+      else if(m.t==='tg')this.tg=m.f;else if(m.t==='on')this.on=m.v}}
+  process(inputs,outputs){const L=outputs[0][0],R=outputs[0][1]||L,n=L.length;
+    if(!this.L){return true}
+    const N=this.L.length,dt=1/sampleRate,w=2*Math.PI*7,z=0.85,vmax=4*this.sr;
+    for(let s=0;s<n;s++){
+      const a=w*w*(this.tg-this.p)-2*z*w*this.v;this.v+=a*dt;if(this.v>vmax)this.v=vmax;else if(this.v<-vmax)this.v=-vmax;
+      this.p+=this.v*dt;if(this.p<0){this.p=0;this.v=0}else if(this.p>N-2){this.p=N-2;this.v=0}
+      const rate=Math.abs(this.v)/this.sr,i0=this.p|0,fr=this.p-i0;
+      const gT=this.on?Math.min(1,rate*3):0;this.g+=(gT-this.g)*0.002;
+      const c=Math.min(1,0.04+rate*0.8);                                     // slow tape loses its top end
+      const l=this.L[i0]+(this.L[i0+1]-this.L[i0])*fr,r=this.R[i0]+(this.R[i0+1]-this.R[i0])*fr;
+      this.y[0]+=c*(l-this.y[0]);this.y[1]+=c*(r-this.y[1]);
+      L[s]=this.y[0]*this.g;if(R!==L)R[s]=this.y[1]*this.g}
+    if((this.f+=n)>=512){this.f=0;this.port.postMessage({t:'p',f:this.p})}
+    return true}
+}
+registerProcessor('bay-scrub',BayScrub);`;
+const T={head:0,scrubPos:0,scrubTake:null,headTake:null,state:'stop',takes:[],sel:-1,cur:null,pos:0,speed:0,target:0,ang:[0,0],vu:[0,0],clip:[0,0],src:null,playT0:0,recT0:0,last:0,input:.5,mode:1,n:0};
 try{const ts=JSON.parse(localStorage.getItem('bg-patchbay-tape')||'{}');if(ts.input!=null)T.input=ts.input;if(ts.mode!=null)T.mode=ts.mode}catch(e){}
 const tsave=()=>{try{localStorage.setItem('bg-patchbay-tape',JSON.stringify({input:T.input,mode:T.mode}))}catch(e){}};
 const VU_REF=12;      // 0 VU = -12 dBFS RMS on the tape
@@ -760,7 +785,7 @@ async function tapeRec(){if(T.state==='rec'){tapeStop();return}
   const at=Math.max(Math.round(A.ac.currentTime*sr)+256,Math.round(t0*sr));   // a fresh start begins on the downbeat
   T.cur={n:++T.n,chunks:[],frames:0,bpm:bpm(),sr,startPos:T.pos,when:new Date()};
   A.tape.port.postMessage({t:'rec',at});T.state='rec';T.recT0=at/sr;T.target=1;tapeUI()}
-function tapeStop(){if(T.state==='rec'&&A){A.tape.port.postMessage({t:'stop',at:Math.round(A.ac.currentTime*A.ac.sampleRate)})}tapeHalt();T.target=0;T.state='stop';tapeUI()}
+function tapeStop(){if(T.state==='play'&&T.play&&A){T.head=A.ac.currentTime-T.playT0;T.headTake=T.play}if(T.state==='rec'&&A){A.tape.port.postMessage({t:'stop',at:Math.round(A.ac.currentTime*A.ac.sampleRate)})}tapeHalt();T.target=0;T.state='stop';tapeUI()}
 function tapeHalt(){if(T.src){try{T.src.stop()}catch(e){}T.src=null}}
 function takeBuffer(k){if(k.buf)return k.buf;const b=A.ac.createBuffer(2,k.frames,k.sr),l=b.getChannelData(0),r=b.getChannelData(1);let o=0;
   for(const c of k.chunks){for(let i=0;i<c.length/2;i++){l[o+i]=c[2*i]/32768;r[o+i]=c[2*i+1]/32768}o+=c.length/2}k.buf=b;return b}
@@ -768,15 +793,32 @@ async function tapePlay(i){await boot();if(!A)return;if(T.state==='rec')tapeStop
   
   const k=T.takes[i!=null?i:T.sel];if(!k){hint('<b>TAPE</b> Nothing recorded yet. Press REC to roll tape.');return}
   T.sel=T.takes.indexOf(k);const s=A.ac.createBufferSource();s.buffer=takeBuffer(k);const g=A.ac.createGain();g.gain.value=1;s.connect(g).connect(A.ac.destination);
-  s.start();T.src=s;T.playT0=A.ac.currentTime;T.play=k;T.pos=k.startPos;T.state='play';T.target=1;
-  s.onended=()=>{if(T.src===s){T.src=null;T.state='stop';T.target=0;tapeUI()}};tapeUI();drawTakes()}
+  // play from where the head was left (after STOP or a scrub), or from the top
+  let off=i==null&&T.headTake===k?T.head:0;if(off>=k.frames/k.sr-.05)off=0;
+  s.start(0,off);T.src=s;T.playT0=A.ac.currentTime-off;T.play=k;T.pos=k.startPos+off;T.state='play';T.target=1;
+  s.onended=()=>{if(T.src===s){T.src=null;T.state='stop';T.target=0;T.head=0;T.headTake=k;tapeUI()}};tapeUI();drawTakes()}
+// scrub: drag the tape (anywhere on the deck) left and right; the reels and the sound follow the hand
+const deckSvg=$('deckSvg');let scr=null;
+deckSvg.addEventListener('pointerdown',async e=>{if(T.state==='rec')return;const k=T.takes[T.sel];
+  if(!k){hint('<b>TAPE</b> Record a take first, then drag the tape to scrub through it.');return}
+  e.preventDefault();deckSvg.setPointerCapture(e.pointerId);await boot();if(!A)return;
+  const head=T.state==='play'&&T.play===k?A.ac.currentTime-T.playT0:T.headTake===k?T.head:0;
+  tapeHalt();if(running)stop();
+  if(T.scrubTake!==k){const b=takeBuffer(k);A.scrub.port.postMessage({t:'load',L:b.getChannelData(0).slice(),R:b.getChannelData(1).slice(),sr:k.sr});T.scrubTake=k}
+  A.scrub.port.postMessage({t:'at',f:head*k.sr});A.scrub.port.postMessage({t:'on',v:true});
+  T.scrubPos=head;T.pos=k.startPos+head;T.state='scrub';T.target=0;scr={x0:e.clientX,head,k,w:deckSvg.getBoundingClientRect().width};tapeUI()});
+deckSvg.addEventListener('pointermove',e=>{if(!scr)return;const d=scr.k.frames/scr.k.sr,t=Math.max(0,Math.min(d,scr.head+(e.clientX-scr.x0)/scr.w*6));
+  A.scrub.port.postMessage({t:'tg',f:t*scr.k.sr})});
+function scrubEnd(){if(!scr)return;A.scrub.port.postMessage({t:'on',v:false});T.head=T.scrubPos;T.headTake=scr.k;scr=null;T.state='stop';T.speed=0;tapeUI()}
+deckSvg.addEventListener('pointerup',scrubEnd);deckSvg.addEventListener('pointercancel',scrubEnd);
 function tapeRew(){if(T.state==='rec')tapeStop();tapeHalt();T.state='rew';T.target=-6;const k=T.takes[T.sel];T.rewTo=k?k.startPos:0;tapeUI()}
 $('tRec').onclick=tapeRec;$('tPlay').onclick=()=>tapePlay();$('tStop').onclick=tapeStop;$('tRew').onclick=tapeRew;
 function tapeUI(){$('tRec').classList.toggle('on',T.state==='rec');$('tRec').setAttribute('aria-pressed',T.state==='rec');$('tPlay').classList.toggle('on',T.state==='play');
-  $('ctr').classList.toggle('rec',T.state==='rec');$('ctrl').textContent=T.state==='rec'?'RECORDING':T.state==='play'?'PLAYBACK':T.state==='rew'?'REWIND':'TAPE';
+  $('ctr').classList.toggle('rec',T.state==='rec');$('ctrl').textContent=T.state==='rec'?'RECORDING':T.state==='play'?'PLAYBACK':T.state==='rew'?'REWIND':T.state==='scrub'?'SCRUB':'TAPE';
+  deckSvg.classList.toggle('scrub',T.takes.length>0&&T.state!=='rec');$('scrubCue').style.display=T.takes.length&&T.state!=='rec'?'':'none';
   $('recLamp').setAttribute('fill',T.state==='rec'?'#ff3b2e':'#4a1b12')}
 const fmt=s=>{s=Math.max(0,s);const m=Math.floor(s/60);return String(m).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0')};
-function drawTakes(){$('takes').innerHTML=T.takes.map((k,i)=>'<li class="'+(i===T.sel?'sel':'')+'"><span class="tn">TAKE '+String(k.n).padStart(2,'0')+'</span><span class="ti">'+fmt(k.frames/k.sr)+' · '+k.bpm+' BPM</span>'+
+function drawTakes(){setTimeout(tapeUI);$('takes').innerHTML=T.takes.map((k,i)=>'<li class="'+(i===T.sel?'sel':'')+'"><span class="tn">TAKE '+String(k.n).padStart(2,'0')+'</span><span class="ti">'+fmt(k.frames/k.sr)+' · '+k.bpm+' BPM</span>'+
   '<button data-play="'+i+'" aria-label="Play take '+k.n+'">PLAY</button><a href="#" data-save="'+i+'" aria-label="Download take '+k.n+' as WAV">SAVE</a><button data-del="'+i+'" aria-label="Erase take '+k.n+'">✕</button></li>').join('')}
 $('takes').addEventListener('click',e=>{const p=e.target.closest('[data-play]'),s=e.target.closest('[data-save]'),d=e.target.closest('[data-del]');
   if(p)tapePlay(+p.dataset.play);
@@ -793,6 +835,7 @@ const RH=26,RMAX=96;
 function deckFrame(dt){const sp=T.target,acc=T.state==='rew'?8:2.6;T.speed+=(sp-T.speed)*Math.min(1,dt*acc);if(Math.abs(T.speed)<.002&&sp===0)T.speed=0;
   if(A){if(T.state==='rec')T.pos=T.cur?T.cur.startPos+Math.max(0,A.ac.currentTime-T.recT0):T.pos;
     else if(T.state==='play'&&T.play)T.pos=T.play.startPos+(A.ac.currentTime-T.playT0);
+    else if(T.state==='scrub'&&scr){const np=scr.k.startPos+T.scrubPos;T.speed=dt>0?(np-T.pos)/dt:0;T.pos=np}
     else T.pos+=T.speed*dt}
   if(T.state==='rew'&&T.pos<=T.rewTo){T.pos=T.rewTo;T.state='stop';T.target=0;tapeUI()}
   T.pos=Math.max(0,Math.min(TAPE_LEN,T.pos));
@@ -802,7 +845,7 @@ function deckFrame(dt){const sp=T.target,acc=T.state==='rew'?8:2.6;T.speed+=(sp-
   $('reelL').setAttribute('transform','translate(140 112) rotate('+(T.ang[0]%360).toFixed(1)+')');$('reelR').setAttribute('transform','translate(500 112) rotate('+(T.ang[1]%360).toFixed(1)+')');
   // tape path: off the bottom of the left pack, round the guides and heads, onto the right pack
   $('tapeP').setAttribute('d','M'+(140-rl*.15)+' '+(112+rl*.99)+' L232 223 L408 223 L'+(500+rr*.15)+' '+(112+rr*.99));
-  $('ctrv').textContent=T.state==='rec'&&T.cur?fmt(A.ac.currentTime-T.recT0):T.state==='play'&&T.play?fmt(A.ac.currentTime-T.playT0):fmt(T.pos);
+  $('ctrv').textContent=T.state==='rec'&&T.cur?fmt(A.ac.currentTime-T.recT0):T.state==='play'&&T.play?fmt(A.ac.currentTime-T.playT0):T.state==='scrub'?fmt(T.scrubPos):fmt(T.pos);
   // VU ballistics: about 300 ms to settle
   const tg=T.vuT||[-30,-30];for(let c=0;c<2;c++){T.vu[c]+=(tg[c]-T.vu[c])*Math.min(1,dt/.09);const a=vuAng(Math.max(-22,T.vu[c]));
     const nd=vuEls[c].querySelector('.ndl');nd.setAttribute('x2',(100+Math.cos(a)*86).toFixed(1));nd.setAttribute('y2',(104-Math.sin(a)*86).toFixed(1));
