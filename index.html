@@ -65,7 +65,9 @@ header p{margin:14px 0 0;color:#cfc6b8;font-size:14px;max-width:34em}
 .slot b{display:block;font:400 10px/1.4 Michroma,sans-serif;letter-spacing:.18em;color:#cfc6b8;margin-bottom:6px}
 footer{margin-top:22px;text-align:center;color:var(--mute);font-size:12px}
 footer b{font:400 9px/1 Michroma,sans-serif;letter-spacing:.2em;color:#cfc6b8}
-.win[data-fx=patchbay]{cursor:pointer}
+.win[data-fx=patchbay],.win[data-fx=eq]{cursor:pointer}
+.ndl{animation:pump 1.25s ease-in-out infinite}@keyframes pump{0%,100%{transform:rotate(0deg)}12%{transform:rotate(-14deg)}}
+@media (prefers-reduced-motion:reduce){.ndl{animation:none}}
 .coil{stroke-dasharray:3 5;animation:run 1.6s linear infinite}
 .tape{stroke-dasharray:2 9;animation:run 2.4s linear infinite}
 .glow{animation:pulse 2.6s ease-in-out infinite}
@@ -138,6 +140,25 @@ footer b{font:400 9px/1 Michroma,sans-serif;letter-spacing:.2em;color:#cfc6b8}
     </svg></div>
     <div class="desc"><span>A drum machine built from our own modular hits. Sixteen steps, eight voices, every sound tunable.</span></div>
     <div class="acts"><a class="btn play" href="patchwork/"><b>PLAY</b><small>in your browser</small></a><a class="btn dl" href="install.html#patchwork"><b>DOWNLOAD</b><small>VST for Ableton (Mac)</small></a></div>
+  </section>
+
+  <section class="unit" aria-label="Spectral Sonic, a console channel EQ">
+    <div class="plate"><b style="font-size:clamp(13px,4vw,17px)">SPECTRAL SONIC</b><i>CONSOLE EQ<br>MONTRÉAL</i></div>
+    <div class="win" data-fx="eq" role="link" tabindex="0" aria-label="Open the Spectral Sonic EQ"><span class="cue">SHAPE THE SOUND</span><svg viewBox="0 0 320 120" aria-hidden="true">
+      <rect x="6" y="6" width="308" height="108" rx="4" fill="#07100f"/>
+      <g stroke="#3fd1bd" stroke-opacity=".12" stroke-width=".8"><path d="M60 10V110M130 10V110M200 10V110M270 10V110M10 34H310M10 86H310"/></g>
+      <path d="M10 60H310" stroke="#e9e1cf" stroke-opacity=".25" stroke-width=".8"/>
+      <path d="M10 102C26 70 40 40 70 40C100 40 110 62 140 66C160 69 165 74 180 74C196 74 204 64 230 52C255 41 280 32 310 30" fill="none" stroke="#3fd1bd" stroke-opacity=".25" stroke-width="7"/>
+      <path class="eqc" d="M10 102C26 70 40 40 70 40C100 40 110 62 140 66C160 69 165 74 180 74C196 74 204 64 230 52C255 41 280 32 310 30" fill="none" stroke="#9ff3e6" stroke-width="2"/>
+      <g font-family="Michroma,sans-serif" font-size="7" text-anchor="middle"><circle cx="70" cy="40" r="8" fill="#3fd1bd"/><text x="70" y="42.5" fill="#06100f">L</text><circle cx="180" cy="74" r="8" fill="#3fd1bd"/><text x="180" y="76.5" fill="#06100f">M</text><circle cx="268" cy="38" r="8" fill="#3fd1bd"/><text x="268" y="40.5" fill="#06100f">H</text></g>
+    </svg></div>
+    <div class="desc"><span>A three-band stereo EQ in 2 dB clicks, inspired by the channel strips on our console. Drag the dots, or bring your mic.</span></div>
+    <div class="acts"><a class="btn play" href="eq/"><b>PLAY</b><small>in your browser</small></a><span class="btn dl soon" aria-disabled="true"><b>VST</b><small>coming soon</small></span></div>
+  <section class="unit" aria-label="Kashmir, a stereo compressor and limiter">
+    <div class="plate"><b>KASHMIR</b><i>COMPRESSOR<br>LIMITER</i></div>
+    <div class="win" data-fx="kashmir" role="link" tabindex="0" aria-label="Open Kashmir"><span class="cue">SQUEEZE IT</span><svg viewBox="0 0 320 120" aria-hidden="true"><defs><linearGradient id="km" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8e3b2"/><stop offset="1" stop-color="#e0bb73"/></linearGradient><radialGradient id="kg" cx=".5" cy=".95" r=".7"><stop offset="0" stop-color="#ffbe5a" stop-opacity=".55"/><stop offset="1" stop-color="#ffbe5a" stop-opacity="0"/></radialGradient></defs><rect x="22" y="18" width="130" height="84" rx="4" fill="url(#km)"/><rect x="22" y="18" width="130" height="84" rx="4" fill="url(#kg)" class="glow"/><line x1="50.2" y1="61.9" x2="46.0" y2="55.4" stroke="#2a2418" stroke-width="1"/><text x="41.7" y="50.8" text-anchor="middle" fill="#2a2418" font-family="Inter,sans-serif" font-weight="600" font-size="7">20</text><line x1="75.3" y1="51.9" x2="74.0" y2="44.3" stroke="#2a2418" stroke-width="1"/><text x="72.6" y="38.6" text-anchor="middle" fill="#2a2418" font-family="Inter,sans-serif" font-weight="600" font-size="7">10</text><line x1="89.0" y1="51.0" x2="89.3" y2="43.2" stroke="#2a2418" stroke-width="1"/><text x="89.5" y="37.4" text-anchor="middle" fill="#2a2418" font-family="Inter,sans-serif" font-weight="600" font-size="7">6</text><line x1="97.2" y1="51.7" x2="98.4" y2="44.0" stroke="#2a2418" stroke-width="1"/><text x="99.5" y="38.3" text-anchor="middle" fill="#2a2418" font-family="Inter,sans-serif" font-weight="600" font-size="7">4</text><line x1="106.9" y1="54.0" x2="109.3" y2="46.5" stroke="#2a2418" stroke-width="1"/><text x="111.6" y="41.1" text-anchor="middle" fill="#2a2418" font-family="Inter,sans-serif" font-weight="600" font-size="7">2</text><line x1="123.8" y1="61.9" x2="128.0" y2="55.4" stroke="#2a2418" stroke-width="1"/><text x="132.3" y="50.8" text-anchor="middle" fill="#2a2418" font-family="Inter,sans-serif" font-weight="600" font-size="7">0</text><text x="87" y="76" text-anchor="middle" fill="#2a2418" font-family="Michroma,sans-serif" font-size="5.5" letter-spacing=".6">GAIN REDUCTION</text><text x="30" y="96" fill="#2a2418" font-family="Michroma,sans-serif" font-size="7">L</text><line class="ndl" x1="87" y1="92" x2="85.1" y2="41.6" stroke="#111" stroke-width="1.4" style="transform-origin:87px 118px"/><rect x="168" y="18" width="130" height="84" rx="4" fill="url(#km)"/><rect x="168" y="18" width="130" height="84" rx="4" fill="url(#kg)" class="glow"/><line x1="196.2" y1="61.9" x2="192.0" y2="55.4" stroke="#2a2418" stroke-width="1"/><text x="187.7" y="50.8" text-anchor="middle" fill="#2a2418" font-family="Inter,sans-serif" font-weight="600" font-size="7">20</text><line x1="221.3" y1="51.9" x2="220.0" y2="44.3" stroke="#2a2418" stroke-width="1"/><text x="218.6" y="38.6" text-anchor="middle" fill="#2a2418" font-family="Inter,sans-serif" font-weight="600" font-size="7">10</text><line x1="235.0" y1="51.0" x2="235.3" y2="43.2" stroke="#2a2418" stroke-width="1"/><text x="235.5" y="37.4" text-anchor="middle" fill="#2a2418" font-family="Inter,sans-serif" font-weight="600" font-size="7">6</text><line x1="243.2" y1="51.7" x2="244.4" y2="44.0" stroke="#2a2418" stroke-width="1"/><text x="245.5" y="38.3" text-anchor="middle" fill="#2a2418" font-family="Inter,sans-serif" font-weight="600" font-size="7">4</text><line x1="252.9" y1="54.0" x2="255.3" y2="46.5" stroke="#2a2418" stroke-width="1"/><text x="257.6" y="41.1" text-anchor="middle" fill="#2a2418" font-family="Inter,sans-serif" font-weight="600" font-size="7">2</text><line x1="269.8" y1="61.9" x2="274.0" y2="55.4" stroke="#2a2418" stroke-width="1"/><text x="278.3" y="50.8" text-anchor="middle" fill="#2a2418" font-family="Inter,sans-serif" font-weight="600" font-size="7">0</text><text x="233" y="76" text-anchor="middle" fill="#2a2418" font-family="Michroma,sans-serif" font-size="5.5" letter-spacing=".6">GAIN REDUCTION</text><text x="176" y="96" fill="#2a2418" font-family="Michroma,sans-serif" font-size="7">R</text><line class="ndl" x1="233" y1="92" x2="235.3" y2="41.6" stroke="#111" stroke-width="1.4" style="transform-origin:233px 118px"/><clipPath id="kc"><rect x="22" y="18" width="130" height="84"/><rect x="168" y="18" width="130" height="84"/></clipPath></svg></div>
+    <div class="desc"><span>A stereo compressor and limiter with a diode-bridge heart. Feed it a drum loop, your mic or your own file.</span></div>
+    <div class="acts"><a class="btn play" href="kashmir/"><b>PLAY</b><small>in your browser</small></a><span class="btn dl soon" aria-disabled="true"><b>VST</b><small>coming soon</small></span></div>
   </section>
 
   <section class="unit" aria-label="Patch bay: play the instruments through the effects together">
@@ -213,8 +234,11 @@ function pwStop(){pwOn=false;clearTimeout(pwTimer);pw.classList.remove('held');l
   document.querySelectorAll('.win[data-fx=patchwork] .st').forEach(r=>r.classList.remove('lit'))}
 pw.addEventListener('pointerdown',pwToggle);
 pw.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();pwToggle()}});
+// Kashmir: the window opens the page
+{const kw=wins.kashmir,go=()=>{location.href='kashmir/'};if(kw){kw.addEventListener('click',go);kw.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})}}
 // Patch bay: the window opens the page
 {const bw=wins.patchbay,go=()=>{location.href='patchbay/'};bw.addEventListener('click',go);bw.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})}
+{const qw=wins.eq,go=()=>{location.href='eq/'};qw.addEventListener('click',go);qw.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})}
 // Tines: the window is a little keyboard; each key plays the real engine
 const tw=wins.tines,held=new Map();
 async function keyOn(r,id){r.classList.add('down');held.set(id,r);try{await audio()}catch(e){return}if(held.get(id)===r)tines.port.postMessage({t:'on',n:+r.dataset.n,v:96})}

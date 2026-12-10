@@ -992,7 +992,7 @@ function deckFrame(dt){const sp=T.target,acc=T.state==='rew'?8:2.6;T.speed+=(sp-
 let deckLast=0;(function deckLoop(now){const dt=Math.min(.1,(now-(deckLast||now))/1000);deckLast=now;deckFrame(dt);requestAnimationFrame(deckLoop)})(performance.now());
 // ---------- module slots ----------
 S.eq=S.eq||{low:.5,mid:.5,high:.5,lf:2,mf:2,hf:2,hpf:0};S.comp=S.comp||{thresh:.6,ratio:.3,makeup:.15,mix:1,rec:2};
-const EQF={lf:['30','50','100','200','400'],mf:['400','800','1.5k','3k','5k'],hf:['2.5k','5k','7.5k','10k','15k']},HPF=['OFF','40','80','160'],REC=['100ms','400ms','800ms','1.5s','A1','A2'];
+const EQF={lf:['50','100','200','300','400'],mf:['500','800','1.2k','1.6k','2k'],hf:['2.5k','3.5k','5k','7.5k','10k']},HPF=['OFF','40','80','160'],REC=['100ms','400ms','800ms','1.5s','A1','A2'];
 const eqDb=v=>Math.round((-12+24*v)/2)*2,dbTxt=d=>(d>0?'+':'')+d+' dB';
 function modParams(k){if(!A||!A.mod||!A.mod[k])return;let p;
   if(k==='eq'){const e=S.eq;p={inGain:1,outGain:1,lowG:eqDb(e.low),midG:eqDb(e.mid),highG:eqDb(e.high),lowF:e.lf,midF:e.mf,highF:e.hf,lowOn:1,midOn:1,highOn:1,hpf:e.hpf,drive:.2,bypass:0}}
