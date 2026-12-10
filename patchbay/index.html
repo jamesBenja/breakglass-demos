@@ -223,6 +223,31 @@ button{font:inherit;color:inherit}
 .synth>p{flex-basis:100%;margin:0;text-align:center;font:400 7px/1 Michroma,sans-serif;letter-spacing:.18em;opacity:.7}
 .sig2{display:flex;gap:2px}
 [data-mod].off{display:none}
+.g2{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 6px;margin-top:10px}.g2[hidden]{display:none}
+.chj{display:flex;flex-direction:column;align-items:stretch}.chio{display:flex;justify-content:space-around}
+/* console strips: brushed black like the Breakglass desk, cream print */
+.console{display:grid;grid-template-columns:repeat(4,minmax(0,150px));justify-content:center;gap:4px;margin-top:10px;padding:8px 6px;border-radius:6px;background:#0b0b0b;box-shadow:inset 0 2px 8px #000}
+.cstrip{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 2px 8px;border-radius:3px;color:#ece6d4;min-width:0;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,rgba(0,0,0,0) 1px 2px),linear-gradient(90deg,#141414,#1f1f1f 18%,#1a1a1a 50%,#202020 82%,#121212);
+  box-shadow:inset 1px 0 0 rgba(255,255,255,.12),inset -1px 0 0 rgba(0,0,0,.8),0 0 0 1px #050505}
+.cstrip .kw{width:auto}.cstrip .kw b,.cstrip .kw span{color:#ece6d4}.cstrip .kn{width:40px;height:40px}
+.cstrip .sec{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;padding-top:6px;border-top:1px solid rgba(236,230,212,.1)}
+.chip{border:0;border-radius:3px;padding:4px 0;width:min(58px,92%);background:#2a0d08;color:#ff6a48;font:400 8px/1 Michroma,sans-serif;letter-spacing:.06em;box-shadow:inset 0 1px 3px #000;cursor:pointer}
+.chip.sh{background:#1f1f1f;color:#cfc8b6;font-size:6.5px;line-height:1.25;width:38px}
+.cstrip .caps{display:flex;gap:3px}.cstrip .cap{width:20px;height:22px;font-size:7px}
+.ctag{font:400 6.5px/1 Michroma,sans-serif;letter-spacing:.16em;opacity:.55}
+.fad{position:relative;display:flex;gap:6px;height:150px;margin-top:4px}
+.ftrack{position:relative;width:26px;height:100%;cursor:ns-resize;touch-action:none}
+.ftrack::before{content:"";position:absolute;left:11px;top:6px;bottom:6px;width:4px;border-radius:2px;background:#050505;box-shadow:inset 0 1px 2px #000,0 0 0 1px rgba(255,255,255,.06)}
+.ftrack .tick{position:absolute;left:0;right:0;height:1px;background:rgba(236,230,212,.25)}
+.fcap{position:absolute;left:0;width:26px;height:30px;margin-top:-15px;border-radius:3px;top:calc(6px + (1 - var(--f,.75)) * (100% - 12px));
+  background:linear-gradient(180deg,#d9d9d4,#9a9a95 45%,#f2f2ee 50%,#9a9a95 55%,#c9c9c4);box-shadow:0 3px 5px rgba(0,0,0,.7),inset 0 1px 0 #fff}
+.fcap::after{content:"";position:absolute;left:3px;right:3px;top:14px;height:2px;background:#111}
+.ftrack:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.cled{display:flex;flex-direction:column-reverse;gap:2px;padding:6px 0}.cled i{width:5px;flex:1;border-radius:1px;background:#1c0e0a}
+.cled i.on{background:#3ccf4e;box-shadow:0 0 4px #3ccf4e}.cled i.on.y{background:#f2b632;box-shadow:0 0 4px #f2b632}.cled i.on.r{background:#ff4d2e;box-shadow:0 0 4px #ff4d2e}
+.fdb{font:600 10px/1 Inter,sans-serif;opacity:.75;font-variant-numeric:tabular-nums}
+.chn{margin-top:4px;width:32px;height:20px;display:grid;place-items:center;border-radius:2px;background:#ece6d4;color:#151515;font:400 9px/1 Michroma,sans-serif}
 .lab .sn{display:none}
 .eqsw{display:flex;flex-direction:column;align-items:center;gap:4px}.eqsw>div{display:flex;gap:6px}
 .eqsw .btn{min-width:62px}
@@ -259,10 +284,11 @@ footer b{font:400 9px/1 Michroma,sans-serif;letter-spacing:.2em;color:#cfc6b8}
     <div class="ear l"><i></i><i></i></div><div class="ear r"><i></i><i></i></div>
     <div class="bayhead"><b>BREAKGLASS</b><span>STEREO PATCH BAY · CLARK</span></div>
     <div class="grid" id="grid"></div>
+    <div class="grid g2" id="grid2" hidden></div>
     <svg id="cables" aria-hidden="true"></svg>
   </section>
   <p class="hint" id="hint"><b>PATCH</b> Drag from a jack on the top row (outputs) to one on the bottom row (inputs). Drag a plug out of its jack to pull the cable. You can also tap one jack, then the other.</p>
-  <div class="tools"><button id="clear">PULL ALL CABLES</button><button id="reset">DEFAULT PATCH</button></div>
+  <div class="tools"><button id="clear">PULL ALL CABLES</button><button id="reset">DEFAULT PATCH</button><button id="consolePatch" hidden>CONSOLE PATCH</button></div>
 
   <div class="units">
     <section class="unit u-wide" aria-label="Tape machine">
@@ -349,15 +375,15 @@ footer b{font:400 9px/1 Michroma,sans-serif;letter-spacing:.2em;color:#cfc6b8}
       <div class="alu panel" id="p-spring"></div>
       <p class="note">Two channels: the left side of what you send rings the long spring, the right side the short one.</p>
     </section>
-    <section class="unit" aria-label="Spectral Sonic EQ" id="u-eq" hidden>
-      <div class="alu plate"><span class="bl" data-bl></span><b>SPECTRAL SONIC</b><a href="../eq/">FULL ›</a><i>STEREO EQ</i></div>
-      <div class="alu panel" id="p-eq"></div>
-      <p class="note">Three bands from the Breakglass console strip, in 2 dB steps, stereo in and out. Patch it after anything that needs shaping, or between a source and the main bus.</p>
+    <section class="unit u-wide" aria-label="Spectral Sonic console" id="u-eq1" hidden>
+      <div class="alu plate"><span class="bl" data-bl></span><b>SPECTRAL SONIC</b><a href="../eq/">FULL ›</a><i>4-CHANNEL CONSOLE</i></div>
+      <div class="console" id="console"></div>
+      <p class="note">Four channel strips from the Breakglass console, each with its own IN and OUT in the patch bay and a fader. Patch sources into the channels, then send the channels on (into KASHMIR to sum them through the compressor, or straight to MAIN). Tap a frequency to step it, tap SHELF to make a band a peak, flip the L, M, H caps to take a band out. Double-tap a fader for 0 dB.</p>
     </section>
     <section class="unit" aria-label="Kashmir compressor" id="u-comp" hidden>
       <div class="alu plate"><span class="bl" data-bl></span><b>KASHMIR</b><a href="../kashmir/">FULL ›</a><i>STEREO COMPRESSOR</i></div>
       <div class="alu panel" id="p-comp"></div>
-      <p class="note">A linked stereo compressor. Patch the drums or the whole band through it and push THRESH down until the needle moves. MIX blends the squashed sound back under the dry one.</p>
+      <p class="note">A linked stereo compressor and the console's summing bus: every cable into its IN is mixed together, so patch the four channels into it and it out to MAIN (CONSOLE PATCH does this). Patch the drums or the whole band through it and push THRESH down until the needle moves. MIX blends the squashed sound back under the dry one.</p>
     </section>
     <section class="unit u-wide" aria-label="Mic">
       <div class="alu plate"><span class="bl" data-bl></span><b>MIC</b><i>LIVE INPUT</i></div>
@@ -427,10 +453,16 @@ const save=()=>{try{localStorage.setItem('bg-patchbay',JSON.stringify(S))}catch(
 // To add one: an entry here (key, bay label, worklet path, processor name), a COLS entry, a unit section with id u-<key>,
 // its controls in modUI and its params in modParams. Contract: 1 stereo in, 1 stereo out,
 // port.postMessage({type:'params',p:{...}}); optional {type:'meter',...} back.
-const MODS={eq:{name:'EQ',path:'../eq/eq-processor.js',proc:'bg-eq',on:false},comp:{name:'KASHMIR',path:'../kashmir/kashmir-processor.js',proc:'kashmir',on:false}};
-const COLS=[['tines','TINES',1,0],['drums','PATCHWORK',1,0],['mic','MIC',1,0],['echo','ECHO',1,1],['spring','SPRING',1,1],['eq','EQ',1,1],['comp','KASHMIR',1,1],['main','MAIN',0,1]];
+// The console: NCH channels of the Spectral Sonic EQ, each its own worklet instance with its own jacks and fader.
+const NCH=4,CH=Array.from({length:NCH},(_,i)=>'eq'+(i+1));
+const MODS={comp:{name:'KASHMIR',path:'../kashmir/kashmir-processor.js',proc:'kashmir',on:false}};
+CH.forEach((k,i)=>MODS[k]={name:'CH '+(i+1),path:'../eq/eq-processor.js',proc:'bg-eq',on:false});
+const COLS=[['tines','TINES',1,0],['drums','PATCHWORK',1,0],['mic','MIC',1,0],['echo','ECHO',1,1],['spring','SPRING',1,1],['comp','KASHMIR',1,1],['main','MAIN',0,1]];
+const CCOLS=CH.map((k,i)=>[k,'CH '+(i+1),1,1]);
+// saved patches from before the console: the single EQ is now channel 1
+S.cables.forEach(c=>{if(c[0]==='eq')c[0]='eq1';if(c[1]==='eq')c[1]='eq1'});
 const live=k=>!MODS[k]||MODS[k].on;
-const NAME=Object.fromEntries(COLS.map(c=>[c[0],c[1]]));
+const NAME=Object.fromEntries([...COLS,...CCOLS].map(c=>[c[0],c[1]]));
 (function buildBay(){
   const m=c=>MODS[c[0]]?' data-mod="'+c[0]+'"':'';
   const SHORT={drums:'DRUMS',comp:'COMP'};
@@ -440,9 +472,11 @@ const NAME=Object.fromEntries(COLS.map(c=>[c[0],c[1]]));
   h+='<div class="rowlab">IN</div>';
   h+=COLS.map(c=>c[3]?'<div class="cell"'+m(c)+'><button class="jack" data-p="i:'+c[0]+'" aria-label="'+c[1]+' input"></button><small>IN</small></div>':'<div class="cell"><div class="blank"><i></i></div></div>').join('');
   $('grid').innerHTML=h;
+  // console row: every channel has an IN and an OUT side by side
+  $('grid2').innerHTML='<div class="rowlab">CONSOLE · SPECTRAL SONIC</div>'+CCOLS.map(c=>'<div class="chj"><div class="lab">'+c[1]+'</div><div class="chio"><div class="cell"><button class="jack" data-p="i:'+c[0]+'" aria-label="'+c[1]+' input"></button><small>IN</small></div><div class="cell"><button class="jack" data-p="o:'+c[0]+'" aria-label="'+c[1]+' output"></button><span class="sig2"><span class="sig" data-sig="'+c[0]+'"></span><span class="sig" data-sig="'+c[0]+':R"></span></span></div></div></div>').join('');
 })();
 const bay=$('bay'),svg=$('cables'),jacks={};
-function showMods(){document.querySelectorAll('[data-mod]').forEach(e=>e.classList.toggle('off',!live(e.dataset.mod)));$('grid').style.setProperty('--cols',COLS.filter(c=>live(c[0])).length)}
+function showMods(){document.querySelectorAll('[data-mod]').forEach(e=>e.classList.toggle('off',!live(e.dataset.mod)));$('grid').style.setProperty('--cols',COLS.filter(c=>live(c[0])).length);$('grid2').hidden=!live('eq1');$('consolePatch').hidden=!(live('eq1')&&live('comp'))}
 showMods();
 document.querySelectorAll('.jack').forEach(j=>jacks[j.dataset.p]=j);
 const sigs={};document.querySelectorAll('[data-sig]').forEach(s=>sigs[s.dataset.sig]=s);
@@ -508,6 +542,9 @@ bay.addEventListener('keydown',e=>{const j=e.target.closest('.jack');if(!j||(e.k
   armed={from:p,col:colN};j.classList.add('arm');markOk(p);hint('<b>'+NAME[dev(p)]+'</b> picked. Now choose where it goes.')});
 $('clear').onclick=()=>{S.cables=[];audioPatch();drawCables();save();hint('<b>CLEARED</b> Nothing reaches MAIN now. Patch something in.')};
 $('reset').onclick=()=>{S.cables=DEFAULT_CABLES.map(c=>c.slice());colN=4;audioPatch();drawCables();save();hint(HINT)};
+// the console patch: each source on its own channel, the four channels summed through KASHMIR to MAIN
+const CONSOLE_CABLES=[['tines','eq1',0],['drums','eq2',1],['tines','echo',2],['echo','eq3',3],['drums','spring',4],['spring','eq4',5],['eq1','comp',0],['eq2','comp',1],['eq3','comp',3],['eq4','comp',5],['comp','main',6]];
+$('consolePatch').onclick=()=>{S.cables=CONSOLE_CABLES.map(c=>c.slice());colN=7;audioPatch();drawCables();save();hint('<b>CONSOLE</b> Tines, drums, echo and spring each on their own channel, all four summed through KASHMIR into MAIN.')};
 
 // ---------- controls ----------
 const KN={};
@@ -1004,11 +1041,18 @@ function deckFrame(dt){const sp=T.target,acc=T.state==='rew'?8:2.6;T.speed+=(sp-
     vuEls[c].querySelector('.clip').classList.toggle('on',performance.now()-T.clip[c]<400);vuEls[c].classList.toggle('lit',!!A)}}
 let deckLast=0;(function deckLoop(now){const dt=Math.min(.1,(now-(deckLast||now))/1000);deckLast=now;deckFrame(dt);requestAnimationFrame(deckLoop)})(performance.now());
 // ---------- module slots ----------
-S.eq=S.eq||{low:.5,mid:.5,high:.5,lf:2,mf:2,hf:2,hpf:0};S.comp=S.comp||{thresh:.75,ratio:.3,makeup:.15,mix:1,rec:2};
+const CH0={low:.5,mid:.5,high:.5,lf:2,mf:2,hf:2,hpf:0,f:.75};
+S.ch=S.ch||CH.map((_,i)=>({...CH0,...(i===0&&S.eq?S.eq:{})}));while(S.ch.length<NCH)S.ch.push({...CH0});delete S.eq;
+S.comp=S.comp||{thresh:.75,ratio:.3,makeup:.15,mix:1,rec:2};
 const EQF={lf:['50','100','200','300','400'],mf:['500','800','1.2k','1.6k','2k'],hf:['2.5k','3.5k','5k','7.5k','10k']},HPF=['OFF','40','80','160'],REC=['100ms','400ms','800ms','1.5s','A1','A2'];
 const eqDb=v=>Math.round((-12+24*v)/2)*2,dbTxt=d=>(d>0?'+':'')+d+' dB';
+// fader law: 0 dB at 3/4 of the travel, +10 dB at the top, off at the bottom
+const fadDb=v=>v>=.75?(v-.75)*40:v<=.005?-Infinity:-60*Math.pow((.75-v)/.75,1.6);
+const fadTxt=v=>{const d=fadDb(v);return d===-Infinity?'OFF':(d>0?'+':'')+(Math.abs(d)<10?d.toFixed(1):Math.round(d))};
+const chOf=k=>S.ch[+k.slice(2)-1];
+function chFader(k){if(!A||!A.out[k])return;const d=fadDb(chOf(k).f);A.out[k].gain.setTargetAtTime(d===-Infinity?0:Math.pow(10,d/20),A.ac.currentTime,.015)}
 function modParams(k){if(!A||!A.mod||!A.mod[k])return;let p;
-  if(k==='eq'){const e=S.eq;p={inGain:1,outGain:1,lowG:eqDb(e.low),midG:eqDb(e.mid),highG:eqDb(e.high),lowF:e.lf,midF:e.mf,highF:e.hf,lowOn:e.lo??1,midOn:e.mo??1,highOn:e.ho??1,lowShelf:e.ls??1,highShelf:e.hs??1,hpf:e.hpf,drive:.2,bypass:0}}
+  if(k.startsWith('eq')){const e=chOf(k);p={inGain:1,outGain:1,lowG:eqDb(e.low),midG:eqDb(e.mid),highG:eqDb(e.high),lowF:e.lf,midF:e.mf,highF:e.hf,lowOn:e.lo??1,midOn:e.mo??1,highOn:e.ho??1,lowShelf:e.ls??1,highShelf:e.hs??1,hpf:e.hpf,drive:.2,bypass:0}}
   else{const c=S.comp;p={inGain:1,outGain:1,thresh:-20+30*c.thresh,ratio:1.5+4.5*c.ratio,recovery:c.rec,attack:0,limit:15,compOn:1,limOn:0,link:1,makeup:20*c.makeup,mix:c.mix,dry:0}}
   A.mod[k].port.postMessage({type:'params',p})}
 let grEl=null;
@@ -1018,19 +1062,36 @@ async function attachMod(k){const a=A,M=MODS[k];if(!a||(a.mod&&a.mod[k]))return;
   if(a.mod[k])return;
   const n=new AudioWorkletNode(a.ac,M.proc,{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2],channelCount:2,channelCountMode:'explicit'});
   const o=a.mk(1);o.channelCount=2;o.channelCountMode='explicit';n.connect(o);n.port.onmessage=e=>modMsg(k,e.data);
-  a.mod[k]=n;a.inp[k]=n;a.out[k]=o;a.pair(o,k);modParams(k);audioPatch()}
+  a.mod[k]=n;a.inp[k]=n;a.out[k]=o;a.pair(o,k);modParams(k);if(k.startsWith('eq'))chFader(k);audioPatch()}
 function modUI(k){
-  if(k==='eq'){const h=$('p-eq');
-    const B=[['low','LOW','lf'],['mid','MID','mf'],['high','HIGH','hf']];
-    B.forEach(([g,l])=>knob(h,'eq-'+g,l,()=>S.eq[g],v=>{S.eq[g]=v;modParams('eq')},v=>dbTxt(eqDb(v)),.5));
-    B.forEach(([,l,f])=>stepper(h,'eq-'+f,l+' Hz',()=>EQF[f],()=>S.eq[f],v=>{S.eq[f]=v;modParams('eq')},52));
-    stepper(h,'eq-hpf','HIGH PASS',()=>HPF,()=>S.eq.hpf,v=>{S.eq.hpf=v;modParams('eq')},52);
-    // the strip's band in/out caps (blue L, silver M, red H) and the shelf/peak switches
-    h.insertAdjacentHTML('beforeend','<div class="eqsw"><b>BANDS IN</b><div>'+[['lo','L','#3a7bd5'],['mo','M','#cfcfca'],['ho','H','#d8402a']].map(([k,l,c])=>'<button class="cap" data-eq="'+k+'" style="--c:'+c+'" aria-pressed="true" aria-label="'+({lo:'Low',mo:'Mid',ho:'High'})[k]+' band in">'+l+'</button>').join('')+'</div></div>'
-      +[['ls','LOW'],['hs','HIGH']].map(([k,l])=>'<div class="eqsw"><b>'+l+' BAND</b><div><button class="btn" data-eq="'+k+'" aria-label="'+l.toLowerCase()+' band shape"></button></div></div>').join(''));
-    const drawSw=()=>h.querySelectorAll('[data-eq]').forEach(b=>{const k=b.dataset.eq,on=(S.eq[k]??1)>0;
-      if(b.classList.contains('cap')){b.setAttribute('aria-pressed',on);b.classList.toggle('out',!on)}else b.textContent=on?'SHELF':'PEAK'});
-    drawSw();h.addEventListener('click',e=>{const b=e.target.closest('[data-eq]');if(!b)return;boot();const k=b.dataset.eq;S.eq[k]=(S.eq[k]??1)>0?0:1;drawSw();modParams('eq');save()})}
+  if(k.startsWith('eq')){const n=+k.slice(2),e=chOf(k),host=$('console'),id='c'+n;
+    host.insertAdjacentHTML('beforeend','<div class="cstrip" id="'+id+'" aria-label="Channel '+n+'">'
+      +'<div class="caps"><button class="chip sh" data-t="ls"></button><button class="chip sh" data-t="hs"></button></div>'
+      +'<div class="sec" data-s="high"></div><div class="sec" data-s="mid"></div><div class="sec" data-s="low"></div>'
+      +'<div class="sec"><span class="ctag">IN</span><div class="caps">'+[['lo','L','#3a7bd5'],['mo','M','#cfcfca'],['ho','H','#d8402a']].map(([t,l,c])=>'<button class="cap" data-t="'+t+'" style="--c:'+c+'" aria-label="Channel '+n+' '+({lo:'low',mo:'mid',ho:'high'})[t]+' band in">'+l+'</button>').join('')+'</div>'
+      +'<span class="ctag">LOW CUT</span><button class="chip" data-t="hpf"></button></div>'
+      +'<div class="fad"><div class="ftrack" tabindex="0" role="slider" aria-label="Channel '+n+' fader"><div class="fcap"></div></div><div class="cled">'+Array.from({length:10},(_,j)=>'<i class="'+(j>8?'r':j>6?'y':'')+'"></i>').join('')+'</div></div>'
+      +'<span class="fdb"></span><div class="chn">'+n+'</div></div>');
+    const st=$(id),set=()=>{modParams(k);save()};
+    [['high','HIGH','hf'],['mid','MID','mf'],['low','LOW','lf']].forEach(([g,l,f])=>{const sec=st.querySelector('[data-s="'+g+'"]');
+      knob(sec,id+g,l,()=>e[g],v=>{e[g]=v;modParams(k)},v=>dbTxt(eqDb(v)),.5);
+      sec.insertAdjacentHTML('beforeend','<button class="chip" data-t="'+f+'" aria-label="Channel '+n+' '+l.toLowerCase()+' frequency"></button>')});
+    const tr=st.querySelector('.ftrack');tr.insertAdjacentHTML('afterbegin',[10,0,-10,-20,-40].map(d=>{const v=d>=0?.75+d/40:.75-.75*Math.pow(-d/60,1/1.6);return '<i class="tick" style="top:calc(6px + '+(1-v).toFixed(3)+' * (100% - 12px))"></i>'}).join(''));
+    const draw=()=>{st.querySelectorAll('[data-t]').forEach(b=>{const t=b.dataset.t;
+        if(t==='ls'||t==='hs'){b.innerHTML=(t==='ls'?'LO':'HI')+'<br>'+((e[t]??1)>0?'SHELF':'PEAK')}
+        else if(t==='hpf')b.textContent=HPF[e.hpf]==='OFF'?'OFF':HPF[e.hpf]+' Hz';
+        else if(EQF[t])b.textContent=EQF[t][e[t]];
+        else{const on=(e[t]??1)>0;b.setAttribute('aria-pressed',on);b.classList.toggle('out',!on)}});
+      st.style.setProperty('--f',e.f);st.querySelector('.fdb').textContent=fadTxt(e.f);tr.setAttribute('aria-valuetext',fadTxt(e.f)+' dB')};
+    draw();
+    st.addEventListener('click',ev=>{const b=ev.target.closest('[data-t]');if(!b)return;boot();const t=b.dataset.t;
+      if(EQF[t])e[t]=(e[t]+1)%5;else if(t==='hpf')e.hpf=(e.hpf+1)%HPF.length;else e[t]=(e[t]??1)>0?0:1;draw();set()});
+    const fset=v=>{e.f=Math.min(1,Math.max(0,v));chFader(k);draw()};
+    let y0=0,f0=0;tr.addEventListener('pointerdown',ev=>{boot();tr.setPointerCapture(ev.pointerId);y0=ev.clientY;f0=e.f;ev.preventDefault()});
+    tr.addEventListener('pointermove',ev=>{if(tr.hasPointerCapture(ev.pointerId))fset(f0+(y0-ev.clientY)/(tr.clientHeight-12)*(ev.shiftKey?.25:1))});
+    tr.addEventListener('pointerup',save);tr.addEventListener('dblclick',()=>{fset(.75);save()});
+    tr.addEventListener('keydown',ev=>{const d={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[ev.key];if(d==null)return;ev.preventDefault();fset(e.f+d*.02);save()});
+    st._leds=[...st.querySelectorAll('.cled i')]}
   else{const h=$('p-comp');
     knob(h,'c-th','THRESH',()=>S.comp.thresh,v=>{S.comp.thresh=v;modParams('comp')},v=>{const d=Math.round(-20+30*v);return (d>0?'+':'')+d+' dBu'},.75);
     knob(h,'c-ra','RATIO',()=>S.comp.ratio,v=>{S.comp.ratio=v;modParams('comp')},v=>(1.5+4.5*v).toFixed(1)+':1',.3);
@@ -1039,8 +1100,8 @@ function modUI(k){
     stepper(h,'c-rec','RECOVERY',()=>REC,()=>S.comp.rec,v=>{S.comp.rec=v;modParams('comp')},60);
     h.insertAdjacentHTML('beforeend','<div class="grm" aria-hidden="true"><b>GAIN REDUCTION</b><div><i></i></div><span>0.0 dB</span></div>');grEl=h.querySelector('.grm i')}}
 // a module joins the bay only once its worklet is on the site
-for(const k in MODS)fetch(MODS[k].path,{method:'HEAD',cache:'no-store'}).then(r=>{if(!r.ok)return;
-  MODS[k].on=true;modUI(k);$('u-'+k).hidden=false;showMods();drawCables();if(A)attachMod(k)}).catch(()=>{});
+const probes={};for(const k in MODS){const P=MODS[k].path;(probes[P]=probes[P]||fetch(P,{method:'HEAD',cache:'no-store'}).then(r=>r.ok).catch(()=>false)).then(ok=>{if(!ok)return;
+  MODS[k].on=true;modUI(k);const u=$('u-'+k);if(u)u.hidden=false;showMods();drawCables();if(A)attachMod(k)})}
 // ---------- meters, beat lights ----------
 const beatEl=[...document.querySelectorAll('.beats i')],blinks=[...document.querySelectorAll('[data-bl]')];
 let lastLit=-1;
@@ -1049,6 +1110,7 @@ function meters(){
   for(const k in a.an){a.an[k].getFloatTimeDomainData(a.buf);let p=0;for(let i=0;i<a.buf.length;i++){const v=Math.abs(a.buf[i]);if(v>p)p=v}
     const lv=Math.min(1,p);if(k==='main'||k==='main:R'){$(k==='main'?'mm':'mmR').style.setProperty('--lvl',Math.min(1,Math.pow(lv,.5)).toFixed(3))}
     if(k==='echo'||k==='spring'){const w=wins[k];if(w){const l=Math.max(lv,(w._l||0)*.9);w._l=l;w.style.setProperty('--lvl',Math.min(.9,l*1.2).toFixed(3))}}
+    if(k[0]==='e'&&k[1]==='q'){const st=$('c'+k.slice(2,3));if(st&&st._leds){const side=k.endsWith(':R');if(!side)st._pk=lv;else{const d=20*Math.log10(Math.max(st._pk||0,lv,1e-6)),n=Math.max(0,Math.min(10,Math.round((d+36)/36*10)));st._leds.forEach((l,j)=>l.classList.toggle('on',j<n))}}}
     const s=sigs[k];if(s){s.style.setProperty('--lvl',lv.toFixed(3));s.classList.toggle('live',lv>.003)}}
   if(running&&now>=t0){const b=Math.floor((now-t0)*bpm()/60),f=(now-t0)*bpm()/60-b,on=f<.18;
     beatEl.forEach((e,i)=>e.classList.toggle('on',on&&b%4===i));blinks.forEach(e=>e.classList.toggle('on',on))}
