@@ -66,26 +66,36 @@ body.narrow .cab{grid-template-columns:1fr;height:auto}
 .panel{position:relative;border-radius:6px;padding:12px 12px 12px;display:flex;flex-direction:column;gap:8px;
   background:linear-gradient(180deg,#1c1d20,#151618);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),inset 0 2px 8px rgba(0,0,0,.6)}
 .bands{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px}
-.band{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0 10px;border-radius:6px;background:rgba(255,255,255,.025);box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
-.bhead{display:flex;align-items:center;gap:8px;font:400 10px/1 Michroma,sans-serif;letter-spacing:.16em;color:var(--cream)}
-.lamp{width:34px;height:20px;border-radius:4px;border:0;background:#2b2d30;cursor:pointer;position:relative;box-shadow:inset 0 1px 2px #000,0 0 0 1px #3b3d41}
-.lamp::after{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#3a2b20;box-shadow:inset 0 0 2px #000}
-.lamp[aria-pressed=true]::after{background:radial-gradient(circle at 40% 35%,#d4fff6,var(--acc));box-shadow:0 0 8px var(--acc)}
+.band{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 6px;border-radius:6px;background:rgba(255,255,255,.025);box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
+.bhead{display:flex;align-items:center;gap:8px;height:30px;font:400 10px/1 Michroma,sans-serif;letter-spacing:.16em;color:var(--cream)}
+/* bat toggles like the console's: hex nut, chrome lever, coloured cap. Up = in. */
+.bat{border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--cream)}
+.bat svg{display:block;overflow:visible}
+.bat .lev{transform-origin:20px 30px;transition:transform .09s ease-out}
+.bat[aria-pressed=false] .lev{transform:scaleY(-.82)}
+.bat small{font:400 7.5px/1 Michroma,sans-serif;letter-spacing:.12em;opacity:.8}
+.bat em{font:400 11px/1 Michroma,sans-serif;font-style:normal;letter-spacing:.1em}
+.bat[aria-pressed=false] em{opacity:.45}
+.ins{display:grid;grid-template-columns:repeat(3,1fr);align-items:end;padding:2px 0 0;position:relative}
+.ins::before{content:"";position:absolute;left:16%;right:16%;top:7px;height:1px;background:rgba(233,225,207,.45)}
+.ins .t{position:absolute;left:50%;top:0;transform:translateX(-50%);padding:0 8px;background:#18191b;font:400 9px/14px Michroma,sans-serif;letter-spacing:.2em;color:var(--cream)}
+.ins .bat{margin-top:14px}
+.bhead .bat{flex-direction:row;gap:4px}
 .knob{display:flex;flex-direction:column;align-items:center;gap:2px;touch-action:none;cursor:ns-resize;border-radius:10px;padding:0 2px;position:relative}
-.knob canvas.k{width:64px;height:64px}
-.knob.big canvas.k{width:120px;height:120px}
+.knob canvas.k{width:54px;height:54px}
+.knob.big canvas.k{width:98px;height:98px}
 .knob b{font:400 8.5px/1 Michroma,sans-serif;letter-spacing:.12em;color:var(--cream)}
 .knob span{font:600 11.5px/1 Inter;color:var(--cream);opacity:.75;font-variant-numeric:tabular-nums}
 .knob canvas.led{position:absolute;top:6px;width:9px;height:46px}
 #k-input canvas.led{left:-12px}#k-output canvas.led{right:-12px}
-.row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 10px 0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 10px 0}
 .cut{display:flex;flex-direction:column;align-items:center;gap:6px}
 .cut b{font:400 8.5px/1 Michroma,sans-serif;letter-spacing:.12em;color:var(--cream)}
 .seg{display:grid;grid-template-columns:repeat(4,1fr);border-radius:6px;background:#0d0e0f;padding:3px;box-shadow:inset 0 1px 3px #000}
 .seg button{height:26px;min-width:34px;border:0;border-radius:4px;background:transparent;color:#a9a397;font:600 10.5px/1 Inter,sans-serif;cursor:pointer}
 .seg button[aria-pressed=true]{background:linear-gradient(#f3efe5,#d7cfbd);color:#1b1712}
 .eqin{display:flex;gap:8px;margin-top:auto}
-.eqin button{flex:1;height:40px;border-radius:6px;border:0;cursor:pointer;font:400 10px/1 Michroma,sans-serif;letter-spacing:.14em;background:linear-gradient(#2e3034,#1c1d20);color:#d8d2c5;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 2px 3px rgba(0,0,0,.5)}
+.eqin button{flex:1;height:36px;border-radius:6px;border:0;cursor:pointer;font:400 10px/1 Michroma,sans-serif;letter-spacing:.14em;background:linear-gradient(#2e3034,#1c1d20);color:#d8d2c5;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 2px 3px rgba(0,0,0,.5)}
 .eqin button.on{background:linear-gradient(#f2ecdf,#d5ccb7);color:#151515}
 .eqin button#hold{flex:.8}
 .eqin button#hold.down{background:var(--acc);color:#0c1514}
@@ -95,6 +105,7 @@ body.narrow .cab{grid-template-columns:1fr;height:auto}
 body.narrow .win{min-height:230px}
 body.narrow .bar{flex-wrap:wrap;height:auto}
 body.narrow .src{flex-basis:100%;order:3}
+body.narrow .bhead{gap:3px;font-size:8.5px;letter-spacing:.1em}body.narrow .bhead small{font-size:6px!important;letter-spacing:.06em!important}
 </style>
 </head>
 <body>
@@ -121,6 +132,7 @@ body.narrow .src{flex-basis:100%;order:3}
     </div>
     <div class="panel"><i class="screw" style="left:6px;top:6px"></i><i class="screw" style="right:6px;top:6px"></i><i class="screw" style="left:6px;bottom:6px"></i><i class="screw" style="right:6px;bottom:6px"></i>
       <div class="bands" id="bands"></div>
+      <div class="ins" id="ins"><span class="t">IN</span></div>
       <div class="row" id="row"></div>
       <div class="eqin"><button id="eqin" aria-pressed="true">EQ IN</button><button id="hold" aria-label="Hold to hear the signal without EQ">HOLD: FLAT</button></div>
       <p class="foot" id="foot">Inspired by the channel EQ on the Breakglass console.</p>
@@ -133,10 +145,12 @@ body.narrow .src{flex-basis:100%;order:3}
 // The C++ engine (Source/EqEngine.h) is a sample-exact port of this file: change both together (tests/compare.sh).
 //
 // Messages in:  {type:'params', p:{...}, snap?}  keys: inGain, outGain (linear), lowG, midG, highG (dB),
-//               lowF, midF, highF (index 0..4), lowOn, midOn, highOn (0/1), hpf (0 off, 1..3), drive (0..1), bypass (0/1)
+//               lowF, midF, highF (index 0..4), lowOn, midOn, highOn (0/1), hpf (0 off, 1..3), drive (0..1), bypass (0/1),
+//               lowShelf, highShelf (1 shelf, 0 peak; default 1)
 // Messages out: {type:'meter', inPeak, peak, rms} about every 1024 samples.
 
-const LOW_F = [30, 50, 100, 200, 400], MID_F = [400, 800, 1500, 3000, 5000], HIGH_F = [2500, 5000, 7500, 10000, 15000];
+// frequencies as engraved on the Breakglass console's EQ strips
+const LOW_F = [50, 100, 200, 300, 400], MID_F = [500, 800, 1200, 1600, 2000], HIGH_F = [2500, 3500, 5000, 7500, 10000];
 const HPF_F = [40, 40, 80, 160];
 const SHELF_S = 0.7;
 
@@ -169,11 +183,11 @@ class EqProc extends AudioWorkletProcessor {
   constructor() {
     super();
     this.sr = sampleRate;
-    this.tgt = { inGain: 1, outGain: 1, lowG: 0, midG: 0, highG: 0, lowF: 2, midF: 2, highF: 3, lowOn: 1, midOn: 1, highOn: 1, hpf: 0, drive: 0.2, bypass: 0 };
+    this.tgt = { inGain: 1, outGain: 1, lowG: 0, midG: 0, highG: 0, lowF: 2, midF: 2, highF: 3, lowOn: 1, midOn: 1, highOn: 1, hpf: 0, drive: 0.2, bypass: 0, lowShelf: 1, highShelf: 1 };
     this.t = {}; this.cur = {};
     this.applyTargets(); this.snap();
-    this.co = [new Float64Array(5), new Float64Array(5), new Float64Array(5), new Float64Array(5)]; // hpf, low, mid, high
-    this.z = [0, 1].map(() => [0, 1, 2, 3].map(() => new Float64Array(2)));                     // [ch][filter][z1,z2]
+    this.co = [0, 1, 2, 3, 4, 5].map(() => new Float64Array(5));     // hpf, low shelf, low peak, mid, high shelf, high peak
+    this.z = [0, 1].map(() => [0, 1, 2, 3, 4, 5].map(() => new Float64Array(2))); // [ch][filter][z1,z2]
     this.n = 0; this.frames = 0; this.peak = 0; this.inPeak = 0; this.e = 0;
     this.port.onmessage = (ev) => {
       const m = ev.data;
@@ -189,14 +203,16 @@ class EqProc extends AudioWorkletProcessor {
     const h = Math.max(0, Math.min(3, Math.round(p.hpf)));
     t.hpOn = h > 0 ? 1 : 0; t.hpF = Math.log2(HPF_F[h]);
     t.byp = p.bypass > 0.5 ? 1 : 0;
+    t.lowS = p.lowShelf > 0.5 ? 1 : 0; t.highS = p.highShelf > 0.5 ? 1 : 0;
   }
   snap() { Object.assign(this.cur, this.t); this.n = 0; }
   coefs() {
     const c = this.cur, sr = this.sr;
     highpass(this.co[0], sr, Math.pow(2, c.hpF));
-    shelf(this.co[1], sr, Math.pow(2, c.lowF), c.lowG, false);
-    bell(this.co[2], sr, Math.pow(2, c.midF), c.midG);
-    shelf(this.co[3], sr, Math.pow(2, c.highF), c.highG, true);
+    const lf = Math.pow(2, c.lowF), hf = Math.pow(2, c.highF);
+    shelf(this.co[1], sr, lf, c.lowG, false); bell(this.co[2], sr, lf, c.lowG);
+    bell(this.co[3], sr, Math.pow(2, c.midF), c.midG);
+    shelf(this.co[4], sr, hf, c.highG, true); bell(this.co[5], sr, hf, c.highG);
   }
 
   process(inputs, outputs) {
@@ -210,6 +226,7 @@ class EqProc extends AudioWorkletProcessor {
       c.lowF += (t.lowF - c.lowF) * 0.002; c.midF += (t.midF - c.midF) * 0.002; c.highF += (t.highF - c.highF) * 0.002;
       c.hpF += (t.hpF - c.hpF) * 0.002; c.hpOn += (t.hpOn - c.hpOn) * 0.004; c.byp += (t.byp - c.byp) * 0.004;
       c.drive += (t.drive - c.drive) * 0.0015;
+      c.lowS += (t.lowS - c.lowS) * 0.004; c.highS += (t.highS - c.highS) * 0.004;
       if ((this.n++ & 15) === 0) this.coefs();
       const k = 1 + c.drive * 4, b = 0.12 * c.drive, tb = Math.tanh(b), nrm = 1 / (k * (1 - tb * tb));
       let op = 0, ip = 0, e = 0;
@@ -217,14 +234,12 @@ class EqProc extends AudioWorkletProcessor {
         const x = ((ch ? (iR ? iR[s] : 0) : (iL ? iL[s] : 0))) * c.inGain;
         const ax = Math.abs(x); if (ax > ip) ip = ax;
         const zz = this.z[ch];
+        const bq = (f, u) => { const q = co[f], z = zz[f], y = q[0] * u + z[0]; z[0] = q[1] * u - q[3] * y + z[1]; z[1] = q[2] * u - q[4] * y; return y; };
         let v = x;
-        for (let f = 0; f < 4; f++) {
-          const q = co[f], z = zz[f];
-          const y = q[0] * v + z[0];
-          z[0] = q[1] * v - q[3] * y + z[1];
-          z[1] = q[2] * v - q[4] * y;
-          v = f === 0 ? v + c.hpOn * (y - v) : y;
-        }
+        v = v + c.hpOn * (bq(0, v) - v);
+        { const a = bq(1, v), b = bq(2, v); v = b + c.lowS * (a - b); }     // LOW: shelf or peak, crossfaded
+        v = bq(3, v);
+        { const a = bq(4, v), b = bq(5, v); v = b + c.highS * (a - b); }    // HIGH: shelf or peak
         v = v + c.byp * (x - v);
         // the line amp: unity for small signals, rounder and a touch asymmetric (2nd harmonic) as DRIVE goes up
         const sat = (Math.tanh(k * v + b) - tb) * nrm;
@@ -256,17 +271,18 @@ const isPlugin = !!B;
 document.body.classList.toggle('web', !isPlugin);
 
 // ---------- parameters (page keys = plugin parameter ids) ----------
-const LOW_F = [30, 50, 100, 200, 400], MID_F = [400, 800, 1500, 3000, 5000], HIGH_F = [2500, 5000, 7500, 10000, 15000], CUT_F = [0, 40, 80, 160];
+// as engraved on the console's strips
+const LOW_F = [50, 100, 200, 300, 400], MID_F = [500, 800, 1200, 1600, 2000], HIGH_F = [2500, 3500, 5000, 7500, 10000], CUT_F = [0, 40, 80, 160];
 const BANDS = [
-  { id: 'low', name: 'LOW', F: LOW_F, type: 'lowshelf', dot: 'L' },
-  { id: 'mid', name: 'MID', F: MID_F, type: 'bell', dot: 'M' },
-  { id: 'high', name: 'HIGH', F: HIGH_F, type: 'highshelf', dot: 'H' },
+  { id: 'low', name: 'LOW', F: LOW_F, type: 'lowshelf', dot: 'L', cap: '#2f62c4', shelf: true },
+  { id: 'mid', name: 'MID', F: MID_F, type: 'bell', dot: 'M', cap: '#cfd0cc' },
+  { id: 'high', name: 'HIGH', F: HIGH_F, type: 'highshelf', dot: 'H', cap: '#c8372a', shelf: true },
 ];
-const DEF = { lowGain: 0, lowFreq: 2, lowOn: 1, midGain: 0, midFreq: 2, midOn: 1, highGain: 0, highFreq: 3, highOn: 1, lowCut: 0, drive: 0.2, eqIn: 1, input: 2 / 3, output: 2 / 3 };
+const DEF = { lowGain: 0, lowFreq: 1, lowOn: 1, lowShelf: 1, midGain: 0, midFreq: 2, midOn: 1, highGain: 0, highFreq: 4, highOn: 1, highShelf: 1, lowCut: 0, drive: 0.2, eqIn: 1, input: 2 / 3, output: 2 / 3 };
 const IDS = Object.keys(DEF);
 // real value <-> host's normalised 0..1
 const toNorm = (k, v) => /Gain$/.test(k) ? (v + 12) / 24 : /Freq$/.test(k) ? v / 4 : k === 'lowCut' ? v / 3 : v;
-const fromNorm = (k, n) => /Gain$/.test(k) ? Math.round(n * 12) * 2 - 12 : /Freq$/.test(k) ? Math.round(n * 4) : k === 'lowCut' ? Math.round(n * 3) : /On$|^eqIn$/.test(k) ? (n > 0.5 ? 1 : 0) : n;
+const fromNorm = (k, n) => /Gain$/.test(k) ? Math.round(n * 12) * 2 - 12 : /Freq$/.test(k) ? Math.round(n * 4) : k === 'lowCut' ? Math.round(n * 3) : /On$|Shelf$|^eqIn$/.test(k) ? (n > 0.5 ? 1 : 0) : n;
 let st = { ...DEF };
 if (!isPlugin) try { const s = JSON.parse(localStorage.getItem('bg-eq-1') || 'null'); if (s) for (const k of IDS) if (typeof s[k] === 'number') st[k] = s[k]; } catch (e) {}
 let held = false;   // HOLD: FLAT pressed
@@ -281,7 +297,7 @@ const emit = (n, o) => { if (B) B.emitEvent(n, o || {}); };
 let ctx = null, node = null, an = null, lim = null, starting = null, playing = false;
 function engineParams() {
   return { inGain: lin(trimDb(st.input)), outGain: lin(trimDb(st.output)), lowG: st.lowGain, midG: st.midGain, highG: st.highGain,
-    lowF: st.lowFreq, midF: st.midFreq, highF: st.highFreq, lowOn: st.lowOn, midOn: st.midOn, highOn: st.highOn,
+    lowF: st.lowFreq, midF: st.midFreq, highF: st.highFreq, lowOn: st.lowOn, midOn: st.midOn, highOn: st.highOn, lowShelf: st.lowShelf, highShelf: st.highShelf,
     hpf: st.lowCut, drive: st.drive, bypass: (st.eqIn > .5 && !held) ? 0 : 1 };
 }
 function sendWeb(snap) { if (node) node.port.postMessage({ type: 'params', p: engineParams(), snap: !!snap }); }
@@ -380,11 +396,27 @@ function drawKnob(k) {
 // ---------- build the panel ----------
 BANDS.forEach(b => {
   const d = document.createElement('div'); d.className = 'band';
-  d.innerHTML = '<div class="bhead"><span>' + b.name + '</span><button class="lamp" id="on-' + b.id + '" aria-label="' + b.name + ' band in"></button></div>';
+  d.innerHTML = '<div class="bhead"><span>' + b.name + '</span>' + (b.shelf ? bat('sh-' + b.id, b.cap, 0.62, '<small>SHELF</small>', b.name + ' shelf or peak') : '<small style="font:400 7.5px Michroma,sans-serif;letter-spacing:.12em;opacity:.6">PEAK</small>') + '</div>';
   $('bands').appendChild(d);
   makeKnob(b.id + 'Gain', d); makeKnob(b.id + 'Freq', d);
-  $('on-' + b.id).onclick = () => { const k = b.id + 'On'; gesture(k, true); setParam(k, st[k] > .5 ? 0 : 1); gesture(k, false); };
+  $('ins').insertAdjacentHTML('beforeend', bat('on-' + b.id, b.cap, 1, '<em>' + b.dot + '</em>', b.name + ' band in'));
+  const flip = k => () => { gesture(k, true); setParam(k, st[k] > .5 ? 0 : 1); gesture(k, false); };
+  $('on-' + b.id).onclick = flip(b.id + 'On');
+  if (b.shelf) $('sh-' + b.id).onclick = flip(b.id + 'Shelf');
 });
+// a bat toggle: hex nut, chrome lever, coloured cap (up = on)
+function bat(id, cap, sz, label, aria) {
+  const w = Math.round(40 * sz), h = Math.round(52 * sz);
+  return '<button class="bat" id="' + id + '" aria-label="' + aria + '" aria-pressed="true"><svg width="' + w + '" height="' + h + '" viewBox="0 0 40 52">'
+    + '<polygon points="20,18 30.4,24 30.4,36 20,42 9.6,36 9.6,24" fill="url(#nut)" stroke="#111" stroke-width=".8"/>'
+    + '<circle cx="20" cy="30" r="6.5" fill="#2a2a2a" stroke="#8b8b86" stroke-width="1.2"/>'
+    + '<g class="lev"><path d="M17.6 30 L18.8 9 H21.2 L22.4 30 Z" fill="url(#chrome)"/>'
+    + '<ellipse cx="20" cy="8" rx="5.2" ry="6.4" fill="' + cap + '"/><ellipse cx="18.4" cy="5.6" rx="1.8" ry="2.4" fill="#fff" fill-opacity=".45"/></g>'
+    + '</svg>' + label + '</button>';
+}
+document.body.insertAdjacentHTML('beforeend', '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'
+  + '<linearGradient id="nut" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2f2ee"/><stop offset=".55" stop-color="#a4a5a0"/><stop offset="1" stop-color="#5e5f5b"/></linearGradient>'
+  + '<linearGradient id="chrome" x1="0" x2="1"><stop offset="0" stop-color="#77786f"/><stop offset=".45" stop-color="#fbfbf7"/><stop offset="1" stop-color="#6c6d68"/></linearGradient></defs></svg>');
 makeKnob('input', $('row'));
 { const c = document.createElement('div'); c.className = 'cut';
   c.innerHTML = '<div class="seg" role="group" aria-label="Low cut">' + CUT_F.map((f, i) => '<button data-v="' + i + '">' + (f ? f : 'OFF') + '</button>').join('') + '</div><b>LOW CUT</b>';
@@ -401,7 +433,8 @@ $('eqin').onclick = () => { gesture('eqIn', true); setParam('eqIn', st.eqIn > .5
 
 function render() {
   for (const k in knobs) drawKnob(k);
-  BANDS.forEach(b => $('on-' + b.id).setAttribute('aria-pressed', st[b.id + 'On'] > .5));
+  BANDS.forEach(b => { $('on-' + b.id).setAttribute('aria-pressed', st[b.id + 'On'] > .5);
+    if (b.shelf) { const e = $('sh-' + b.id); e.setAttribute('aria-pressed', st[b.id + 'Shelf'] > .5); e.querySelector('small').textContent = st[b.id + 'Shelf'] > .5 ? 'SHELF' : 'PEAK'; } });
   document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === st.lowCut));
   $('eqin').classList.toggle('on', st.eqIn > .5); $('eqin').textContent = st.eqIn > .5 ? 'EQ IN' : 'EQ OUT';
   $('eqin').setAttribute('aria-pressed', st.eqIn > .5);
@@ -439,11 +472,11 @@ function magDb(c, f) {
   return 10 * Math.log10((nr * nr + ni * ni) / (dr * dr + di * di));
 }
 // shown values glide toward the settings, like the engine's smoothing
-const vis = { lowG: 0, midG: 0, highG: 0, lowF: Math.log2(100), midF: Math.log2(1500), highF: Math.log2(10000), hp: 0, hpF: Math.log2(40), byp: 0 };
+const vis = { lowG: 0, midG: 0, highG: 0, lowF: Math.log2(100), midF: Math.log2(1200), highF: Math.log2(10000), hp: 0, hpF: Math.log2(40), byp: 0, lowS: 1, highS: 1 };
 function visTarget() {
   return { lowG: st.lowGain * st.lowOn, midG: st.midGain * st.midOn, highG: st.highGain * st.highOn,
     lowF: Math.log2(LOW_F[st.lowFreq]), midF: Math.log2(MID_F[st.midFreq]), highF: Math.log2(HIGH_F[st.highFreq]),
-    hp: st.lowCut ? 1 : 0, hpF: Math.log2(CUT_F[st.lowCut] || 40), byp: (st.eqIn > .5 && !held) ? 0 : 1 };
+    hp: st.lowCut ? 1 : 0, hpF: Math.log2(CUT_F[st.lowCut] || 40), byp: (st.eqIn > .5 && !held) ? 0 : 1, lowS: st.lowShelf, highS: st.highShelf };
 }
 Object.assign(vis, visTarget());
 const F0 = 20, F1 = 20000, DBR = 15;
@@ -452,7 +485,8 @@ const xf = (x, W) => F0 * Math.pow(F1 / F0, x / W);
 const yd = (d, H) => H * 0.48 - d / DBR * H * 0.4;
 function curveAt(f, co) {
   let d = 0;
-  d += magDb(co.low, f) + magDb(co.mid, f) + magDb(co.high, f);
+  const mix = (a, b, s) => 20 * Math.log10(Math.max(1e-6, s * Math.pow(10, magDb(a, f) / 20) + (1 - s) * Math.pow(10, magDb(b, f) / 20)));
+  d += mix(co.low, co.lowP, vis.lowS) + magDb(co.mid, f) + mix(co.high, co.highP, vis.highS);
   if (vis.hp > 0.001) { const h = magDb(co.hp, f); d = d + 20 * Math.log10(Math.max(1e-6, (1 - vis.hp) + vis.hp * Math.pow(10, h / 20))); }
   return d * (1 - vis.byp);
 }
@@ -493,7 +527,7 @@ function frame() {
   let gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, 'rgba(63,209,189,.28)'); gr.addColorStop(1, 'rgba(63,209,189,.02)');
   g.fillStyle = gr; g.fill();
   // the curve
-  const co = { low: biq('lowshelf', Math.pow(2, vis.lowF), vis.lowG), mid: biq('bell', Math.pow(2, vis.midF), vis.midG), high: biq('highshelf', Math.pow(2, vis.highF), vis.highG), hp: biq('hp', Math.pow(2, vis.hpF), 0) };
+  const co = { low: biq('lowshelf', Math.pow(2, vis.lowF), vis.lowG), mid: biq('bell', Math.pow(2, vis.midF), vis.midG), high: biq('highshelf', Math.pow(2, vis.highF), vis.highG), lowP: biq('bell', Math.pow(2, vis.lowF), vis.lowG), highP: biq('bell', Math.pow(2, vis.highF), vis.highG), hp: biq('hp', Math.pow(2, vis.hpF), 0) };
   const pts = [];
   for (let x = 0; x <= W; x += 2) pts.push([x, yd(curveAt(xf(x, W), co), H)]);
   g.beginPath(); g.moveTo(pts[0][0], yd(0, H)); pts.forEach(p => g.lineTo(p[0], p[1])); g.lineTo(W, yd(0, H)); g.closePath();
@@ -509,9 +543,9 @@ function frame() {
     // the band's five positions, as ticks along the 0 dB line
     b.F.forEach((f, i) => { const tx = fx(f, W); g.fillStyle = i === st[b.id + 'Freq'] ? 'rgba(159,243,230,.9)' : 'rgba(233,225,207,.25)'; g.fillRect(tx - 1, yd(0, H) - 3, 2, 6); });
     g.beginPath(); g.arc(x, y, act ? 13 : 11, 0, 7);
-    g.fillStyle = on ? (act ? '#d9fff8' : '#3fd1bd') : '#3b3e42'; g.fill();
+    g.fillStyle = on ? b.cap : '#3b3e42'; g.fill(); if (act) { g.lineWidth = 3; g.strokeStyle = '#d9fff8'; g.stroke(); }
     g.lineWidth = 2; g.strokeStyle = '#06100f'; g.stroke();
-    g.fillStyle = on ? '#06100f' : '#9a9a96'; g.font = '400 10px Michroma,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = on ? (b.id === 'mid' ? '#111' : '#fff') : '#9a9a96'; g.font = '400 10px Michroma,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText(b.dot, x, y + 1); g.textAlign = 'left'; g.textBaseline = 'top';
     if (act) { g.font = '600 11px Inter,sans-serif'; g.fillStyle = '#e9e1cf'; g.textAlign = 'center';
       g.fillText(fmtHz(b.F[st[b.id + 'Freq']]) + '  ' + fmtGain(st[b.id + 'Gain']), clamp(x, 50, W - 50), y < 40 ? y + 18 : y - 30); g.textAlign = 'left'; }

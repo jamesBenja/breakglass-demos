@@ -4,10 +4,12 @@
 // The C++ engine (Source/EqEngine.h) is a sample-exact port of this file: change both together (tests/compare.sh).
 //
 // Messages in:  {type:'params', p:{...}, snap?}  keys: inGain, outGain (linear), lowG, midG, highG (dB),
-//               lowF, midF, highF (index 0..4), lowOn, midOn, highOn (0/1), hpf (0 off, 1..3), drive (0..1), bypass (0/1)
+//               lowF, midF, highF (index 0..4), lowOn, midOn, highOn (0/1), hpf (0 off, 1..3), drive (0..1), bypass (0/1),
+//               lowShelf, highShelf (1 shelf, 0 peak; default 1)
 // Messages out: {type:'meter', inPeak, peak, rms} about every 1024 samples.
 
-const LOW_F = [30, 50, 100, 200, 400], MID_F = [400, 800, 1500, 3000, 5000], HIGH_F = [2500, 5000, 7500, 10000, 15000];
+// frequencies as engraved on the Breakglass console's EQ strips
+const LOW_F = [50, 100, 200, 300, 400], MID_F = [500, 800, 1200, 1600, 2000], HIGH_F = [2500, 3500, 5000, 7500, 10000];
 const HPF_F = [40, 40, 80, 160];
 const SHELF_S = 0.7;
 
@@ -40,11 +42,11 @@ class EqProc extends AudioWorkletProcessor {
   constructor() {
     super();
     this.sr = sampleRate;
-    this.tgt = { inGain: 1, outGain: 1, lowG: 0, midG: 0, highG: 0, lowF: 2, midF: 2, highF: 3, lowOn: 1, midOn: 1, highOn: 1, hpf: 0, drive: 0.2, bypass: 0 };
+    this.tgt = { inGain: 1, outGain: 1, lowG: 0, midG: 0, highG: 0, lowF: 2, midF: 2, highF: 3, lowOn: 1, midOn: 1, highOn: 1, hpf: 0, drive: 0.2, bypass: 0, lowShelf: 1, highShelf: 1 };
     this.t = {}; this.cur = {};
     this.applyTargets(); this.snap();
-    this.co = [new Float64Array(5), new Float64Array(5), new Float64Array(5), new Float64Array(5)]; // hpf, low, mid, high
-    this.z = [0, 1].map(() => [0, 1, 2, 3].map(() => new Float64Array(2)));                     // [ch][filter][z1,z2]
+    this.co = [0, 1, 2, 3, 4, 5].map(() => new Float64Array(5));     // hpf, low shelf, low peak, mid, high shelf, high peak
+    this.z = [0, 1].map(() => [0, 1, 2, 3, 4, 5].map(() => new Float64Array(2))); // [ch][filter][z1,z2]
     this.n = 0; this.frames = 0; this.peak = 0; this.inPeak = 0; this.e = 0;
     this.port.onmessage = (ev) => {
       const m = ev.data;
@@ -60,14 +62,16 @@ class EqProc extends AudioWorkletProcessor {
     const h = Math.max(0, Math.min(3, Math.round(p.hpf)));
     t.hpOn = h > 0 ? 1 : 0; t.hpF = Math.log2(HPF_F[h]);
     t.byp = p.bypass > 0.5 ? 1 : 0;
+    t.lowS = p.lowShelf > 0.5 ? 1 : 0; t.highS = p.highShelf > 0.5 ? 1 : 0;
   }
   snap() { Object.assign(this.cur, this.t); this.n = 0; }
   coefs() {
     const c = this.cur, sr = this.sr;
     highpass(this.co[0], sr, Math.pow(2, c.hpF));
-    shelf(this.co[1], sr, Math.pow(2, c.lowF), c.lowG, false);
-    bell(this.co[2], sr, Math.pow(2, c.midF), c.midG);
-    shelf(this.co[3], sr, Math.pow(2, c.highF), c.highG, true);
+    const lf = Math.pow(2, c.lowF), hf = Math.pow(2, c.highF);
+    shelf(this.co[1], sr, lf, c.lowG, false); bell(this.co[2], sr, lf, c.lowG);
+    bell(this.co[3], sr, Math.pow(2, c.midF), c.midG);
+    shelf(this.co[4], sr, hf, c.highG, true); bell(this.co[5], sr, hf, c.highG);
   }
 
   process(inputs, outputs) {
@@ -81,6 +85,7 @@ class EqProc extends AudioWorkletProcessor {
       c.lowF += (t.lowF - c.lowF) * 0.002; c.midF += (t.midF - c.midF) * 0.002; c.highF += (t.highF - c.highF) * 0.002;
       c.hpF += (t.hpF - c.hpF) * 0.002; c.hpOn += (t.hpOn - c.hpOn) * 0.004; c.byp += (t.byp - c.byp) * 0.004;
       c.drive += (t.drive - c.drive) * 0.0015;
+      c.lowS += (t.lowS - c.lowS) * 0.004; c.highS += (t.highS - c.highS) * 0.004;
       if ((this.n++ & 15) === 0) this.coefs();
       const k = 1 + c.drive * 4, b = 0.12 * c.drive, tb = Math.tanh(b), nrm = 1 / (k * (1 - tb * tb));
       let op = 0, ip = 0, e = 0;
@@ -88,14 +93,12 @@ class EqProc extends AudioWorkletProcessor {
         const x = ((ch ? (iR ? iR[s] : 0) : (iL ? iL[s] : 0))) * c.inGain;
         const ax = Math.abs(x); if (ax > ip) ip = ax;
         const zz = this.z[ch];
+        const bq = (f, u) => { const q = co[f], z = zz[f], y = q[0] * u + z[0]; z[0] = q[1] * u - q[3] * y + z[1]; z[1] = q[2] * u - q[4] * y; return y; };
         let v = x;
-        for (let f = 0; f < 4; f++) {
-          const q = co[f], z = zz[f];
-          const y = q[0] * v + z[0];
-          z[0] = q[1] * v - q[3] * y + z[1];
-          z[1] = q[2] * v - q[4] * y;
-          v = f === 0 ? v + c.hpOn * (y - v) : y;
-        }
+        v = v + c.hpOn * (bq(0, v) - v);
+        { const a = bq(1, v), b = bq(2, v); v = b + c.lowS * (a - b); }     // LOW: shelf or peak, crossfaded
+        v = bq(3, v);
+        { const a = bq(4, v), b = bq(5, v); v = b + c.highS * (a - b); }    // HIGH: shelf or peak
         v = v + c.byp * (x - v);
         // the line amp: unity for small signals, rounder and a touch asymmetric (2nd harmonic) as DRIVE goes up
         const sat = (Math.tanh(k * v + b) - tb) * nrm;
