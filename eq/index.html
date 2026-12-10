@@ -44,12 +44,25 @@ body.web .bar{display:flex}
 .src [aria-pressed=true]{background:var(--cream);color:#151515}
 .src input{display:none}.src .sep{flex:none;width:1px;background:#3a3c40;margin:4px 2px}
 /* the strip */
-.cab{position:relative;height:550px;border-radius:10px;padding:14px;display:grid;grid-template-columns:1fr 452px;gap:14px;
+.cab{position:relative;height:550px;border-radius:10px;padding:12px 14px;display:grid;grid-template-columns:296px 1fr;grid-template-rows:auto 1fr auto auto;
+  grid-template-areas:"strip plate" "strip win" "strip hint" "strip panel";column-gap:16px;row-gap:8px;
   background:repeating-linear-gradient(90deg,rgba(255,255,255,.012) 0 1px,rgba(0,0,0,0) 1px 3px),linear-gradient(180deg,#2c2f33,#202225);
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),inset 0 -14px 26px rgba(0,0,0,.35),0 22px 40px -14px #000}
 body:not(.web) .cab{height:526px}
-body.narrow .cab{grid-template-columns:1fr;height:auto}
-.left{display:flex;flex-direction:column;gap:10px}
+body.narrow .cab{grid-template-columns:1fr;grid-template-rows:auto;grid-template-areas:"plate" "win" "hint" "strip" "panel";height:auto}
+body.narrow .strip{justify-self:center;width:296px}
+.plate{grid-area:plate}.win{grid-area:win}.hint{grid-area:hint}.panel{grid-area:panel}
+/* the channel strip, drawn after the Breakglass console: brushed black, cream print, black knobs with a white line */
+.strip{grid-area:strip;position:relative;border-radius:3px;padding:12px 10px 8px;display:flex;flex-direction:column;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,rgba(0,0,0,0) 1px 2px),linear-gradient(90deg,#141414,#1f1f1f 18%,#1a1a1a 50%,#202020 82%,#121212);
+  box-shadow:inset 1px 0 0 rgba(255,255,255,.12),inset -1px 0 0 rgba(0,0,0,.8),0 0 0 1px #050505,0 8px 18px -6px #000;color:#ece6d4}
+.shead{position:relative;display:flex;justify-content:space-between;align-items:flex-end;padding:0 26px 4px;height:44px}
+.shead .t{position:absolute;left:50%;top:14px;transform:translateX(-50%);font:600 9px/1 Inter,sans-serif;letter-spacing:.14em}
+.sec{position:relative;display:flex;flex-direction:column;align-items:center;border-top:1px solid rgba(236,230,212,.08)}
+.sec .tag{position:absolute;left:2px;top:6px;font:400 7px/1 Michroma,sans-serif;font-style:normal;letter-spacing:.14em;opacity:.35}
+.sfoot{margin-top:auto;text-align:center;font:400 7px/1 Michroma,sans-serif;letter-spacing:.2em;opacity:.45;padding-top:6px}
+.knob.cg canvas.k{width:272px;height:66px}.knob.cf canvas.k{width:210px;height:50px}
+.knob.cg,.knob.cf{padding:0;gap:0}.knob.cg b,.knob.cf b,.knob.cg span,.knob.cf span{display:none}
 .screw{position:absolute;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#d9d9d4,#6d6e6a);box-shadow:inset 0 0 0 1px rgba(0,0,0,.4)}
 .screw::after{content:"";position:absolute;left:1px;right:1px;top:4px;height:1px;background:rgba(0,0,0,.5);transform:rotate(35deg)}
 .plate{position:relative;flex:none;height:78px;border-radius:4px;padding:12px 18px;display:flex;align-items:center;gap:12px;color:#1b1b1a;
@@ -58,14 +71,14 @@ body.narrow .cab{grid-template-columns:1fr;height:auto}
 .plate b{display:block;font:400 21px/1 Michroma,sans-serif;letter-spacing:.1em}
 .plate span{display:block;font:400 7.5px/1.5 Michroma,sans-serif;letter-spacing:.18em;margin-top:7px;opacity:.75}
 .badge{flex:none;font:400 9px/1 Michroma,sans-serif;letter-spacing:.14em;padding:8px 9px;border:1.5px solid #1b1b1a;border-radius:3px}
-.win{flex:1;border-radius:6px;padding:6px;background:#07090a;box-shadow:inset 0 3px 10px #000,0 1px 0 rgba(255,255,255,.08);display:flex;min-height:250px}
+.win{border-radius:6px;padding:6px;background:#07090a;box-shadow:inset 0 3px 10px #000,0 1px 0 rgba(255,255,255,.08);display:flex;min-height:200px}
 .stage{position:relative;flex:1;touch-action:none;border-radius:3px;overflow:hidden;background:radial-gradient(90% 80% at 50% 40%,#0f1a19,#050807)}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%}
 .hint{text-align:center;color:var(--cream);opacity:.7;font-size:12px;line-height:16px;margin:0;height:32px;overflow:hidden}
 .hint .err{color:#ff8b78;opacity:1}
-.panel{position:relative;border-radius:6px;padding:12px 12px 12px;display:flex;flex-direction:column;gap:8px;
+.panel{position:relative;border-radius:6px;padding:8px 10px 10px;display:flex;flex-direction:column;gap:8px;
   background:linear-gradient(180deg,#1c1d20,#151618);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),inset 0 2px 8px rgba(0,0,0,.6)}
-.bands{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px}
+/* unused */.bands{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px}
 .band{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 6px;border-radius:6px;background:rgba(255,255,255,.025);box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
 .bhead{display:flex;align-items:center;gap:8px;height:30px;font:400 10px/1 Michroma,sans-serif;letter-spacing:.16em;color:var(--cream)}
 /* bat toggles like the console's: hex nut, chrome lever, coloured cap. Up = in. */
@@ -76,10 +89,10 @@ body.narrow .cab{grid-template-columns:1fr;height:auto}
 .bat small{font:400 7.5px/1 Michroma,sans-serif;letter-spacing:.12em;opacity:.8}
 .bat em{font:400 11px/1 Michroma,sans-serif;font-style:normal;letter-spacing:.1em}
 .bat[aria-pressed=false] em{opacity:.45}
-.ins{display:grid;grid-template-columns:repeat(3,1fr);align-items:end;padding:2px 0 0;position:relative}
-.ins::before{content:"";position:absolute;left:16%;right:16%;top:7px;height:1px;background:rgba(233,225,207,.45)}
-.ins .t{position:absolute;left:50%;top:0;transform:translateX(-50%);padding:0 8px;background:#18191b;font:400 9px/14px Michroma,sans-serif;letter-spacing:.2em;color:var(--cream)}
-.ins .bat{margin-top:14px}
+.ins{display:grid;grid-template-columns:repeat(3,1fr);align-items:end;padding:4px 14px 0;position:relative;border-top:1px solid rgba(236,230,212,.08)}
+.ins::before{content:"";position:absolute;left:22%;right:22%;top:11px;height:1px;background:rgba(236,230,212,.7)}
+.ins .t{position:absolute;left:50%;top:4px;transform:translateX(-50%);padding:0 8px;background:#1b1b1b;font:600 9px/14px Inter,sans-serif;letter-spacing:.14em;color:#ece6d4}
+.ins .bat{margin-top:16px}.ins .bat em{font:600 10px/1 Inter,sans-serif}
 .bhead .bat{flex-direction:row;gap:4px}
 .knob{display:flex;flex-direction:column;align-items:center;gap:2px;touch-action:none;cursor:ns-resize;border-radius:10px;padding:0 2px;position:relative}
 .knob canvas.k{width:54px;height:54px}
@@ -88,7 +101,7 @@ body.narrow .cab{grid-template-columns:1fr;height:auto}
 .knob span{font:600 11.5px/1 Inter;color:var(--cream);opacity:.75;font-variant-numeric:tabular-nums}
 .knob canvas.led{position:absolute;top:6px;width:9px;height:46px}
 #k-input canvas.led{left:-12px}#k-output canvas.led{right:-12px}
-.row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 10px 0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 18px 0}
 .cut{display:flex;flex-direction:column;align-items:center;gap:6px}
 .cut b{font:400 8.5px/1 Michroma,sans-serif;letter-spacing:.12em;color:var(--cream)}
 .seg{display:grid;grid-template-columns:repeat(4,1fr);border-radius:6px;background:#0d0e0f;padding:3px;box-shadow:inset 0 1px 3px #000}
@@ -124,18 +137,21 @@ body.narrow .bhead{gap:3px;font-size:8.5px;letter-spacing:.1em}body.narrow .bhea
     </div>
   </div>
   <div class="cab">
-    <div class="left">
-      <div class="plate"><i class="screw" style="left:6px;top:6px"></i><i class="screw" style="right:6px;top:6px"></i><i class="screw" style="left:6px;bottom:6px"></i><i class="screw" style="right:6px;bottom:6px"></i>
-        <div class="name"><b>SPECTRAL SONIC</b><span>BREAKGLASS STUDIOS &middot; MONTR&#xC9;AL</span></div><div class="badge">EQ</div></div>
-      <div class="win"><div class="stage" id="stage" tabindex="0" role="application" aria-label="EQ curve. Drag the L, M and H dots to set each band."><canvas id="cv"></canvas></div></div>
-      <p class="hint" id="hint">Drag the L, M, H dots: sideways picks the frequency, up and down sets the gain.</p>
-    </div>
-    <div class="panel"><i class="screw" style="left:6px;top:6px"></i><i class="screw" style="right:6px;top:6px"></i><i class="screw" style="left:6px;bottom:6px"></i><i class="screw" style="right:6px;bottom:6px"></i>
-      <div class="bands" id="bands"></div>
+    <div class="strip" id="strip"><i class="screw" style="left:50%;margin-left:-4px;top:6px"></i>
+      <div class="shead" id="shead"><span class="t">SHELF</span></div>
+      <div class="sec" id="sec-high"><i class="tag">HIGH</i></div>
+      <div class="sec" id="sec-mid"><i class="tag">MID</i></div>
+      <div class="sec" id="sec-low"><i class="tag">LOW</i></div>
       <div class="ins" id="ins"><span class="t">IN</span></div>
+      <div class="sfoot">BREAKGLASS &middot; SPECTRAL SONIC</div>
+    </div>
+    <div class="plate"><i class="screw" style="left:6px;top:6px"></i><i class="screw" style="right:6px;top:6px"></i><i class="screw" style="left:6px;bottom:6px"></i><i class="screw" style="right:6px;bottom:6px"></i>
+      <div class="name"><b>SPECTRAL SONIC</b><span>BREAKGLASS STUDIOS &middot; MONTR&#xC9;AL</span></div><div class="badge">EQ</div></div>
+    <div class="win"><div class="stage" id="stage" tabindex="0" role="application" aria-label="EQ curve. Drag the L, M and H dots to set each band."><canvas id="cv"></canvas></div></div>
+    <p class="hint" id="hint">Turn the strip's knobs, or drag the L, M, H dots: sideways picks the frequency, up and down the gain.</p>
+    <div class="panel">
       <div class="row" id="row"></div>
       <div class="eqin"><button id="eqin" aria-pressed="true">EQ IN</button><button id="hold" aria-label="Hold to hear the signal without EQ">HOLD: FLAT</button></div>
-      <p class="foot" id="foot">Inspired by the channel EQ on the Breakglass console.</p>
     </div>
   </div>
 </div>
@@ -317,14 +333,14 @@ function setHeld(on) { held = on; $('hold').classList.toggle('down', on); if (is
 // stepped knobs (gain: 13 clicks, freq: 5, the rest smooth); drag up/down, wheel, arrows; double-click resets
 const knobs = {};
 function knobSpec(k) {
-  if (/Gain$/.test(k)) return { steps: 13, label: 'GAIN', big: true, get: () => (st[k] + 12) / 24, set: x => setParam(k, Math.round(x * 12) * 2 - 12), text: () => fmtGain(st[k]) };
-  if (/Freq$/.test(k)) { const F = BANDS.find(b => k.startsWith(b.id)).F; return { steps: 5, label: 'FREQ', get: () => st[k] / 4, set: x => setParam(k, Math.round(x * 4)), text: () => fmtHz(F[st[k]]) }; }
+  if (/Gain$/.test(k)) return { steps: 13, label: 'GAIN', cls: 'cg', get: () => (st[k] + 12) / 24, set: x => setParam(k, Math.round(x * 12) * 2 - 12), text: () => fmtGain(st[k]) };
+  if (/Freq$/.test(k)) { const F = BANDS.find(b => k.startsWith(b.id)).F; return { steps: 5, label: 'FREQ', cls: 'cf', F, get: () => st[k] / 4, set: x => setParam(k, Math.round(x * 4)), text: () => fmtHz(F[st[k]]) }; }
   if (k === 'drive') return { steps: 0, label: 'DRIVE', get: () => st.drive, set: x => setParam(k, x), text: () => Math.round(st.drive * 100) + '%' };
   return { steps: 0, label: k === 'input' ? 'IN' : 'OUT', led: true, get: () => st[k], set: x => setParam(k, x), text: () => fmtTrim(st[k]) };
 }
 function makeKnob(k, parent) {
   const sp = knobSpec(k), el = document.createElement('div');
-  el.className = 'knob' + (sp.big ? ' big' : ''); el.id = 'k-' + k; el.tabIndex = 0;
+  el.className = 'knob' + (sp.cls ? ' ' + sp.cls : sp.big ? ' big' : ''); el.id = 'k-' + k; el.tabIndex = 0;
   el.setAttribute('role', 'slider');
   el.setAttribute('aria-label', (BANDS.find(b => k.startsWith(b.id)) || { name: '' }).name + ' ' + sp.label);
   el.innerHTML = '<canvas class="k"></canvas>' + (sp.led ? '<canvas class="led" width="18" height="92" aria-hidden="true"></canvas>' : '') + '<b>' + sp.label + '</b><span></span>';
@@ -352,57 +368,83 @@ function makeKnob(k, parent) {
     if (d) { e.preventDefault(); gesture(k, true); sp.set(clamp(sp.get() + d * step, 0, 1)); gesture(k, false); }
   });
 }
+// the console's knob: black knurled skirt, dark brushed top, one white line
+function face(g, c, cy, R, a, u) {
+  g.fillStyle = 'rgba(0,0,0,.55)'; g.beginPath(); g.arc(c + R * .06, cy + R * .12, R * 1.02, 0, 7); g.fill();
+  let gr = g.createLinearGradient(c - R, cy - R, c + R, cy + R); gr.addColorStop(0, '#3a3a3a'); gr.addColorStop(.5, '#121212'); gr.addColorStop(1, '#050505');
+  g.fillStyle = gr; g.beginPath(); g.arc(c, cy, R, 0, 7); g.fill();
+  g.strokeStyle = 'rgba(255,255,255,.09)'; g.lineWidth = Math.max(1, u * .8);
+  for (let i = 0; i < 48; i++) { const t = i * Math.PI / 24; g.beginPath(); g.moveTo(c + Math.cos(t) * R * .86, cy + Math.sin(t) * R * .86); g.lineTo(c + Math.cos(t) * R * .99, cy + Math.sin(t) * R * .99); g.stroke(); }
+  const rt = R * .8;
+  gr = g.createRadialGradient(c - rt * .35, cy - rt * .45, rt * .05, c, cy, rt); gr.addColorStop(0, '#4a4b4d'); gr.addColorStop(.6, '#1d1d1e'); gr.addColorStop(1, '#0c0c0c');
+  g.fillStyle = gr; g.beginPath(); g.arc(c, cy, rt, 0, 7); g.fill();
+  g.strokeStyle = 'rgba(255,255,255,.05)'; g.lineWidth = 1;
+  for (let i = 1; i < 7; i++) { g.beginPath(); g.arc(c, cy, rt * i / 7, 0, 7); g.stroke(); }
+  g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = Math.max(1, u * 1.2); g.beginPath(); g.arc(c, cy, rt, Math.PI * 1.1, Math.PI * 1.6); g.stroke();
+  g.strokeStyle = '#f4f1e8'; g.lineWidth = Math.max(1.5, u * 2.2); g.lineCap = 'round';
+  g.beginPath(); g.moveTo(c + Math.cos(a) * rt * .05, cy + Math.sin(a) * rt * .05); g.lineTo(c + Math.cos(a) * rt * .96, cy + Math.sin(a) * rt * .96); g.stroke();
+}
+const PRINT = '#ece6d4';
 function drawKnob(k) {
-  const { el, sp } = knobs[k], cv = el.querySelector('canvas.k'), W0 = cv.clientWidth;
+  const { el, sp } = knobs[k], cv = el.querySelector('canvas.k'), W0 = cv.clientWidth, H0 = cv.clientHeight;
   if (!W0) return;
-  const dpr = Math.min(2, devicePixelRatio || 1) * scale, W = Math.round(W0 * dpr);
-  if (cv.width !== W) { cv.width = W; cv.height = W; }
-  const g = cv.getContext('2d'), c = W / 2, R = W * 0.34, v = sp.get();
-  g.clearRect(0, 0, W, W);
-  const a0 = Math.PI * 0.75, a1 = Math.PI * 2.25, a = a0 + (a1 - a0) * v;
-  // engraved scale: one tick per click on stepped knobs
-  const n = sp.steps ? sp.steps - 1 : 10;
-  g.strokeStyle = 'rgba(233,225,207,.8)'; g.lineWidth = Math.max(1, W * 0.014);
-  for (let i = 0; i <= n; i++) {
-    const t = a0 + (a1 - a0) * i / n, major = sp.steps ? (sp.steps === 13 ? i % 3 === 0 : true) : i % 5 === 0;
-    const r1 = R * 1.16, r2 = R * (major ? 1.36 : 1.26);
-    g.beginPath(); g.moveTo(c + Math.cos(t) * r1, c + Math.sin(t) * r1); g.lineTo(c + Math.cos(t) * r2, c + Math.sin(t) * r2); g.stroke();
+  const dpr = Math.min(2, devicePixelRatio || 1) * scale;
+  if (cv.width !== Math.round(W0 * dpr)) { cv.width = Math.round(W0 * dpr); cv.height = Math.round(H0 * dpr); }
+  const g = cv.getContext('2d'), v = sp.get();
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W0, H0);
+  g.font = (sp.cls === 'cg' ? '600 8.5px' : '600 9px') + ' Inter,sans-serif'; g.fillStyle = PRINT; g.strokeStyle = PRINT; g.lineCap = 'butt';
+  if (sp.cls === 'cg') {
+    // gain: 0 at the top, -12 down the left, +12 down the right; printed scale in two columns with leader lines
+    const c = W0 / 2, cy = H0 / 2, R = 24, a = -Math.PI / 2 + (v - .5) * Math.PI * 5 / 3;
+    g.lineWidth = 1;
+    for (let i = 1; i <= 6; i++) for (const sgn of [-1, 1]) {
+      const t = -Math.PI / 2 + sgn * (i / 6) * Math.PI * 5 / 6, y = cy - R * .98 + (i - 1) * (R * 1.96 / 5);
+      const x0 = c + Math.cos(t) * R * 1.12, y0 = cy + Math.sin(t) * R * 1.12, xc = c + sgn * (R + 30);
+      g.globalAlpha = .9; g.beginPath(); g.moveTo(x0, y0); g.lineTo(c + sgn * (R + 12), y); g.lineTo(xc, y); g.stroke();
+      g.textAlign = sgn < 0 ? 'right' : 'left'; g.textBaseline = 'middle';
+      g.fillText((sgn < 0 ? '-' : '+') + i * 2, xc + sgn * 4, y + .5);
+    }
+    g.globalAlpha = 1;
+    g.beginPath(); g.moveTo(c, cy - R * 1.14); g.lineTo(c, cy - R * 1.36); g.stroke();
+    face(g, c, cy, R, a, 1);
+  } else if (sp.cls === 'cf') {
+    // frequency: five positions around the bottom, labels printed where the line points
+    const c = W0 / 2, cy = 17, R = 13, ang = x => Math.PI / 2 - (-75 - 210 * x - 0) * Math.PI / 180 * -1;
+    const A = x => -Math.PI / 2 + (-75 - 210 * x) * Math.PI / 180;
+    g.lineWidth = 1;
+    sp.F.forEach((f, i) => {
+      const t = A(i / 4), lab = f >= 1000 ? (f >= 5000 && f % 1000 === 0 ? f / 1000 : (f / 1000).toFixed(1)) + 'K' : String(f);
+      g.beginPath(); g.moveTo(c + Math.cos(t) * R * 1.12, cy + Math.sin(t) * R * 1.12); g.lineTo(c + Math.cos(t) * R * 1.42, cy + Math.sin(t) * R * 1.42); g.stroke();
+      const lx = c + Math.cos(t) * R * 1.62, ly = cy + Math.sin(t) * R * 1.62;
+      g.textAlign = Math.cos(t) < -.3 ? 'right' : Math.cos(t) > .3 ? 'left' : 'center'; g.textBaseline = 'middle';
+      g.globalAlpha = i === st[k] ? 1 : .8; g.fillText(lab, lx, ly + (Math.abs(Math.cos(t)) < .3 ? 5 : 0)); g.globalAlpha = 1;
+    });
+    void ang;
+    face(g, c, cy, R, A(v), .7);
+  } else {
+    // trims and drive: same knob, a plain printed arc of ticks
+    const c = W0 / 2, cy = H0 / 2, R = W0 * .34, a0 = Math.PI * .75, a1 = Math.PI * 2.25, a = a0 + (a1 - a0) * v;
+    g.lineWidth = 1;
+    for (let i = 0; i <= 10; i++) { const t = a0 + (a1 - a0) * i / 10, r2 = R * (i % 5 === 0 ? 1.38 : 1.27);
+      g.globalAlpha = .85; g.beginPath(); g.moveTo(c + Math.cos(t) * R * 1.14, cy + Math.sin(t) * R * 1.14); g.lineTo(c + Math.cos(t) * r2, cy + Math.sin(t) * r2); g.stroke(); }
+    g.globalAlpha = 1;
+    face(g, c, cy, R, a, W0 / 60);
   }
-  // accent arc from the centre (gain) or from the start
-  const from = sp.steps === 13 ? a0 + (a1 - a0) * 0.5 : a0;
-  if (Math.abs(a - from) > 0.01) {
-    g.strokeStyle = '#3fd1bd'; g.lineWidth = W * 0.032; g.lineCap = 'round';
-    g.beginPath(); g.arc(c, c, R * 1.07, Math.min(from, a), Math.max(from, a)); g.stroke();
-  }
-  // skirt with knurling, then the aluminium cap
-  g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.arc(c, c + W * 0.025, R, 0, 7); g.fill();
-  let gr = g.createRadialGradient(c - R * .3, c - R * .4, R * .1, c, c, R);
-  gr.addColorStop(0, '#3c3d3f'); gr.addColorStop(1, '#0d0d0e');
-  g.fillStyle = gr; g.beginPath(); g.arc(c, c, R, 0, 7); g.fill();
-  g.strokeStyle = 'rgba(255,255,255,.07)'; g.lineWidth = 1;
-  for (let i = 0; i < 36; i++) { const t = a + i * Math.PI / 18; g.beginPath(); g.moveTo(c + Math.cos(t) * R * .84, c + Math.sin(t) * R * .84); g.lineTo(c + Math.cos(t) * R * .98, c + Math.sin(t) * R * .98); g.stroke(); }
-  const rc = R * 0.72;
-  gr = g.createLinearGradient(c - rc, c - rc, c + rc, c + rc);
-  gr.addColorStop(0, '#fbfbf8'); gr.addColorStop(.5, '#c4c5c0'); gr.addColorStop(1, '#8e8f8a');
-  g.fillStyle = gr; g.beginPath(); g.arc(c, c, rc, 0, 7); g.fill();
-  g.strokeStyle = 'rgba(255,255,255,.2)';
-  for (let i = 1; i < 6; i++) { g.beginPath(); g.arc(c, c, rc * i / 6, 0, 7); g.stroke(); }
-  g.strokeStyle = '#141414'; g.lineWidth = Math.max(2, W * 0.04); g.lineCap = 'round';
-  g.beginPath(); g.moveTo(c + Math.cos(a) * rc * .2, c + Math.sin(a) * rc * .2); g.lineTo(c + Math.cos(a) * R * .95, c + Math.sin(a) * R * .95); g.stroke();
   const txt = sp.text();
   el.querySelector('span').textContent = txt; el.setAttribute('aria-valuetext', txt);
 }
 
 // ---------- build the panel ----------
 BANDS.forEach(b => {
-  const d = document.createElement('div'); d.className = 'band';
-  d.innerHTML = '<div class="bhead"><span>' + b.name + '</span>' + (b.shelf ? bat('sh-' + b.id, b.cap, 0.62, '<small>SHELF</small>', b.name + ' shelf or peak') : '<small style="font:400 7.5px Michroma,sans-serif;letter-spacing:.12em;opacity:.6">PEAK</small>') + '</div>';
-  $('bands').appendChild(d);
-  makeKnob(b.id + 'Gain', d); makeKnob(b.id + 'Freq', d);
+  const sec = $('sec-' + b.id);
+  makeKnob(b.id + 'Gain', sec); makeKnob(b.id + 'Freq', sec);
   $('ins').insertAdjacentHTML('beforeend', bat('on-' + b.id, b.cap, 1, '<em>' + b.dot + '</em>', b.name + ' band in'));
   const flip = k => () => { gesture(k, true); setParam(k, st[k] > .5 ? 0 : 1); gesture(k, false); };
   $('on-' + b.id).onclick = flip(b.id + 'On');
-  if (b.shelf) $('sh-' + b.id).onclick = flip(b.id + 'Shelf');
+  if (b.shelf) {
+    $('shead').insertAdjacentHTML(b.id === 'low' ? 'afterbegin' : 'beforeend', bat('sh-' + b.id, b.cap, .78, '<small>' + (b.id === 'low' ? '50HZ' : '10KHZ') + '</small>', b.name + ' shelf (up) or peak (down)'));
+    $('sh-' + b.id).onclick = flip(b.id + 'Shelf');
+  }
 });
 // a bat toggle: hex nut, chrome lever, coloured cap (up = on)
 function bat(id, cap, sz, label, aria) {
@@ -434,7 +476,7 @@ $('eqin').onclick = () => { gesture('eqIn', true); setParam('eqIn', st.eqIn > .5
 function render() {
   for (const k in knobs) drawKnob(k);
   BANDS.forEach(b => { $('on-' + b.id).setAttribute('aria-pressed', st[b.id + 'On'] > .5);
-    if (b.shelf) { const e = $('sh-' + b.id); e.setAttribute('aria-pressed', st[b.id + 'Shelf'] > .5); e.querySelector('small').textContent = st[b.id + 'Shelf'] > .5 ? 'SHELF' : 'PEAK'; } });
+    if (b.shelf) $('sh-' + b.id).setAttribute('aria-pressed', st[b.id + 'Shelf'] > .5); });
   document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === st.lowCut));
   $('eqin').classList.toggle('on', st.eqIn > .5); $('eqin').textContent = st.eqIn > .5 ? 'EQ IN' : 'EQ OUT';
   $('eqin').setAttribute('aria-pressed', st.eqIn > .5);
