@@ -44,24 +44,28 @@ const CONTROLS = {
 const KNOBS = ['filter', 'reso', 'echo', 'spring', 'space', 'drive', 'vibrato', 'expression'];
 
 // ---------- the moves (slots), which mode they live in, what they may drive ----------
+// core moves are on for everyone; extras stay off until switched on in GESTURE MAP, so the start is simple.
 const SLOTS = [
-  { id: 'fist',    label: 'Fist, held',               mode: 'all', opts: ['mute', 'none'] },
-  { id: 'tapfist', label: 'Quick fist',               mode: 'all', opts: ['tap', 'play', 'none'] },
-  { id: 'clap',    label: 'Clap',                     mode: 'all', opts: ['play', 'tap', 'none'] },
-  { id: 'tilt',    label: 'Tilt right hand',          mode: 'all', opts: ['bend', 'vibrato', 'none'] },
-  { id: 'chords',  label: 'Left hand 1 to 5 fingers', mode: 'theremin', opts: ['chords', 'none'] },
-  { id: 'pinch1',  label: 'Pinch index + move',       mode: 'control', opts: KNOBS.concat('none') },
-  { id: 'pinch2',  label: 'Pinch middle + move',      mode: 'control', opts: KNOBS.concat('none') },
-  { id: 'pinch3',  label: 'Pinch ring + move',        mode: 'control', opts: KNOBS.concat('none') },
-  { id: 'pinch4',  label: 'Pinch pinky + move',       mode: 'control', opts: KNOBS.concat('none') },
-  { id: 'stretch', label: 'Both hands pinch + pull',  mode: 'control', opts: KNOBS.concat('none') },
-  { id: 'near',    label: 'Right hand closer',        mode: 'control', opts: KNOBS.concat('none') },
-  { id: 'swipe',   label: 'Swipe right hand',         mode: 'control', opts: ['preset', 'pattern', 'none'] },
-  { id: 'open',    label: 'Left hand open',           mode: 'control', opts: ['sustain', 'none'] },
-  { id: 'fingers', label: 'Left hand 1 to 4 fingers', mode: 'control', opts: ['pattern', 'preset', 'none'] },
+  { id: 'fist',    label: 'Fist',                         mode: 'all',      core: 1, opts: ['mute', 'none'] },
+  { id: 'chords',  label: 'Left hand: 1 to 5 fingers',    mode: 'theremin', core: 1, opts: ['chords', 'none'] },
+  { id: 'pinchL',  label: 'Left hand: pinch and move',    mode: 'control',  core: 1, opts: KNOBS.concat('none') },
+  { id: 'pinchR',  label: 'Right hand: pinch and move',   mode: 'control',  core: 1, opts: KNOBS.concat('none') },
+  { id: 'swipe',   label: 'Right hand: swipe',            mode: 'control',  core: 1, opts: ['preset', 'pattern', 'none'] },
+  { id: 'tilt',    label: 'Tilt your right hand',         mode: 'all',      opts: ['bend', 'vibrato', 'none'] },
+  { id: 'near',    label: 'Hand closer to the camera',    mode: 'all',      opts: KNOBS.concat('none'), note: 'In THEREMIN it plays harder' },
+  { id: 'clap',    label: 'Clap',                         mode: 'all',      opts: ['play', 'tap', 'none'] },
+  { id: 'tapfist', label: 'Quick fists, in time',         mode: 'all',      opts: ['tap', 'play', 'none'] },
+  { id: 'pinch2',  label: 'Pinch with the middle finger', mode: 'control',  opts: KNOBS.concat('none') },
+  { id: 'pinch3',  label: 'Pinch with the ring finger',   mode: 'control',  opts: KNOBS.concat('none') },
+  { id: 'pinch4',  label: 'Pinch with the pinky',         mode: 'control',  opts: KNOBS.concat('none') },
+  { id: 'stretch', label: 'Both hands pinch, pull apart', mode: 'control',  opts: KNOBS.concat('none') },
+  { id: 'open',    label: 'Left hand open',               mode: 'control',  opts: ['sustain', 'none'] },
+  { id: 'fingers', label: 'Left hand: 1 to 4 fingers',    mode: 'control',  opts: ['pattern', 'preset', 'none'] },
 ];
-const DEFAULT_MAP = { chords: 'chords', fist: 'mute', tapfist: 'tap', clap: 'play', tilt: 'bend', pinch1: 'filter', pinch2: 'echo', pinch3: 'spring',
-  pinch4: 'vibrato', stretch: 'space', near: 'expression', swipe: 'preset', open: 'sustain', fingers: 'pattern' };
+const SLOT = Object.fromEntries(SLOTS.map(x => [x.id, x]));
+const DEFAULT_MAP = { fist: 'mute', chords: 'chords', pinchL: 'filter', pinchR: 'echo', swipe: 'preset', tilt: 'bend', near: 'expression',
+  clap: 'play', tapfist: 'tap', pinch2: 'spring', pinch3: 'vibrato', pinch4: 'drive', stretch: 'space', open: 'sustain', fingers: 'pattern' };
+const MODE_TAG = { all: 'BOTH MODES', theremin: 'THEREMIN', control: 'CONTROL' };
 
 const SCALES = [null, [0,1,2,3,4,5,6,7,8,9,10,11], [0,2,4,5,7,9,11], [0,2,3,5,7,8,10], [0,2,4,7,9]];
 const NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
@@ -100,11 +104,11 @@ function features(l, asp) {
 }
 // which finger is pinching the thumb (1..4), or 0. A pinch needs at least two of the other fingers out,
 // so a fist (all curled, thumb resting on the index) is never read as a pinch.
-function pinchOf(h, held) {
+function pinchOf(h, held, allow) {
   if (held && h.pinch[held] < T.pinchOff) return held;
   let best = 0, bd = T.pinchOn;
   for (let f = 1; f < 5; f++) {
-    if (h.pinch[f] >= bd) continue;
+    if (h.pinch[f] >= bd || (allow && !allow(f))) continue;
     const others = h.fingers - h.ext[f];
     if (others >= 2) { best = f; bd = h.pinch[f]; }
   }
@@ -141,6 +145,13 @@ const CSS = `
 .gmap .fixed{color:#e9dccb;opacity:.75}
 .gmap .tag{display:inline-block;margin-left:6px;padding:1px 5px;border-radius:3px;background:#3a2c1d;color:#ffb070;font-size:10px}
 .gmap p{margin:8px 0 0;opacity:.7;font-size:11.5px}
+.gmap small{display:block;font:400 7px/1.4 Michroma,sans-serif;letter-spacing:.1em;color:#9c8f7b;margin-top:1px}
+.gmap label{display:flex;gap:8px;align-items:flex-start;cursor:pointer}
+.gmap input[type=checkbox]{flex:none;width:16px;height:16px;margin:1px 0 0;accent-color:#ff7a44}
+.gmap tr.off td{opacity:.6}
+.gmap select:disabled{opacity:.5}
+.cam .gbig{position:absolute;right:8px;top:8px;z-index:3;height:26px;padding:0 10px;border:0;border-radius:13px;background:rgba(20,16,12,.75);color:#f3e6d0;font:400 8px/1 Michroma,sans-serif;letter-spacing:.12em;cursor:pointer}
+.cam .gbig[aria-pressed=true]{background:#ff7a44;color:#1b1712}
 `;
 
 function create(o) {
@@ -150,7 +161,7 @@ function create(o) {
   const defaults = { ...DEFAULT_MAP, ...(o.defaults || {}) };
   const G = {
     on: false, mode: 0, scale: 2, lm: null, stream: null, lastT: -1, sm: {},
-    map: { ...defaults, ...store.get('map:' + page, {}) },
+    map: { ...defaults, ...store.get('map:' + page, {}) }, extra: store.get('extra:' + page, {}), big: !!store.get('big:' + page, 0),
     midiOut: null, midiAcc: null,
     // theremin
     note: -1, n0: -1, held: [], size: 1, cnt: null, gone: 0, pitch: 0, vol: 1, bright: 0,
@@ -164,7 +175,7 @@ function create(o) {
   if (!document.getElementById('bgg-css')) { const s = document.createElement('style'); s.id = 'bgg-css'; s.textContent = CSS; document.head.appendChild(s); }
   const el = o.el;
   el.innerHTML =
-    '<div class="cam"><video playsinline muted></video><canvas></canvas><p>Starting the camera&hellip;</p><div class="gtoast"></div><div class="gcue" hidden></div></div>' +
+    '<div class="cam"><video playsinline muted></video><canvas></canvas><p>Starting the camera&hellip;</p><div class="gtoast"></div><div class="gcue" hidden></div><button class="gbig" aria-pressed="false" title="A bigger camera picture">BIG</button></div>' +
     '<div class="hctl">' +
       '<div class="seg gmode"><button data-v="0" aria-pressed="true">THEREMIN</button><button data-v="1">CONTROL</button></div>' +
       '<div class="seg gscale"><button data-v="0">SMOOTH</button><button data-v="1">CHROM</button><button data-v="2" aria-pressed="true">MAJOR</button><button data-v="3">MINOR</button><button data-v="4">PENTA</button></div>' +
@@ -183,7 +194,8 @@ function create(o) {
   const has = id => !!(o.controls && o.controls[id]) || id === 'expression' || id === 'bend';
   const actHas = id => id === 'chords' || !!(o.actions && o.actions[id]);
   const label = id => { const L = typeof o.labels === 'function' ? o.labels() : o.labels; return (L && L[id]) || CONTROLS[id].label; };
-  const target = slot => G.map[slot] || 'none';
+  const isOn = id => !!(SLOT[id] && (SLOT[id].core || G.extra[id]));
+  const target = id => isOn(id) ? G.map[id] || 'none' : 'none';
   function midiTxt(id) {
     const c = CONTROLS[id]; if (!c || c.kind === 'none') return '';
     return c.cc != null ? 'CC ' + c.cc : c.midi || '';
@@ -191,47 +203,53 @@ function create(o) {
 
   function help() {
     if (o.help) { const t = o.help(G.mode); if (t) { HELP.textContent = t; return; } }
-    const t = n => label(target(n));
-    HELP.textContent = G.mode === 0
-      ? 'Right hand plays: left and right for pitch, up for brighter, closer to the camera for harder. Left hand height is volume, and its fingers are how many notes you play: 1 a single note, 3 a chord, 5 a big one. A fist mutes, a clap starts and stops.'
-      : 'Pinch a finger and move up or down: index ' + t('pinch1') + ', middle ' + t('pinch2') + ', ring ' + t('pinch3') + ', pinky ' + t('pinch4') +
-        '. Pinch with both hands and pull apart for ' + t('stretch') + '. Swipe your right hand for the next sound.';
+    const t = n => label(target(n)), extras = SLOTS.filter(x => !x.core && G.extra[x.id]).length;
+    HELP.textContent = (G.mode === 0
+      ? 'Right hand plays: left and right for pitch, up for brighter. Left hand up and down is volume, and its fingers make chords (1 finger, one note; 3, a chord). Make a fist to stop.'
+      : 'Pinch thumb and index, then move up or down: left hand turns ' + t('pinchL') + ', right hand turns ' + t('pinchR') + '. Swipe your right hand for the next sound. Make a fist to stop.')
+      + (extras ? ' Extra gestures on: ' + extras + '.' : ' More gestures in GESTURE MAP.');
   }
   const CUES = [
-    ['THEREMIN', ['<b>Right hand</b> plays: left and right for pitch, up for brighter.', '<b>Closer</b> to the camera plays harder.',
-      '<b>Left hand</b> up and down is volume. Its <b>fingers</b> are how many notes: 1 a single note, 2 a power chord, 3 a triad, 4 a seventh, 5 a ninth. With the arp on, it plays them.', '<b>Tilt</b> your right hand to bend the note.', '<b>Fist</b> mutes. <b>Clap</b> starts and stops. Two <b>quick fists</b> tap the tempo.']],
-    ['CONTROL', ['<b>Pinch</b> thumb and a finger, then move up or down: each finger grabs its own knob.', '<b>Pinch with both hands</b> and pull apart to make it bigger.',
-      '<b>Swipe</b> your right hand for the next or previous sound.', '<b>Left hand open</b> holds the notes, a <b>fist</b> cuts them.', 'Hold up <b>1 to 4 fingers</b> on your left hand to pick a pattern.']],
+    ['THEREMIN', ['<b>Right hand</b> plays: left and right for pitch, up for brighter.', '<b>Left hand</b> up and down is volume. Hold up <b>1 to 5 fingers</b> for bigger chords.', 'Make a <b>fist</b> to stop.']],
+    ['CONTROL', ['<b>Pinch</b> thumb and index, then move up or down to turn a knob: one knob per hand.', '<b>Swipe</b> your right hand for the next sound.', 'Make a <b>fist</b> to stop.']],
   ];
   function cue(force) {
-    const key = 'seen:' + G.mode;
+    const key = 'seen2:' + G.mode;
     if (!force && store.get(key, 0)) { CUE.hidden = true; return; }
     const [t, lines] = CUES[G.mode];
-    CUE.innerHTML = '<h5>' + t + ' MOVES</h5><ul>' + lines.map(x => '<li>' + x + '</li>').join('') + '</ul><button>GOT IT</button>';
+    CUE.innerHTML = '<h5>' + t + '</h5><ul>' + lines.map(x => '<li>' + x + '</li>').join('') + '</ul><p style="margin:0;opacity:.75">Want more? GESTURE MAP has extra moves to switch on.</p><button>GOT IT</button>';
     CUE.hidden = false;
     CUE.querySelector('button').onclick = () => { CUE.hidden = true; store.set(key, 1); };
   }
 
   function drawMap() {
     const sect = (title, rows) => '<tr><th colspan="3">' + title + '</th></tr>' + rows;
-    const fixed = (a, b, c) => '<tr><td>' + a + '</td><td class="fixed">' + b + '</td><td>' + (c || '') + '</td></tr>';
-    const row = s => {
-      const cur = target(s.id);
-      const opts = s.opts.map(id => '<option value="' + id + '"' + (id === cur ? ' selected' : '') + '>' + label(id) + '</option>').join('');
+    const name = x => x.label + '<small>' + MODE_TAG[x.mode] + (x.note ? ' &middot; ' + x.note : '') + '</small>';
+    const fixed = (a, m, b, c) => '<tr><td>' + a + '<small>' + m + '</small></td><td class="fixed">' + b + '</td><td>' + (c || '') + '</td></tr>';
+    const pick = x => {
+      const cur = G.map[x.id] || 'none';
+      const opts = x.opts.map(id => '<option value="' + id + '"' + (id === cur ? ' selected' : '') + '>' + label(id) + '</option>').join('');
       const local = cur === 'none' || (CONTROLS[cur].kind === 'act' ? actHas(cur) : has(cur));
-      return '<tr><td>' + s.label + '</td><td><select data-s="' + s.id + '">' + opts + '</select>' + (local ? '' : '<span class="tag">MIDI ONLY</span>') + '</td><td>' + midiTxt(cur) + '</td></tr>';
+      return '<td><select data-s="' + x.id + '"' + (isOn(x.id) ? '' : ' disabled') + '>' + opts + '</select>' + (local ? '' : '<span class="tag">MIDI ONLY</span>') + '</td><td>' + midiTxt(cur) + '</td>';
     };
+    const core = x => '<tr><td>' + name(x) + '</td>' + pick(x) + '</tr>';
+    const extra = x => '<tr' + (G.extra[x.id] ? '' : ' class="off"') + '><td><label><input type="checkbox" data-e="' + x.id + '"' + (G.extra[x.id] ? ' checked' : '') + '>' + name(x) + '</label></td>' + pick(x) + '</tr>';
     MAP.innerHTML = '<div class="ghd"><b>GESTURE MAP</b><button class="gbtn" data-r>RESET</button><button class="gbtn" data-x>CLOSE</button></div><table>' +
-      sect('EVERYWHERE', SLOTS.filter(s => s.mode === 'all').map(row).join('')) +
-      sect('THEREMIN', fixed('Right hand left and right', 'Pitch', 'notes') + fixed('Right hand up and down', 'Brightness', 'CC 74') +
-        fixed('Right hand closer', 'How hard', 'velocity') + fixed('Left hand up and down', 'Volume', 'CC 11') + SLOTS.filter(s => s.mode === 'theremin').map(row).join('')) +
-      sect('CONTROL', SLOTS.filter(s => s.mode === 'control').map(row).join('')) +
+      sect('THE ESSENTIALS', fixed('Right hand: left and right, up and down', 'THEREMIN', 'Pitch, brightness', 'notes, CC 74') +
+        fixed('Left hand: up and down', 'THEREMIN', 'Volume', 'CC 11') + SLOTS.filter(x => x.core).map(core).join('')) +
+      sect('EXTRA GESTURES: TICK TO ADD', SLOTS.filter(x => !x.core).map(extra).join('')) +
       '</table><p>Every move sends the same MIDI on every Breakglass instrument, so in Ableton you can map it once with MIDI Map and keep it.' +
       (G.midiAcc ? '' : ' MIDI OUT appears in Chrome on a computer when a MIDI port is available.') + '</p>';
-    MAP.querySelectorAll('select').forEach(s => s.onchange = () => { endAll(); G.map[s.dataset.s] = s.value; store.set('map:' + page, G.map); drawMap(); help(); });
-    MAP.querySelector('[data-r]').onclick = () => { endAll(); G.map = { ...defaults }; store.set('map:' + page, {}); drawMap(); help(); };
+    MAP.querySelectorAll('select').forEach(x => x.onchange = () => { endAll(); G.map[x.dataset.s] = x.value; store.set('map:' + page, G.map); drawMap(); help(); });
+    MAP.querySelectorAll('input[data-e]').forEach(x => x.onchange = () => { endAll(); if (x.checked) G.extra[x.dataset.e] = 1; else delete G.extra[x.dataset.e]; store.set('extra:' + page, G.extra); drawMap(); help(); });
+    MAP.querySelector('[data-r]').onclick = () => { endAll(); G.map = { ...defaults }; G.extra = {}; store.set('map:' + page, {}); store.set('extra:' + page, {}); drawMap(); help(); };
     MAP.querySelector('[data-x]').onclick = () => { MAP.hidden = true; };
   }
+  function setBig(b) {
+    G.big = b; el.classList.toggle('big', b); q('.gbig').setAttribute('aria-pressed', b); store.set('big:' + page, b ? 1 : 0);
+    if (o.onSize) o.onSize(b);
+  }
+  q('.gbig').onclick = () => setBig(!G.big);
   q('.gmapbtn').onclick = () => { if (MAP.hidden) { drawMap(); MAP.hidden = false; } else MAP.hidden = true; };
 
   el.querySelectorAll('.gmode button').forEach(b => b.onclick = () => setMode(+b.dataset.v));
@@ -339,7 +357,7 @@ function create(o) {
   // ---------- camera ----------
   async function start() {
     el.hidden = false; G.on = true; if (o.button) o.button.setAttribute('aria-pressed', true);
-    help(); q('.gscale').hidden = G.mode !== 0; if (o.onShow) o.onShow(true); if (o.wake) o.wake();
+    help(); q('.gscale').hidden = G.mode !== 0; if (o.onShow) o.onShow(true); setBig(G.big); if (o.wake) o.wake();
     msg('Starting the camera…'); midiInit();
     try {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('no camera');
@@ -367,6 +385,7 @@ function create(o) {
     G.on = false; el.hidden = true; if (o.button) o.button.setAttribute('aria-pressed', false);
     reset();
     if (G.stream) { G.stream.getTracks().forEach(t => t.stop()); G.stream = null; }
+    if (o.onSize) o.onSize(false);
     if (o.onShow) o.onShow(false);
   }
   if (o.button) o.button.addEventListener('click', () => G.on ? stop() : start());
@@ -507,7 +526,7 @@ function create(o) {
     const px = sm('px', play.x, 0.55), py = sm('py', play.y, 0.4);
     G.bright = clamp((0.6 - py) * 2, -1, 1); out.bright(G.bright);
     const hard = clamp((sm('sz', play.size, 0.3) - T.nearLo) / (T.nearHi - T.nearLo), 0, 1);
-    const vel = Math.round(clamp(45 + 82 * hard, 1, 127));
+    const vel = target('near') !== 'none' ? Math.round(clamp(45 + 82 * hard, 1, 127)) : 100;
     const base = N.base ? N.base() : 48, raw = clamp((px - 0.12) / 0.76, 0, 1) * SPAN;
     const bendable = canBend();
     let tgt = raw;
@@ -544,13 +563,13 @@ function create(o) {
     // pinch state per hand
     [0, 1].forEach(r => {
       const h = role[r], s = G.hs[r];
-      const f = h && !h.fist ? pinchOf(h, s.pinch) : 0;
+      const f = h && !h.fist ? pinchOf(h, s.pinch, f => f === 1 || target('pinch' + f) !== 'none') : 0;
       if (f && f !== s.pinch) { endGrab(s); s.pinch = f; s.y0 = h.y; }
       if (!f) { if (s.pinch) endGrab(s); s.pinch = 0; s.blocked = false; delete G.sm['g' + r]; }
     });
     const L = role[0], R = role[1], sL = G.hs[0], sR = G.hs[1];
     // both hands pinching: stretch
-    if (L && R && sL.pinch && sR.pinch && !(sL.blocked && sR.blocked)) {
+    if (L && R && sL.pinch && sR.pinch && !(sL.blocked && sR.blocked) && target('stretch') !== 'none') {
       const d = Math.abs(R.px - L.px), k = target('stretch');
       if (!G.stretch) { endGrab(sL); endGrab(sR); if (k !== 'none') { G.stretch = { k, d0: d, v0: getC(k) }; beginC(k); toast(label(k)); } else G.stretch = { k, d0: d }; }
       else if (k !== 'none') setC(k, G.stretch.v0 + (sm('st', d, 0.5) - G.stretch.d0) * 1.4);
@@ -559,7 +578,7 @@ function create(o) {
       [0, 1].forEach(r => {
         const h = role[r], s = G.hs[r];
         if (!h || !s.pinch || s.blocked) return;
-        const k = target('pinch' + s.pinch);
+        const k = target(s.pinch === 1 ? (r ? 'pinchR' : 'pinchL') : 'pinch' + s.pinch);
         if (k === 'none') return;
         if (!s.grab) { s.grab = { k, y0: h.y, v0: getC(k) }; beginC(k); toast(label(k)); }
         else setC(k, s.grab.v0 + (s.grab.y0 - sm('g' + r, h.y, 0.5)) * 1.6);

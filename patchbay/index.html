@@ -141,7 +141,10 @@ button{font:inherit;color:inherit}
 /* gesture control (camera) */
 .hands{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:8px;margin-top:10px}
 .hands[hidden]{display:none}
-.cam{position:relative;height:clamp(160px,30vh,260px);border-radius:6px;overflow:hidden;background:#0d0b09;box-shadow:inset 0 3px 10px #000}
+.unit.handsBig,.unit.handsOn{grid-column:1/-1}
+.hands.big{grid-template-columns:minmax(0,2.4fr) minmax(0,1fr)}
+.hands.big .cam{height:min(72vh,760px)}
+.cam{position:relative;height:clamp(220px,42vh,460px);border-radius:6px;overflow:hidden;background:#0d0b09;box-shadow:inset 0 3px 10px #000}
 .cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);opacity:.55;filter:grayscale(.4) sepia(.3)}
 .cam canvas{position:absolute;inset:0;width:100%;height:100%}
 .cam p{position:absolute;left:0;right:0;bottom:8px;margin:0;text-align:center;font-size:12px;color:#f3e6d0;text-shadow:0 1px 3px #000}
@@ -813,6 +816,8 @@ setInterval(()=>{if(document.hidden)return;for(const k in KN)if(k.startsWith('sy
 const bayKnob=(get,set,draw)=>({get,set:v=>{set(v);if(draw)draw()},end:save});
 const hands=window.BGGestures?BGGestures.create({
   el:$('hands'),button:$('handsBtn'),page:'patchbay',modelPath:'../tines/hand_landmarker.task',
+  onShow(on){$('hands').closest('.unit').classList.toggle('handsOn',on)},
+  onSize(big){$('hands').closest('.unit').classList.toggle('handsBig',big);if(big)$('hands').scrollIntoView({block:'nearest'})},
   wake:boot,
   labels:()=>({reso:isPoly()?'RESONANCE':'BARK',space:'SPACE'}),
   notes:{on:(n,v)=>kOn(n,v),off:n=>kOff(n),bend:x=>tpost({t:'bend',v:x}),expr:x=>tpost({t:'expr',v:x}),bright:x=>tpost({t:'bright',v:x}),
