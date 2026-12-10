@@ -92,8 +92,11 @@ button{font:inherit;color:inherit}
   box-shadow:inset 0 0 0 2px rgba(255,210,160,.08),inset 0 -14px 26px rgba(0,0,0,.35),0 18px 34px -14px #000}
 .alu{background:linear-gradient(180deg,#ecece8,#c9cac5 45%,#b4b5b0 55%,#d6d6d1);border-radius:4px;box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(0,0,0,.25),0 2px 4px rgba(0,0,0,.4);color:var(--engr)}
 .plate{display:flex;align-items:center;gap:10px;padding:10px 12px}
-.plate b{flex:1;font:400 17px/1 Michroma,sans-serif;letter-spacing:.12em}
-.plate i{font:400 7px/1.4 Michroma,sans-serif;letter-spacing:.16em;opacity:.7;font-style:normal;text-align:right}
+.plate b{flex:1 1 auto;min-width:0;font:400 clamp(11px,3.7vw,17px)/1.15 Michroma,sans-serif;letter-spacing:.12em}
+.plate i{flex:0 0 auto;max-width:14em;font:400 7px/1.4 Michroma,sans-serif;letter-spacing:.16em;opacity:.7;font-style:normal;text-align:right}
+.plate a{flex:none}
+@media (max-width:420px){.plate b{letter-spacing:.06em}.plate i{max-width:12.5em}}
+@media (max-width:350px){.plate i{display:none}}
 .plate a{font:400 7px/1 Michroma,sans-serif;letter-spacing:.14em;color:var(--engr);text-decoration:none;border:1px solid rgba(27,27,26,.35);border-radius:10px;padding:5px 8px}
 .bl{flex:none;width:8px;height:8px;border-radius:50%;background:#5a1d12;box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
 .bl.on{background:#ff5a3a;box-shadow:0 0 8px rgba(255,80,50,.9)}
