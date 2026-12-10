@@ -4,6 +4,7 @@ Playable phone prototypes from Breakglass Studios, served at https://demos.break
 
 - `echo/`: Breakglass Echo, a modelled tape echo
 - `spring/`: Breakglass Spring, a spring reverb
+- `kashmir/`: Breakglass Kashmir, a stereo compressor/limiter (built from breakglass-plugins `kashmir/` by `tools/build_web.py`; the patch bay loads `kashmir/kashmir-processor.js`).
 - `tines/`, `patchwork/`: the instruments
 - `patchbay/`: a patch bay that runs all of them in one audio context on one clock. It loads the other folders' worklets and kit by relative path (`../echo/echo-processor.js`, `../spring/spring-processor.js`, `../tines/tines-processor.js` wrapped with a transport-aware processor, `../patchwork/kit/*.wav`), so those message APIs must stay compatible. Patchwork's sample offsets (`OFF`) are copied into the page: refresh them if the kit changes.
 - Patch bay module slots: every jack is a stereo pair. EQ (`../eq/eq-processor.js`, processor `bg-eq`) and KASHMIR (`../kashmir/kashmir-processor.js`, processor `kashmir`) are listed in `MODS` in `patchbay/index.html`; the page probes each worklet path and shows the module's jacks and panel only once the file is on the site. Contract: one stereo input, one stereo output (`outputChannelCount:[2]`, `channelCount:2`, explicit), `port.postMessage({type:'params',p:{...}})`, optional `{type:'meter',...}` back (Kashmir's `gr:[l,r]` drives the bay's gain reduction bar). To add another module: a `MODS` entry, a `COLS` entry, a `u-<key>` unit section, and its controls and params in `modUI`/`modParams`.
