@@ -9,6 +9,7 @@ PAGES = {
  'spring/index.html': ('Breakglass Spring', 'A long, warm two-channel spring reverb you can play in your browser. Plugin for Ableton Live on Mac.', 'spring/', 'spring'),
  'tines/index.html': ('Breakglass Tines', 'Electric piano and poly synth with sound banks and an arpeggiator. Play it in your browser with a MIDI keyboard, or with your hands in front of the camera. Plugin for Ableton Live on Mac.', 'tines/', 'tines'),
  'patchbay/index.html': ('Breakglass Patch Bay', 'Patch the Breakglass instruments through the effects with cables, like the studio patch bay. Tines, Patchwork and your mic into Echo and Spring, all on one clock. Free in your browser.', 'patchbay/', 'patchbay'),
+ 'eq/index.html': ('Breakglass Spectral Sonic EQ', 'A three-band stereo channel EQ in 2 dB clicks, inspired by the channel strips on the Breakglass console. Drag the curve, play it in your browser with your mic or your own sound.', 'eq/', 'eq'),
  'patchwork/index.html': ('Breakglass Patchwork', 'A drum machine built from our own modular hits. Sixteen steps, eight voices, every sound tunable. Play it in your browser. Plugin for Ableton Live on Mac.', 'patchwork/', 'patchwork'),
 }
 esc = lambda s: s.replace('&', '&amp;').replace('"', '&quot;')

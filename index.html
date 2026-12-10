@@ -65,7 +65,7 @@ header p{margin:14px 0 0;color:#cfc6b8;font-size:14px;max-width:34em}
 .slot b{display:block;font:400 10px/1.4 Michroma,sans-serif;letter-spacing:.18em;color:#cfc6b8;margin-bottom:6px}
 footer{margin-top:22px;text-align:center;color:var(--mute);font-size:12px}
 footer b{font:400 9px/1 Michroma,sans-serif;letter-spacing:.2em;color:#cfc6b8}
-.win[data-fx=patchbay]{cursor:pointer}
+.win[data-fx=patchbay],.win[data-fx=eq]{cursor:pointer}
 .coil{stroke-dasharray:3 5;animation:run 1.6s linear infinite}
 .tape{stroke-dasharray:2 9;animation:run 2.4s linear infinite}
 .glow{animation:pulse 2.6s ease-in-out infinite}
@@ -138,6 +138,20 @@ footer b{font:400 9px/1 Michroma,sans-serif;letter-spacing:.2em;color:#cfc6b8}
     </svg></div>
     <div class="desc"><span>A drum machine built from our own modular hits. Sixteen steps, eight voices, every sound tunable.</span></div>
     <div class="acts"><a class="btn play" href="patchwork/"><b>PLAY</b><small>in your browser</small></a><a class="btn dl" href="install.html#patchwork"><b>DOWNLOAD</b><small>VST for Ableton (Mac)</small></a></div>
+  </section>
+
+  <section class="unit" aria-label="Spectral Sonic, a console channel EQ">
+    <div class="plate"><b style="font-size:clamp(13px,4vw,17px)">SPECTRAL SONIC</b><i>CONSOLE EQ<br>MONTRÉAL</i></div>
+    <div class="win" data-fx="eq" role="link" tabindex="0" aria-label="Open the Spectral Sonic EQ"><span class="cue">SHAPE THE SOUND</span><svg viewBox="0 0 320 120" aria-hidden="true">
+      <rect x="6" y="6" width="308" height="108" rx="4" fill="#07100f"/>
+      <g stroke="#3fd1bd" stroke-opacity=".12" stroke-width=".8"><path d="M60 10V110M130 10V110M200 10V110M270 10V110M10 34H310M10 86H310"/></g>
+      <path d="M10 60H310" stroke="#e9e1cf" stroke-opacity=".25" stroke-width=".8"/>
+      <path d="M10 102C26 70 40 40 70 40C100 40 110 62 140 66C160 69 165 74 180 74C196 74 204 64 230 52C255 41 280 32 310 30" fill="none" stroke="#3fd1bd" stroke-opacity=".25" stroke-width="7"/>
+      <path class="eqc" d="M10 102C26 70 40 40 70 40C100 40 110 62 140 66C160 69 165 74 180 74C196 74 204 64 230 52C255 41 280 32 310 30" fill="none" stroke="#9ff3e6" stroke-width="2"/>
+      <g font-family="Michroma,sans-serif" font-size="7" text-anchor="middle"><circle cx="70" cy="40" r="8" fill="#3fd1bd"/><text x="70" y="42.5" fill="#06100f">L</text><circle cx="180" cy="74" r="8" fill="#3fd1bd"/><text x="180" y="76.5" fill="#06100f">M</text><circle cx="268" cy="38" r="8" fill="#3fd1bd"/><text x="268" y="40.5" fill="#06100f">H</text></g>
+    </svg></div>
+    <div class="desc"><span>A three-band stereo EQ in 2 dB clicks, inspired by the channel strips on our console. Drag the dots, or bring your mic.</span></div>
+    <div class="acts"><a class="btn play" href="eq/"><b>PLAY</b><small>in your browser</small></a><span class="btn dl" aria-disabled="true" style="opacity:.45;pointer-events:none"><b>VST SOON</b><small>for Ableton (Mac)</small></span></div>
   </section>
 
   <section class="unit" aria-label="Patch bay: play the instruments through the effects together">
@@ -215,6 +229,7 @@ pw.addEventListener('pointerdown',pwToggle);
 pw.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();pwToggle()}});
 // Patch bay: the window opens the page
 {const bw=wins.patchbay,go=()=>{location.href='patchbay/'};bw.addEventListener('click',go);bw.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})}
+{const qw=wins.eq,go=()=>{location.href='eq/'};qw.addEventListener('click',go);qw.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})}
 // Tines: the window is a little keyboard; each key plays the real engine
 const tw=wins.tines,held=new Map();
 async function keyOn(r,id){r.classList.add('down');held.set(id,r);try{await audio()}catch(e){return}if(held.get(id)===r)tines.port.postMessage({t:'on',n:+r.dataset.n,v:96})}
