@@ -114,7 +114,7 @@ button{font:inherit;color:inherit}
 .kn i::after{content:"";position:absolute;left:50%;top:4%;width:2px;height:40%;margin-left:-1px;border-radius:1px;background:#1b1712}
 /* steppers and buttons */
 .stp{display:flex;flex-direction:column;align-items:center;gap:4px}
-.stp b{font:400 7px/1 Michroma,sans-serif;letter-spacing:.14em}
+.stp b,.eqsw b{font:400 7px/1 Michroma,sans-serif;letter-spacing:.14em}
 .stp>div:not(.pats){display:flex;align-items:center;height:32px;border-radius:4px;background:#160806;box-shadow:inset 0 2px 5px #000,0 1px 0 rgba(255,255,255,.6)}
 .stp>div:not(.pats) button{width:26px;height:32px;border:0;background:none;color:#a8473a;cursor:pointer;font-size:13px;padding:0}
 .stp span{min-width:var(--w,86px);text-align:center;font:400 9px/1 Michroma,sans-serif;letter-spacing:.06em;color:#ff5a3a;text-shadow:0 0 6px rgba(255,70,40,.6);white-space:nowrap}
@@ -218,6 +218,11 @@ button{font:inherit;color:inherit}
 .sig2{display:flex;gap:2px}
 [data-mod].off{display:none}
 .lab .sn{display:none}
+.eqsw{display:flex;flex-direction:column;align-items:center;gap:4px}.eqsw>div{display:flex;gap:6px}
+.eqsw .btn{min-width:62px}
+.cap{width:30px;height:30px;border-radius:5px;border:0;cursor:pointer;font:400 9px/1 Michroma,sans-serif;color:#111;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--c) 70%,#fff),var(--c));box-shadow:0 2px 0 #0008,inset 0 1px 0 #fff8}
+.cap.out{filter:saturate(.25) brightness(.55);box-shadow:inset 0 2px 4px #000a;transform:translateY(1px)}
 @media (max-width:620px){.lab .ln{display:none}.lab .sn{display:inline}}
 .unit[hidden]{display:none}
 .grm{flex-basis:100%;display:flex;align-items:center;gap:8px;font:400 7px/1 Michroma,sans-serif;letter-spacing:.16em;color:#2a2925}
@@ -991,11 +996,11 @@ function deckFrame(dt){const sp=T.target,acc=T.state==='rew'?8:2.6;T.speed+=(sp-
     vuEls[c].querySelector('.clip').classList.toggle('on',performance.now()-T.clip[c]<400);vuEls[c].classList.toggle('lit',!!A)}}
 let deckLast=0;(function deckLoop(now){const dt=Math.min(.1,(now-(deckLast||now))/1000);deckLast=now;deckFrame(dt);requestAnimationFrame(deckLoop)})(performance.now());
 // ---------- module slots ----------
-S.eq=S.eq||{low:.5,mid:.5,high:.5,lf:2,mf:2,hf:2,hpf:0};S.comp=S.comp||{thresh:.6,ratio:.3,makeup:.15,mix:1,rec:2};
+S.eq=S.eq||{low:.5,mid:.5,high:.5,lf:2,mf:2,hf:2,hpf:0};S.comp=S.comp||{thresh:.75,ratio:.3,makeup:.15,mix:1,rec:2};
 const EQF={lf:['50','100','200','300','400'],mf:['500','800','1.2k','1.6k','2k'],hf:['2.5k','3.5k','5k','7.5k','10k']},HPF=['OFF','40','80','160'],REC=['100ms','400ms','800ms','1.5s','A1','A2'];
 const eqDb=v=>Math.round((-12+24*v)/2)*2,dbTxt=d=>(d>0?'+':'')+d+' dB';
 function modParams(k){if(!A||!A.mod||!A.mod[k])return;let p;
-  if(k==='eq'){const e=S.eq;p={inGain:1,outGain:1,lowG:eqDb(e.low),midG:eqDb(e.mid),highG:eqDb(e.high),lowF:e.lf,midF:e.mf,highF:e.hf,lowOn:1,midOn:1,highOn:1,hpf:e.hpf,drive:.2,bypass:0}}
+  if(k==='eq'){const e=S.eq;p={inGain:1,outGain:1,lowG:eqDb(e.low),midG:eqDb(e.mid),highG:eqDb(e.high),lowF:e.lf,midF:e.mf,highF:e.hf,lowOn:e.lo??1,midOn:e.mo??1,highOn:e.ho??1,lowShelf:e.ls??1,highShelf:e.hs??1,hpf:e.hpf,drive:.2,bypass:0}}
   else{const c=S.comp;p={inGain:1,outGain:1,thresh:-20+30*c.thresh,ratio:1.5+4.5*c.ratio,recovery:c.rec,attack:0,limit:15,compOn:1,limOn:0,link:1,makeup:20*c.makeup,mix:c.mix,dry:0}}
   A.mod[k].port.postMessage({type:'params',p})}
 let grEl=null;
@@ -1011,9 +1016,15 @@ function modUI(k){
     const B=[['low','LOW','lf'],['mid','MID','mf'],['high','HIGH','hf']];
     B.forEach(([g,l])=>knob(h,'eq-'+g,l,()=>S.eq[g],v=>{S.eq[g]=v;modParams('eq')},v=>dbTxt(eqDb(v)),.5));
     B.forEach(([,l,f])=>stepper(h,'eq-'+f,l+' Hz',()=>EQF[f],()=>S.eq[f],v=>{S.eq[f]=v;modParams('eq')},52));
-    stepper(h,'eq-hpf','HIGH PASS',()=>HPF,()=>S.eq.hpf,v=>{S.eq.hpf=v;modParams('eq')},52)}
+    stepper(h,'eq-hpf','HIGH PASS',()=>HPF,()=>S.eq.hpf,v=>{S.eq.hpf=v;modParams('eq')},52);
+    // the strip's band in/out caps (blue L, silver M, red H) and the shelf/peak switches
+    h.insertAdjacentHTML('beforeend','<div class="eqsw"><b>BANDS IN</b><div>'+[['lo','L','#3a7bd5'],['mo','M','#cfcfca'],['ho','H','#d8402a']].map(([k,l,c])=>'<button class="cap" data-eq="'+k+'" style="--c:'+c+'" aria-pressed="true" aria-label="'+({lo:'Low',mo:'Mid',ho:'High'})[k]+' band in">'+l+'</button>').join('')+'</div></div>'
+      +[['ls','LOW'],['hs','HIGH']].map(([k,l])=>'<div class="eqsw"><b>'+l+' BAND</b><div><button class="btn" data-eq="'+k+'" aria-label="'+l.toLowerCase()+' band shape"></button></div></div>').join(''));
+    const drawSw=()=>h.querySelectorAll('[data-eq]').forEach(b=>{const k=b.dataset.eq,on=(S.eq[k]??1)>0;
+      if(b.classList.contains('cap')){b.setAttribute('aria-pressed',on);b.classList.toggle('out',!on)}else b.textContent=on?'SHELF':'PEAK'});
+    drawSw();h.addEventListener('click',e=>{const b=e.target.closest('[data-eq]');if(!b)return;boot();const k=b.dataset.eq;S.eq[k]=(S.eq[k]??1)>0?0:1;drawSw();modParams('eq');save()})}
   else{const h=$('p-comp');
-    knob(h,'c-th','THRESH',()=>S.comp.thresh,v=>{S.comp.thresh=v;modParams('comp')},v=>{const d=Math.round(-20+30*v);return (d>0?'+':'')+d+' dBu'},.6);
+    knob(h,'c-th','THRESH',()=>S.comp.thresh,v=>{S.comp.thresh=v;modParams('comp')},v=>{const d=Math.round(-20+30*v);return (d>0?'+':'')+d+' dBu'},.75);
     knob(h,'c-ra','RATIO',()=>S.comp.ratio,v=>{S.comp.ratio=v;modParams('comp')},v=>(1.5+4.5*v).toFixed(1)+':1',.3);
     knob(h,'c-mk','MAKEUP',()=>S.comp.makeup,v=>{S.comp.makeup=v;modParams('comp')},v=>'+'+Math.round(20*v)+' dB',.15);
     knob(h,'c-mx','MIX',()=>S.comp.mix,v=>{S.comp.mix=v;modParams('comp')},pct,1);
