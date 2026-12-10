@@ -225,29 +225,49 @@ button{font:inherit;color:inherit}
 [data-mod].off{display:none}
 .g2{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 6px;margin-top:10px}.g2[hidden]{display:none}
 .chj{display:flex;flex-direction:column;align-items:stretch}.chio{display:flex;justify-content:space-around}
-/* console strips: brushed black like the Breakglass desk, cream print */
-.console{display:grid;grid-template-columns:repeat(4,minmax(0,150px));justify-content:center;gap:4px;margin-top:10px;padding:8px 6px;border-radius:6px;background:#0b0b0b;box-shadow:inset 0 2px 8px #000}
-.cstrip{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 2px 8px;border-radius:3px;color:#ece6d4;min-width:0;
+/* console strips: drawn after the full Spectral Sonic page and the Breakglass desk: brushed black, cream print,
+   big stepped gain knob over a small stepped frequency knob, bat toggles. On phones the desk scrolls sideways. */
+.console{display:flex;gap:4px;margin-top:10px;padding:8px 6px;border-radius:6px;background:#0b0b0b;box-shadow:inset 0 2px 8px #000;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+@media (min-width:760px){.console{justify-content:center}}
+.cstrip{position:relative;flex:0 0 172px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:stretch;padding:10px 4px 8px;border-radius:3px;color:#ece6d4;
   background:repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,rgba(0,0,0,0) 1px 2px),linear-gradient(90deg,#141414,#1f1f1f 18%,#1a1a1a 50%,#202020 82%,#121212);
   box-shadow:inset 1px 0 0 rgba(255,255,255,.12),inset -1px 0 0 rgba(0,0,0,.8),0 0 0 1px #050505}
-.cstrip .kw{width:auto}.cstrip .kw b,.cstrip .kw span{color:#ece6d4}.cstrip .kn{width:40px;height:40px}
-.cstrip .sec{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;padding-top:6px;border-top:1px solid rgba(236,230,212,.1)}
-.chip{border:0;border-radius:3px;padding:4px 0;width:min(58px,92%);background:#2a0d08;color:#ff6a48;font:400 8px/1 Michroma,sans-serif;letter-spacing:.06em;box-shadow:inset 0 1px 3px #000;cursor:pointer}
-.chip.sh{background:#1f1f1f;color:#cfc8b6;font-size:6.5px;line-height:1.25;width:38px}
-.cstrip .caps{display:flex;gap:3px}.cstrip .cap{width:20px;height:22px;font-size:7px}
-.ctag{font:400 6.5px/1 Michroma,sans-serif;letter-spacing:.16em;opacity:.55}
-.fad{position:relative;display:flex;gap:6px;height:150px;margin-top:4px}
+.cscrew{position:absolute;left:50%;top:4px;margin-left:-4px;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#d9d9d4,#6d6e6a)}
+.cshead{position:relative;display:flex;justify-content:space-between;align-items:flex-end;padding:2px 8px 4px;height:44px}
+.cshead .t,.cins .t{position:absolute;left:50%;transform:translateX(-50%);font:600 8px/1 Inter,sans-serif;letter-spacing:.14em}
+.cshead .t{top:16px}
+.csec{position:relative;display:flex;flex-direction:column;align-items:center;border-top:1px solid rgba(236,230,212,.08);padding-top:2px}
+.csec .tag{position:absolute;left:5px;bottom:8px;font:400 6.5px/1 Michroma,sans-serif;letter-spacing:.12em;opacity:.4}
+.ck{display:block;touch-action:none;cursor:ns-resize;border-radius:8px}.ck:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.ck.g{width:164px;height:62px}.ck.f{width:132px;height:46px}
+.cval{font:600 9.5px/1 Inter,sans-serif;opacity:.7;margin:-2px 0 2px;font-variant-numeric:tabular-nums}.cval.fq{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.cins{position:relative;display:grid;grid-template-columns:repeat(3,1fr);justify-items:center;padding:4px 8px 0;border-top:1px solid rgba(236,230,212,.08)}
+.cins::before{content:"";position:absolute;left:24%;right:24%;top:10px;height:1px;background:rgba(236,230,212,.7)}
+.cins .t{top:4px;padding:0 6px;background:#1b1b1b;line-height:12px}.cins .bat{margin-top:14px}
+.bat{border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;color:#ece6d4}
+.bat svg{display:block;overflow:visible}.bat .lev{transform-origin:20px 30px;transition:transform .09s ease-out}
+.bat[aria-pressed=false] .lev{transform:scaleY(-.82)}
+.bat small{font:400 6.5px/1 Michroma,sans-serif;letter-spacing:.1em;opacity:.8}.bat em{font:600 9px/1 Inter,sans-serif;font-style:normal}
+.bat[aria-pressed=false] em{opacity:.45}
+.ccut{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0 2px;border-top:1px solid rgba(236,230,212,.08);margin-top:4px}
+.ccut b{font:400 6.5px/1 Michroma,sans-serif;letter-spacing:.14em;opacity:.7}
+.cseg{display:grid;grid-template-columns:repeat(4,1fr);border-radius:5px;background:#0d0e0f;padding:2px;box-shadow:inset 0 1px 3px #000}
+.cseg button{height:22px;min-width:34px;border:0;border-radius:3px;background:transparent;color:#a9a397;font:600 9.5px/1 Inter,sans-serif;cursor:pointer;padding:0}
+.cseg button[aria-pressed=true]{background:linear-gradient(#f3efe5,#d7cfbd);color:#1b1712}
+.fad{position:relative;display:flex;justify-content:center;gap:8px;height:150px;margin-top:8px}
 .ftrack{position:relative;width:26px;height:100%;cursor:ns-resize;touch-action:none}
 .ftrack::before{content:"";position:absolute;left:11px;top:6px;bottom:6px;width:4px;border-radius:2px;background:#050505;box-shadow:inset 0 1px 2px #000,0 0 0 1px rgba(255,255,255,.06)}
-.ftrack .tick{position:absolute;left:0;right:0;height:1px;background:rgba(236,230,212,.25)}
+.ftrack .tick{position:absolute;left:-6px;right:-6px;height:1px;background:rgba(236,230,212,.3)}
+.ftrack .tick b{position:absolute;right:calc(100% + 2px);top:-4px;font:600 7.5px/1 Inter,sans-serif;color:#ece6d4;opacity:.6}
 .fcap{position:absolute;left:0;width:26px;height:30px;margin-top:-15px;border-radius:3px;top:calc(6px + (1 - var(--f,.75)) * (100% - 12px));
   background:linear-gradient(180deg,#d9d9d4,#9a9a95 45%,#f2f2ee 50%,#9a9a95 55%,#c9c9c4);box-shadow:0 3px 5px rgba(0,0,0,.7),inset 0 1px 0 #fff}
 .fcap::after{content:"";position:absolute;left:3px;right:3px;top:14px;height:2px;background:#111}
 .ftrack:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .cled{display:flex;flex-direction:column-reverse;gap:2px;padding:6px 0}.cled i{width:5px;flex:1;border-radius:1px;background:#1c0e0a}
 .cled i.on{background:#3ccf4e;box-shadow:0 0 4px #3ccf4e}.cled i.on.y{background:#f2b632;box-shadow:0 0 4px #f2b632}.cled i.on.r{background:#ff4d2e;box-shadow:0 0 4px #ff4d2e}
-.fdb{font:600 10px/1 Inter,sans-serif;opacity:.75;font-variant-numeric:tabular-nums}
-.chn{margin-top:4px;width:32px;height:20px;display:grid;place-items:center;border-radius:2px;background:#ece6d4;color:#151515;font:400 9px/1 Michroma,sans-serif}
+.fdb{text-align:center;font:600 10px/1 Inter,sans-serif;opacity:.75;font-variant-numeric:tabular-nums;margin-top:4px}
+.chn{margin:6px auto 0;width:32px;height:20px;display:grid;place-items:center;border-radius:2px;background:#ece6d4;color:#151515;font:400 9px/1 Michroma,sans-serif}
+.csfoot{text-align:center;font:400 6px/1 Michroma,sans-serif;letter-spacing:.18em;opacity:.4;padding-top:6px}
 .lab .sn{display:none}
 .eqsw{display:flex;flex-direction:column;align-items:center;gap:4px}.eqsw>div{display:flex;gap:6px}
 .eqsw .btn{min-width:62px}
@@ -378,7 +398,7 @@ footer b{font:400 9px/1 Michroma,sans-serif;letter-spacing:.2em;color:#cfc6b8}
     <section class="unit u-wide" aria-label="Spectral Sonic console" id="u-eq1" hidden>
       <div class="alu plate"><span class="bl" data-bl></span><b>SPECTRAL SONIC</b><a href="../eq/">FULL ›</a><i>4-CHANNEL CONSOLE</i></div>
       <div class="console" id="console"></div>
-      <p class="note">Four channel strips from the Breakglass console, each with its own IN and OUT in the patch bay and a fader. Patch sources into the channels, then send the channels on (into KASHMIR to sum them through the compressor, or straight to MAIN). Tap a frequency to step it, tap SHELF to make a band a peak, flip the L, M, H caps to take a band out. Double-tap a fader for 0 dB.</p>
+      <p class="note">Four channel strips from the Breakglass console, each with its own IN and OUT in the patch bay and a fader. Patch sources into the channels, then send the channels on (into KASHMIR to sum them through the compressor, or straight to MAIN). Turn the big knob for gain and the small one under it for frequency, both click in steps like the desk. Flip the SHELF bats down for a peak, the L, M, H bats down to take a band out. Double-tap a knob or fader to reset it. On a phone, swipe the desk sideways for channels 3 and 4.</p>
     </section>
     <section class="unit" aria-label="Kashmir compressor" id="u-comp" hidden>
       <div class="alu plate"><span class="bl" data-bl></span><b>KASHMIR</b><a href="../kashmir/">FULL ›</a><i>STEREO COMPRESSOR</i></div>
@@ -1041,7 +1061,7 @@ function deckFrame(dt){const sp=T.target,acc=T.state==='rew'?8:2.6;T.speed+=(sp-
     vuEls[c].querySelector('.clip').classList.toggle('on',performance.now()-T.clip[c]<400);vuEls[c].classList.toggle('lit',!!A)}}
 let deckLast=0;(function deckLoop(now){const dt=Math.min(.1,(now-(deckLast||now))/1000);deckLast=now;deckFrame(dt);requestAnimationFrame(deckLoop)})(performance.now());
 // ---------- module slots ----------
-const CH0={low:.5,mid:.5,high:.5,lf:2,mf:2,hf:2,hpf:0,f:.75};
+const CH0={low:.5,mid:.5,high:.5,lf:1,mf:2,hf:4,hpf:0,f:.75};
 S.ch=S.ch||CH.map((_,i)=>({...CH0,...(i===0&&S.eq?S.eq:{})}));while(S.ch.length<NCH)S.ch.push({...CH0});delete S.eq;
 S.comp=S.comp||{thresh:.75,ratio:.3,makeup:.15,mix:1,rec:2};
 const EQF={lf:['50','100','200','300','400'],mf:['500','800','1.2k','1.6k','2k'],hf:['2.5k','3.5k','5k','7.5k','10k']},HPF=['OFF','40','80','160'],REC=['100ms','400ms','800ms','1.5s','A1','A2'];
@@ -1050,6 +1070,44 @@ const eqDb=v=>Math.round((-12+24*v)/2)*2,dbTxt=d=>(d>0?'+':'')+d+' dB';
 const fadDb=v=>v>=.75?(v-.75)*40:v<=.005?-Infinity:-60*Math.pow((.75-v)/.75,1.6);
 const fadTxt=v=>{const d=fadDb(v);return d===-Infinity?'OFF':(d>0?'+':'')+(Math.abs(d)<10?d.toFixed(1):Math.round(d))};
 const chOf=k=>S.ch[+k.slice(2)-1];
+// the console strip's bands, top to bottom, with the frequencies engraved on the Breakglass desk
+const SB=[{id:'high',name:'HIGH',g:'high',f:'hf',F:[2500,3500,5000,7500,10000],d:4},{id:'mid',name:'MID',g:'mid',f:'mf',F:[500,800,1200,1600,2000],d:2},{id:'low',name:'LOW',g:'low',f:'lf',F:[50,100,200,300,400],d:1}];
+const fmtHz=f=>f>=1000?(f/1000).toFixed(f%1000?1:0)+' kHz':f+' Hz';
+// a bat toggle: hex nut, chrome lever, coloured cap (up = in)
+function bat(id,cap,sz,label,aria){const w=Math.round(40*sz),h=Math.round(52*sz);
+  return '<button class="bat" id="'+id+'" aria-label="'+aria+'" aria-pressed="true"><svg width="'+w+'" height="'+h+'" viewBox="0 0 40 52">'
+    +'<polygon points="20,18 30.4,24 30.4,36 20,42 9.6,36 9.6,24" fill="url(#nut)" stroke="#111" stroke-width=".8"/><circle cx="20" cy="30" r="6.5" fill="#2a2a2a" stroke="#8b8b86" stroke-width="1.2"/>'
+    +'<g class="lev"><path d="M17.6 30 L18.8 9 H21.2 L22.4 30 Z" fill="url(#chrome)"/><ellipse cx="20" cy="8" rx="5.2" ry="6.4" fill="'+cap+'"/><ellipse cx="18.4" cy="5.6" rx="1.8" ry="2.4" fill="#fff" fill-opacity=".45"/></g></svg>'+label+'</button>'}
+document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="nut" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2f2ee"/><stop offset=".55" stop-color="#a4a5a0"/><stop offset="1" stop-color="#5e5f5b"/></linearGradient><linearGradient id="chrome" x1="0" x2="1"><stop offset="0" stop-color="#77786f"/><stop offset=".45" stop-color="#fbfbf7"/><stop offset="1" stop-color="#6c6d68"/></linearGradient></defs></svg>');
+// the console's knob: black knurled skirt, dark brushed top, one white line (same drawing as the full Spectral Sonic page)
+function ckFace(g,c,cy,R,a,u){
+  g.fillStyle='rgba(0,0,0,.55)';g.beginPath();g.arc(c+R*.06,cy+R*.12,R*1.02,0,7);g.fill();
+  let gr=g.createLinearGradient(c-R,cy-R,c+R,cy+R);gr.addColorStop(0,'#3a3a3a');gr.addColorStop(.5,'#121212');gr.addColorStop(1,'#050505');
+  g.fillStyle=gr;g.beginPath();g.arc(c,cy,R,0,7);g.fill();
+  g.strokeStyle='rgba(255,255,255,.09)';g.lineWidth=Math.max(1,u*.8);
+  for(let i=0;i<48;i++){const t=i*Math.PI/24;g.beginPath();g.moveTo(c+Math.cos(t)*R*.86,cy+Math.sin(t)*R*.86);g.lineTo(c+Math.cos(t)*R*.99,cy+Math.sin(t)*R*.99);g.stroke()}
+  const rt=R*.8;gr=g.createRadialGradient(c-rt*.35,cy-rt*.45,rt*.05,c,cy,rt);gr.addColorStop(0,'#4a4b4d');gr.addColorStop(.6,'#1d1d1e');gr.addColorStop(1,'#0c0c0c');
+  g.fillStyle=gr;g.beginPath();g.arc(c,cy,rt,0,7);g.fill();
+  g.strokeStyle='rgba(255,255,255,.05)';g.lineWidth=1;for(let i=1;i<7;i++){g.beginPath();g.arc(c,cy,rt*i/7,0,7);g.stroke()}
+  g.strokeStyle='rgba(255,255,255,.22)';g.lineWidth=Math.max(1,u*1.2);g.beginPath();g.arc(c,cy,rt,Math.PI*1.1,Math.PI*1.6);g.stroke();
+  g.strokeStyle='#f4f1e8';g.lineWidth=Math.max(1.5,u*2.2);g.lineCap='round';
+  g.beginPath();g.moveTo(c+Math.cos(a)*rt*.05,cy+Math.sin(a)*rt*.05);g.lineTo(c+Math.cos(a)*rt*.96,cy+Math.sin(a)*rt*.96);g.stroke()}
+function drawCK(cv,sp,raw){const W0=cv.clientWidth,H0=cv.clientHeight;if(!W0)return;const dpr=Math.min(2,devicePixelRatio||1);
+  if(cv.width!==Math.round(W0*dpr)){cv.width=Math.round(W0*dpr);cv.height=Math.round(H0*dpr)}
+  const g=cv.getContext('2d'),v=sp.get(),P='#ece6d4';g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W0,H0);
+  g.fillStyle=P;g.strokeStyle=P;g.lineCap='butt';g.lineWidth=1;
+  if(sp.steps===13){// gain: 0 at the top, -12 down the left, +12 down the right, printed in two columns with leader lines
+    const c=W0/2,cy=H0/2,R=22,a=-Math.PI/2+(v-.5)*Math.PI*5/3;g.font='600 8px Inter,sans-serif';
+    for(let i=1;i<=6;i++)for(const sg of [-1,1]){const t=-Math.PI/2+sg*(i/6)*Math.PI*5/6,y=cy-R*.98+(i-1)*(R*1.96/5),x0=c+Math.cos(t)*R*1.12,y0=cy+Math.sin(t)*R*1.12,xc=c+sg*(R+24);
+      g.globalAlpha=.9;g.beginPath();g.moveTo(x0,y0);g.lineTo(c+sg*(R+10),y);g.lineTo(xc,y);g.stroke();g.textAlign=sg<0?'right':'left';g.textBaseline='middle';g.fillText((sg<0?'-':'+')+i*2,xc+sg*3,y+.5)}
+    g.globalAlpha=1;g.beginPath();g.moveTo(c,cy-R*1.14);g.lineTo(c,cy-R*1.36);g.stroke();ckFace(g,c,cy,R,a,1)}
+  else{// frequency: five positions around the bottom, labels printed where the line points
+    const c=W0/2,cy=16,R=12,A=x=>-Math.PI/2+(-75-210*x)*Math.PI/180;g.font='600 8.5px Inter,sans-serif';
+    sp.F.forEach((f,i)=>{const t=A(i/4),lab=f>=1000?(f>=5000&&f%1000===0?f/1000:(f/1000).toFixed(1))+'K':String(f);
+      g.beginPath();g.moveTo(c+Math.cos(t)*R*1.12,cy+Math.sin(t)*R*1.12);g.lineTo(c+Math.cos(t)*R*1.42,cy+Math.sin(t)*R*1.42);g.stroke();
+      const lx=c+Math.cos(t)*R*1.62,ly=cy+Math.sin(t)*R*1.62;g.textAlign=Math.cos(t)<-.3?'right':Math.cos(t)>.3?'left':'center';g.textBaseline='middle';
+      g.globalAlpha=i===raw?1:.45;g.font=(i===raw?'700':'500')+' 8.5px Inter,sans-serif';g.fillText(lab,lx,ly+(Math.abs(Math.cos(t))<.3?5:0));g.globalAlpha=1});
+    ckFace(g,c,cy,R,A(v),.7)}}
 function chFader(k){if(!A||!A.out[k])return;const d=fadDb(chOf(k).f);A.out[k].gain.setTargetAtTime(d===-Infinity?0:Math.pow(10,d/20),A.ac.currentTime,.015)}
 function modParams(k){if(!A||!A.mod||!A.mod[k])return;let p;
   if(k.startsWith('eq')){const e=chOf(k);p={inGain:1,outGain:1,lowG:eqDb(e.low),midG:eqDb(e.mid),highG:eqDb(e.high),lowF:e.lf,midF:e.mf,highF:e.hf,lowOn:e.lo??1,midOn:e.mo??1,highOn:e.ho??1,lowShelf:e.ls??1,highShelf:e.hs??1,hpf:e.hpf,drive:.2,bypass:0}}
@@ -1064,34 +1122,42 @@ async function attachMod(k){const a=A,M=MODS[k];if(!a||(a.mod&&a.mod[k]))return;
   const o=a.mk(1);o.channelCount=2;o.channelCountMode='explicit';n.connect(o);n.port.onmessage=e=>modMsg(k,e.data);
   a.mod[k]=n;a.inp[k]=n;a.out[k]=o;a.pair(o,k);modParams(k);if(k.startsWith('eq'))chFader(k);audioPatch()}
 function modUI(k){
-  if(k.startsWith('eq')){const n=+k.slice(2),e=chOf(k),host=$('console'),id='c'+n;
-    host.insertAdjacentHTML('beforeend','<div class="cstrip" id="'+id+'" aria-label="Channel '+n+'">'
-      +'<div class="caps"><button class="chip sh" data-t="ls"></button><button class="chip sh" data-t="hs"></button></div>'
-      +'<div class="sec" data-s="high"></div><div class="sec" data-s="mid"></div><div class="sec" data-s="low"></div>'
-      +'<div class="sec"><span class="ctag">IN</span><div class="caps">'+[['lo','L','#3a7bd5'],['mo','M','#cfcfca'],['ho','H','#d8402a']].map(([t,l,c])=>'<button class="cap" data-t="'+t+'" style="--c:'+c+'" aria-label="Channel '+n+' '+({lo:'low',mo:'mid',ho:'high'})[t]+' band in">'+l+'</button>').join('')+'</div>'
-      +'<span class="ctag">LOW CUT</span><button class="chip" data-t="hpf"></button></div>'
+  if(k.startsWith('eq')){const n=+k.slice(2),e=chOf(k),host=$('console'),id='c'+n,set=()=>{modParams(k);save()};
+    host.insertAdjacentHTML('beforeend','<div class="cstrip" id="'+id+'" aria-label="Channel '+n+'"><i class="cscrew"></i>'
+      +'<div class="cshead">'+bat('ls','#2f62c4',.7,'<small>50HZ</small>','Channel '+n+' low shelf (up) or peak (down)')+'<span class="t">SHELF</span>'+bat('hs','#c8372a',.7,'<small>10KHZ</small>','Channel '+n+' high shelf (up) or peak (down)')+'</div>'
+      +SB.map(b=>'<div class="csec" data-s="'+b.id+'"><i class="tag">'+b.name+'</i>'
+        +'<canvas class="ck g" data-k="'+b.g+'" tabindex="0" role="slider" aria-label="Channel '+n+' '+b.name+' gain"></canvas><span class="cval" data-v="'+b.g+'"></span>'
+        +'<canvas class="ck f" data-k="'+b.f+'" tabindex="0" role="slider" aria-label="Channel '+n+' '+b.name+' frequency"></canvas><span class="cval fq" data-v="'+b.f+'"></span></div>').join('')
+      +'<div class="cins"><span class="t">IN</span>'+[['lo','#2f62c4','L','low'],['mo','#cfd0cc','M','mid'],['ho','#c8372a','H','high']].map(([t,c,l,nm])=>bat(t,c,.8,'<em>'+l+'</em>','Channel '+n+' '+nm+' band in')).join('')+'</div>'
+      +'<div class="ccut"><div class="cseg" role="group" aria-label="Channel '+n+' low cut">'+HPF.map((f,i)=>'<button data-cut="'+i+'">'+f+'</button>').join('')+'</div><b>LOW CUT</b></div>'
       +'<div class="fad"><div class="ftrack" tabindex="0" role="slider" aria-label="Channel '+n+' fader"><div class="fcap"></div></div><div class="cled">'+Array.from({length:10},(_,j)=>'<i class="'+(j>8?'r':j>6?'y':'')+'"></i>').join('')+'</div></div>'
-      +'<span class="fdb"></span><div class="chn">'+n+'</div></div>');
-    const st=$(id),set=()=>{modParams(k);save()};
-    [['high','HIGH','hf'],['mid','MID','mf'],['low','LOW','lf']].forEach(([g,l,f])=>{const sec=st.querySelector('[data-s="'+g+'"]');
-      knob(sec,id+g,l,()=>e[g],v=>{e[g]=v;modParams(k)},v=>dbTxt(eqDb(v)),.5);
-      sec.insertAdjacentHTML('beforeend','<button class="chip" data-t="'+f+'" aria-label="Channel '+n+' '+l.toLowerCase()+' frequency"></button>')});
-    const tr=st.querySelector('.ftrack');tr.insertAdjacentHTML('afterbegin',[10,0,-10,-20,-40].map(d=>{const v=d>=0?.75+d/40:.75-.75*Math.pow(-d/60,1/1.6);return '<i class="tick" style="top:calc(6px + '+(1-v).toFixed(3)+' * (100% - 12px))"></i>'}).join(''));
-    const draw=()=>{st.querySelectorAll('[data-t]').forEach(b=>{const t=b.dataset.t;
-        if(t==='ls'||t==='hs'){b.innerHTML=(t==='ls'?'LO':'HI')+'<br>'+((e[t]??1)>0?'SHELF':'PEAK')}
-        else if(t==='hpf')b.textContent=HPF[e.hpf]==='OFF'?'OFF':HPF[e.hpf]+' Hz';
-        else if(EQF[t])b.textContent=EQF[t][e[t]];
-        else{const on=(e[t]??1)>0;b.setAttribute('aria-pressed',on);b.classList.toggle('out',!on)}});
-      st.style.setProperty('--f',e.f);st.querySelector('.fdb').textContent=fadTxt(e.f);tr.setAttribute('aria-valuetext',fadTxt(e.f)+' dB')};
-    draw();
-    st.addEventListener('click',ev=>{const b=ev.target.closest('[data-t]');if(!b)return;boot();const t=b.dataset.t;
-      if(EQF[t])e[t]=(e[t]+1)%5;else if(t==='hpf')e.hpf=(e.hpf+1)%HPF.length;else e[t]=(e[t]??1)>0?0:1;draw();set()});
+      +'<div class="fdb"></div><div class="chn">'+n+'</div><div class="csfoot">SPECTRAL SONIC</div></div>');
+    const st=$(id),tr=st.querySelector('.ftrack');
+    tr.insertAdjacentHTML('afterbegin',[10,0,-10,-20,-40].map(d=>{const v=d>=0?.75+d/40:.75-.75*Math.pow(-d/60,1/1.6);return '<i class="tick" style="top:calc(6px + '+(1-v).toFixed(3)+' * (100% - 12px))"><b>'+(d>0?'+':'')+d+'</b></i>'}).join(''));
+    const cvs=[...st.querySelectorAll('canvas.ck')];
+    const spec=key=>{const b=SB.find(x=>x.g===key||x.f===key);return key===b.g?{steps:13,get:()=>Math.round(e[key]*12)/12,set:x=>{e[key]=Math.round(x*12)/12},def:.5,txt:()=>dbTxt(eqDb(e[key]))}
+      :{steps:5,F:b.F,get:()=>e[key]/4,set:x=>{e[key]=Math.round(x*4)},def:b.d/4,txt:()=>fmtHz(b.F[e[key]])}};
+    const draw=()=>{cvs.forEach(cv=>{const key=cv.dataset.k,sp=spec(key);drawCK(cv,sp,e[key]);const t=sp.txt();st.querySelector('[data-v="'+key+'"]').textContent=t;cv.setAttribute('aria-valuetext',t)});
+      st.querySelectorAll('.bat').forEach(b=>b.setAttribute('aria-pressed',(e[b.id.split('-')[1]]??1)>0));
+      st.querySelectorAll('[data-cut]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.cut===e.hpf));
+      st.style.setProperty('--f',e.f);st.querySelector('.fdb').textContent=fadTxt(e.f)+(fadDb(e.f)===-Infinity?'':' dB');tr.setAttribute('aria-valuetext',fadTxt(e.f)+' dB')};
+    st.querySelectorAll('.bat').forEach(b=>b.id=id+'-'+b.id);
+    cvs.forEach(cv=>{const key=cv.dataset.k,sp=spec(key),step=1/(sp.steps-1);let drag=null,last=0;
+      const put=x=>{const before=e[key];sp.set(Math.min(1,Math.max(0,x)));if(e[key]!==before){draw();modParams(k)}};
+      cv.addEventListener('pointerdown',ev=>{ev.preventDefault();boot();const now=performance.now();if(now-last<300){put(sp.def);save();last=0;return}last=now;cv.setPointerCapture(ev.pointerId);drag={y:ev.clientY,x:ev.clientX,v:sp.get()}});
+      cv.addEventListener('pointermove',ev=>{if(!drag||!cv.hasPointerCapture(ev.pointerId))return;put(drag.v+((drag.y-ev.clientY)+(ev.clientX-drag.x)*.5)/(sp.steps>5?150:90)*(ev.shiftKey?.25:1))});
+      ['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,()=>{if(drag){drag=null;save()}}));
+      cv.addEventListener('wheel',ev=>{ev.preventDefault();put(sp.get()-Math.sign(ev.deltaY)*step);save()},{passive:false});
+      cv.addEventListener('keydown',ev=>{const d={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[ev.key];if(d==null)return;ev.preventDefault();put(sp.get()+d*step);save()})});
+    st.addEventListener('click',ev=>{const b=ev.target.closest('.bat,[data-cut]');if(!b)return;boot();
+      if(b.dataset.cut!=null)e.hpf=+b.dataset.cut;else{const t=b.id.split('-')[1];e[t]=(e[t]??1)>0?0:1}draw();set()});
     const fset=v=>{e.f=Math.min(1,Math.max(0,v));chFader(k);draw()};
-    let y0=0,f0=0;tr.addEventListener('pointerdown',ev=>{boot();tr.setPointerCapture(ev.pointerId);y0=ev.clientY;f0=e.f;ev.preventDefault()});
+    let y0=0,f0=0,ft=0;tr.addEventListener('pointerdown',ev=>{boot();const now=performance.now();if(now-ft<300){fset(.75);save();ft=0;return}ft=now;tr.setPointerCapture(ev.pointerId);y0=ev.clientY;f0=e.f;ev.preventDefault()});
     tr.addEventListener('pointermove',ev=>{if(tr.hasPointerCapture(ev.pointerId))fset(f0+(y0-ev.clientY)/(tr.clientHeight-12)*(ev.shiftKey?.25:1))});
-    tr.addEventListener('pointerup',save);tr.addEventListener('dblclick',()=>{fset(.75);save()});
+    tr.addEventListener('pointerup',save);
     tr.addEventListener('keydown',ev=>{const d={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[ev.key];if(d==null)return;ev.preventDefault();fset(e.f+d*.02);save()});
-    st._leds=[...st.querySelectorAll('.cled i')]}
+    st._leds=[...st.querySelectorAll('.cled i')];st._draw=draw;draw();
+    if(!window.__ckRedraw){window.__ckRedraw=1;addEventListener('resize',()=>document.querySelectorAll('.cstrip').forEach(x=>x._draw&&x._draw()))}}
   else{const h=$('p-comp');
     knob(h,'c-th','THRESH',()=>S.comp.thresh,v=>{S.comp.thresh=v;modParams('comp')},v=>{const d=Math.round(-20+30*v);return (d>0?'+':'')+d+' dBu'},.75);
     knob(h,'c-ra','RATIO',()=>S.comp.ratio,v=>{S.comp.ratio=v;modParams('comp')},v=>(1.5+4.5*v).toFixed(1)+':1',.3);
