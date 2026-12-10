@@ -114,7 +114,7 @@ button{font:inherit;color:inherit}
 .kn i::after{content:"";position:absolute;left:50%;top:4%;width:2px;height:40%;margin-left:-1px;border-radius:1px;background:#1b1712}
 /* steppers and buttons */
 .stp{display:flex;flex-direction:column;align-items:center;gap:4px}
-.stp b{font:400 7px/1 Michroma,sans-serif;letter-spacing:.14em}
+.stp b,.eqsw b{font:400 7px/1 Michroma,sans-serif;letter-spacing:.14em}
 .stp>div:not(.pats){display:flex;align-items:center;height:32px;border-radius:4px;background:#160806;box-shadow:inset 0 2px 5px #000,0 1px 0 rgba(255,255,255,.6)}
 .stp>div:not(.pats) button{width:26px;height:32px;border:0;background:none;color:#a8473a;cursor:pointer;font-size:13px;padding:0}
 .stp span{min-width:var(--w,86px);text-align:center;font:400 9px/1 Michroma,sans-serif;letter-spacing:.06em;color:#ff5a3a;text-shadow:0 0 6px rgba(255,70,40,.6);white-space:nowrap}
@@ -218,6 +218,11 @@ button{font:inherit;color:inherit}
 .sig2{display:flex;gap:2px}
 [data-mod].off{display:none}
 .lab .sn{display:none}
+.eqsw{display:flex;flex-direction:column;align-items:center;gap:4px}.eqsw>div{display:flex;gap:6px}
+.eqsw .btn{min-width:62px}
+.cap{width:30px;height:30px;border-radius:5px;border:0;cursor:pointer;font:400 9px/1 Michroma,sans-serif;color:#111;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--c) 70%,#fff),var(--c));box-shadow:0 2px 0 #0008,inset 0 1px 0 #fff8}
+.cap.out{filter:saturate(.25) brightness(.55);box-shadow:inset 0 2px 4px #000a;transform:translateY(1px)}
 @media (max-width:620px){.lab .ln{display:none}.lab .sn{display:inline}}
 .unit[hidden]{display:none}
 .grm{flex-basis:100%;display:flex;align-items:center;gap:8px;font:400 7px/1 Michroma,sans-serif;letter-spacing:.16em;color:#2a2925}
@@ -321,7 +326,7 @@ footer b{font:400 9px/1 Michroma,sans-serif;letter-spacing:.2em;color:#cfc6b8}
       <rect x="137" y="112" width="18" height="7" rx="2" fill="#ff4d2e"/>
     </svg></div>
       <div class="alu panel" id="p-echo"></div>
-      <p class="note">The delay locks to the tempo. Change the tempo while it runs and the record head slides, so the repeats bend like real tape.</p>
+      <p class="note">The delay locks to the tempo. Change the tempo while it runs and the record head slides, so the repeats bend like real tape. In the bay it runs two tape loops, one per side, so what you send on the left echoes on the left.</p>
     </section>
     <section class="unit" aria-label="Spring">
       <div class="alu plate"><span class="bl" data-bl></span><b>SPRING</b><a href="../spring/">FULL ›</a><i>SPRING REVERB</i></div>
@@ -531,6 +536,7 @@ stepper(pT,'arp','ARP',()=>ARPS,()=>S.tines.arp,v=>{S.tines.arp=v;tinesArp()},48
 stepper(pT,'mode','MODE',()=>MODES.map(m=>m[0]),()=>S.tines.mode,v=>{S.tines.mode=v;tinesArp()},54);
 stepper(pT,'oct','OCTAVES',()=>['1','2','3','4'],()=>S.tines.oct,v=>{S.tines.oct=v;tinesArp()},22);
 knob(pT,'tgate','GATE',()=>S.tines.gate,v=>{S.tines.gate=v;tinesArp()},pct,.5);
+knob(pT,'tpan','PAN',()=>S.tines.pan??.5,v=>{S.tines.pan=v;if(A)A.tpan.pan.setTargetAtTime((v-.5)*2,A.ac.currentTime,.02)},v=>{const p=Math.round((v-.5)*200);return p===0?'C':p<0?'L'+(-p):'R'+p},.5);
 knob(pT,'tlevel','LEVEL',()=>S.tines.level,v=>{S.tines.level=v;levels()},pct,.7);
 // Patchwork
 const pD=$('p-drums');
@@ -553,14 +559,14 @@ S.drums.vt=S.drums.vt||{};S.drums.vl=S.drums.vl||{};
 $('mix').innerHTML=VO.map(k=>'<div class="ch" data-ch="'+k+'"><em data-mm="'+k+'" title="Tap to mute">'+LNAME[k]+'</em></div>').join('');
 const vt=k=>S.drums.vt[k]??.5,vl=k=>S.drums.vl[k]??.8;
 let audT=0;const audition=k=>{clearTimeout(audT);audT=setTimeout(()=>{if(!running&&A)hitDrum(k,A.ac.currentTime+.005,0)},60)};
-S.drums.vp=S.drums.vp||{};const vp=k=>S.drums.vp[k]??.5;
+S.drums.vp=S.drums.vp||{};const DPAN={kick:.5,snare:.44,clap:.6,rim:.3,lotom:.72,hitom:.28,chat:.66,ohat:.36};const vp=k=>S.drums.vp[k]??DPAN[k];
 function sndName(k){const i=S.drums.s[k]|0;return OFF[k][i]?OFF[k][i][0]:''}
 function drawSnd(){VO.forEach(k=>{const e=document.querySelector('[data-snd="'+k+'"] span');if(e){e.textContent=String((S.drums.s[k]|0)+1);e.parentNode.title=sndName(k)+' ('+((S.drums.s[k]|0)+1)+' of '+OFF[k].length+')'}})}
 VO.forEach(k=>{const h=document.querySelector('[data-ch="'+k+'"]');
   h.insertAdjacentHTML('beforeend','<div class="snd" data-snd="'+k+'" aria-label="'+LNAME[k]+' sound"><button data-sd="-1" aria-label="Previous '+LNAME[k]+' sound">‹</button><span></span><button data-sd="1" aria-label="Next '+LNAME[k]+' sound">›</button></div>');
   knob(h,'vt-'+k,'TUNE',()=>vt(k),v=>{S.drums.vt[k]=v;audition(k)},v=>{const s=(v-.5)*24;return (s>0?'+':'')+s.toFixed(1)},.5);
   knob(h,'vl-'+k,'LEVEL',()=>vl(k),v=>{S.drums.vl[k]=v;audition(k)},v=>Math.round(v*100)+'%',.8);
-  knob(h,'vp-'+k,'PAN',()=>vp(k),v=>{S.drums.vp[k]=v;if(A&&A.vpan)A.vpan[k].pan.setTargetAtTime((v-.5)*2,A.ac.currentTime,.02)},v=>{const p=Math.round((v-.5)*200);return p===0?'C':p<0?'L'+(-p):'R'+p},.5);
+  knob(h,'vp-'+k,'PAN',()=>vp(k),v=>{S.drums.vp[k]=v;if(A&&A.vpan)A.vpan[k].pan.setTargetAtTime((v-.5)*2,A.ac.currentTime,.02)},v=>{const p=Math.round((v-.5)*200);return p===0?'C':p<0?'L'+(-p):'R'+p},DPAN[k]);
   h.insertAdjacentHTML('beforeend','<button class="ab" data-arp="'+k+'" aria-label="'+LNAME[k]+' arpeggiator">ARP</button>')});
 // per-voice arp, like Patchwork's own: 1 to 4 hits per step, walking a minor pentatonic (or through the kit's sounds)
 S.drums.arp=S.drums.arp||{};let arpSel=S.drums.arpSel||'kick';
@@ -678,16 +684,21 @@ async function build(){
   const g=v=>{const n=ac.createGain();n.gain.value=v;return n},an=()=>{const a=ac.createAnalyser();a.fftSize=256;return a};
   const a={ac};
   a.tines=new AudioWorkletNode(ac,'tines-bay',{numberOfInputs:0,outputChannelCount:[2]});
-  a.echo=new AudioWorkletNode(ac,'tape-echo',{outputChannelCount:[2]});
+  // Echo in true stereo: two tape loops, one per side, the right one a hair longer so a centred sound still spreads
+  a.echoL=new AudioWorkletNode(ac,'tape-echo',{outputChannelCount:[2]});a.echoR=new AudioWorkletNode(ac,'tape-echo',{outputChannelCount:[2]});
+  a.echo=g(1);a.echo.channelCount=2;a.echo.channelCountMode='explicit';
+  {const sp=ac.createChannelSplitter(2),mg=ac.createChannelMerger(2);a.echo.connect(sp);sp.connect(a.echoL,0);sp.connect(a.echoR,1);
+   a.echoL.connect(mg,0,0);a.echoR.connect(mg,0,1);a.echoOut=mg}
+  a.tpan=ac.createStereoPanner();a.tpan.pan.value=((S.tines.pan??.5)-.5)*2;
   a.spring=new AudioWorkletNode(ac,'spring',{outputChannelCount:[2]});
   a.dbus=g(1);a.dbus.channelCount=2;a.dbus.channelCountMode='explicit';
-  a.vpan={};VO.forEach(k=>{const p=ac.createStereoPanner();p.pan.value=(((S.drums.vp||{})[k]??.5)-.5)*2;p.connect(a.dbus);a.vpan[k]=p});
+  a.vpan={};VO.forEach(k=>{const p=ac.createStereoPanner();p.pan.value=(vp(k)-.5)*2;p.connect(a.dbus);a.vpan[k]=p});
   a.pre=g(1);a.shaper=ac.createWaveShaper();a.shaper.oversample='2x';a.post=g(1);
   a.dbus.connect(a.pre).connect(a.shaper).connect(a.post);
   a.out={tines:g(1),drums:g(1),mic:g(0),echo:g(1),spring:g(1)};
   for(const k in a.out){a.out[k].channelCount=2;a.out[k].channelCountMode='explicit'}   // every jack carries a stereo pair
   a.micPan=ac.createStereoPanner();a.micPan.pan.value=((S.mic.pan??.5)-.5)*2;a.micPan.connect(a.out.mic);
-  a.tines.connect(a.out.tines);a.post.connect(a.out.drums);a.echo.connect(a.out.echo);a.spring.connect(a.out.spring);
+  a.tines.connect(a.tpan).connect(a.out.tines);a.post.connect(a.out.drums);a.echoOut.connect(a.out.echo);a.spring.connect(a.out.spring);
   a.main=g(1);a.vol=g(S.main*S.main*1.4);a.lim=ac.createDynamicsCompressor();
   a.lim.threshold.value=-4;a.lim.knee.value=4;a.lim.ratio.value=16;a.lim.attack.value=.002;a.lim.release.value=.15;
   a.main.connect(a.vol).connect(a.lim).connect(ac.destination);
@@ -712,7 +723,9 @@ function tinesArp(){if(!A)return;const t=S.tines;A.tines.port.postMessage({t:'ps
 function tinesProg(){if(!A)return;A.tines.port.postMessage({t:'prog',prog:PARTS[S.tines.part][1]})}
 function sendSwing(){if(!A)return;A.tines.port.postMessage({t:'ps',p:{arpSwing:Math.min(1,S.swing*.42/.33)}})}
 function echoTime(){const b=DIVS[S.echo.div][1];return Math.min(.75,Math.max(.06,b*60/bpm()))}
-function echoParams(){if(!A)return;const e=S.echo;A.echo.port.postMessage({type:'params',p:{time:echoTime(),repeats:e.repeats,rec:.5,echo:e.mix,wear:e.wear,sos:0,dry:0,inGain:1,outGain:1}})}
+function echoPost(m){if(!A)return;A.echoL.port.postMessage(m);A.echoR.port.postMessage(m)}
+function echoParams(){if(!A)return;const e=S.echo,p={time:echoTime(),repeats:e.repeats,rec:.5,echo:e.mix,wear:e.wear,sos:0,dry:0,inGain:1,outGain:1};
+  A.echoL.port.postMessage({type:'params',p});A.echoR.port.postMessage({type:'params',p:{...p,time:Math.min(.75,p.time*1.03+.004)}})}
 function springParams(){if(!A)return;const s=S.spring;A.spring.port.postMessage({type:'params',p:{amount:s.amount,decayA:DA(s.decay),decayB:DB(s.decay),tone:s.tone,push:.2,dry:0,dual:0,bal:.5,inGain:1,outGain:1}})}
 // cables -> audio connections (each cable is a gain that fades in and out, so patching never clicks)
 function audioPatch(){if(!A)return;const want=new Set(S.cables.filter(c=>A.out[c[0]]&&A.inp[c[1]]).map(c=>c[0]+'>'+c[1])),t=A.ac.currentTime;
@@ -760,13 +773,13 @@ $('bpmv').textContent=S.bpm;$('bpm').setAttribute('aria-valuenow',S.bpm);
   el.addEventListener('keydown',e=>{const d={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[e.key];if(d==null)return;e.preventDefault();setBpm(S.bpm+d)})}
 let taps=[];$('tap').onclick=()=>{const t=performance.now();taps=taps.filter(x=>t-x<2500);taps.push(t);if(taps.length>1)setBpm(60000/((taps[taps.length-1]-taps[0])/(taps.length-1)))};
 // Echo hold, Spring kick
-{const h=$('hold'),dn=()=>{boot();h.classList.add('down');if(A)A.echo.port.postMessage({type:'touch',g:.42,r:0})},up=()=>{h.classList.remove('down');if(A)A.echo.port.postMessage({type:'touch',g:0,r:1})};
+{const h=$('hold'),dn=()=>{boot();h.classList.add('down');echoPost({type:'touch',g:.42,r:0})},up=()=>{h.classList.remove('down');echoPost({type:'touch',g:0,r:1})};
   h.addEventListener('pointerdown',e=>{h.setPointerCapture(e.pointerId);dn()});['pointerup','pointercancel'].forEach(t=>h.addEventListener(t,up));
   h.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();e.stopPropagation();dn()}});h.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')up()})}
 $('kick').onclick=async()=>{await boot();if(A)A.spring.port.postMessage({type:'kick',v:1})};
 // the small Echo and Spring windows: hold the tape to drag it, tap the springs to kick the tank; they glow with what passes through
 const wins={};document.querySelectorAll('.unit .win[data-fx]').forEach(w=>wins[w.dataset.fx]=w);
-{const w=wins.echo,dn=()=>{boot();w.classList.add('held');if(A)A.echo.port.postMessage({type:'touch',g:.42,r:0})},up=()=>{if(!w.classList.contains('held'))return;w.classList.remove('held');if(A)A.echo.port.postMessage({type:'touch',g:0,r:1})};
+{const w=wins.echo,dn=()=>{boot();w.classList.add('held');echoPost({type:'touch',g:.42,r:0})},up=()=>{if(!w.classList.contains('held'))return;w.classList.remove('held');echoPost({type:'touch',g:0,r:1})};
   w.addEventListener('pointerdown',e=>{w.setPointerCapture(e.pointerId);e.preventDefault();dn()});['pointerup','pointercancel','lostpointercapture'].forEach(t=>w.addEventListener(t,up));
   w.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();e.stopPropagation();dn()}});w.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')up()})}
 {const w=wins.spring,kick=async()=>{w.classList.remove('hit');void w.offsetWidth;w.classList.add('hit');await boot();if(A)A.spring.port.postMessage({type:'kick',v:1})};
@@ -822,7 +835,7 @@ const hands=window.BGGestures?BGGestures.create({
     mute(on){if(A)A.vol.gain.setTargetAtTime(on?0:S.main*S.main*1.4,A.ac.currentTime,.008)},
   },
 }):null;
-window.__hands=hands;window.__bay={get S(){return S},get running(){return running}};   // for tests
+window.__hands=hands;window.__bay={get S(){return S},get A(){return A},get running(){return running}};   // for tests
 // ---------- tape machine: records MAIN through a tape stage, takes download as WAV ----------
 const TAPE_W=`
 // Patch bay tape: input level, tape saturation and a soft top end, VU data, and 16-bit capture between frames.
@@ -983,11 +996,11 @@ function deckFrame(dt){const sp=T.target,acc=T.state==='rew'?8:2.6;T.speed+=(sp-
     vuEls[c].querySelector('.clip').classList.toggle('on',performance.now()-T.clip[c]<400);vuEls[c].classList.toggle('lit',!!A)}}
 let deckLast=0;(function deckLoop(now){const dt=Math.min(.1,(now-(deckLast||now))/1000);deckLast=now;deckFrame(dt);requestAnimationFrame(deckLoop)})(performance.now());
 // ---------- module slots ----------
-S.eq=S.eq||{low:.5,mid:.5,high:.5,lf:2,mf:2,hf:2,hpf:0};S.comp=S.comp||{thresh:.6,ratio:.3,makeup:.15,mix:1,rec:2};
+S.eq=S.eq||{low:.5,mid:.5,high:.5,lf:2,mf:2,hf:2,hpf:0};S.comp=S.comp||{thresh:.75,ratio:.3,makeup:.15,mix:1,rec:2};
 const EQF={lf:['50','100','200','300','400'],mf:['500','800','1.2k','1.6k','2k'],hf:['2.5k','3.5k','5k','7.5k','10k']},HPF=['OFF','40','80','160'],REC=['100ms','400ms','800ms','1.5s','A1','A2'];
 const eqDb=v=>Math.round((-12+24*v)/2)*2,dbTxt=d=>(d>0?'+':'')+d+' dB';
 function modParams(k){if(!A||!A.mod||!A.mod[k])return;let p;
-  if(k==='eq'){const e=S.eq;p={inGain:1,outGain:1,lowG:eqDb(e.low),midG:eqDb(e.mid),highG:eqDb(e.high),lowF:e.lf,midF:e.mf,highF:e.hf,lowOn:1,midOn:1,highOn:1,hpf:e.hpf,drive:.2,bypass:0}}
+  if(k==='eq'){const e=S.eq;p={inGain:1,outGain:1,lowG:eqDb(e.low),midG:eqDb(e.mid),highG:eqDb(e.high),lowF:e.lf,midF:e.mf,highF:e.hf,lowOn:e.lo??1,midOn:e.mo??1,highOn:e.ho??1,lowShelf:e.ls??1,highShelf:e.hs??1,hpf:e.hpf,drive:.2,bypass:0}}
   else{const c=S.comp;p={inGain:1,outGain:1,thresh:-20+30*c.thresh,ratio:1.5+4.5*c.ratio,recovery:c.rec,attack:0,limit:15,compOn:1,limOn:0,link:1,makeup:20*c.makeup,mix:c.mix,dry:0}}
   A.mod[k].port.postMessage({type:'params',p})}
 let grEl=null;
@@ -1003,9 +1016,15 @@ function modUI(k){
     const B=[['low','LOW','lf'],['mid','MID','mf'],['high','HIGH','hf']];
     B.forEach(([g,l])=>knob(h,'eq-'+g,l,()=>S.eq[g],v=>{S.eq[g]=v;modParams('eq')},v=>dbTxt(eqDb(v)),.5));
     B.forEach(([,l,f])=>stepper(h,'eq-'+f,l+' Hz',()=>EQF[f],()=>S.eq[f],v=>{S.eq[f]=v;modParams('eq')},52));
-    stepper(h,'eq-hpf','HIGH PASS',()=>HPF,()=>S.eq.hpf,v=>{S.eq.hpf=v;modParams('eq')},52)}
+    stepper(h,'eq-hpf','HIGH PASS',()=>HPF,()=>S.eq.hpf,v=>{S.eq.hpf=v;modParams('eq')},52);
+    // the strip's band in/out caps (blue L, silver M, red H) and the shelf/peak switches
+    h.insertAdjacentHTML('beforeend','<div class="eqsw"><b>BANDS IN</b><div>'+[['lo','L','#3a7bd5'],['mo','M','#cfcfca'],['ho','H','#d8402a']].map(([k,l,c])=>'<button class="cap" data-eq="'+k+'" style="--c:'+c+'" aria-pressed="true" aria-label="'+({lo:'Low',mo:'Mid',ho:'High'})[k]+' band in">'+l+'</button>').join('')+'</div></div>'
+      +[['ls','LOW'],['hs','HIGH']].map(([k,l])=>'<div class="eqsw"><b>'+l+' BAND</b><div><button class="btn" data-eq="'+k+'" aria-label="'+l.toLowerCase()+' band shape"></button></div></div>').join(''));
+    const drawSw=()=>h.querySelectorAll('[data-eq]').forEach(b=>{const k=b.dataset.eq,on=(S.eq[k]??1)>0;
+      if(b.classList.contains('cap')){b.setAttribute('aria-pressed',on);b.classList.toggle('out',!on)}else b.textContent=on?'SHELF':'PEAK'});
+    drawSw();h.addEventListener('click',e=>{const b=e.target.closest('[data-eq]');if(!b)return;boot();const k=b.dataset.eq;S.eq[k]=(S.eq[k]??1)>0?0:1;drawSw();modParams('eq');save()})}
   else{const h=$('p-comp');
-    knob(h,'c-th','THRESH',()=>S.comp.thresh,v=>{S.comp.thresh=v;modParams('comp')},v=>{const d=Math.round(-20+30*v);return (d>0?'+':'')+d+' dBu'},.6);
+    knob(h,'c-th','THRESH',()=>S.comp.thresh,v=>{S.comp.thresh=v;modParams('comp')},v=>{const d=Math.round(-20+30*v);return (d>0?'+':'')+d+' dBu'},.75);
     knob(h,'c-ra','RATIO',()=>S.comp.ratio,v=>{S.comp.ratio=v;modParams('comp')},v=>(1.5+4.5*v).toFixed(1)+':1',.3);
     knob(h,'c-mk','MAKEUP',()=>S.comp.makeup,v=>{S.comp.makeup=v;modParams('comp')},v=>'+'+Math.round(20*v)+' dB',.15);
     knob(h,'c-mx','MIX',()=>S.comp.mix,v=>{S.comp.mix=v;modParams('comp')},pct,1);
