@@ -299,7 +299,7 @@ const KNOBS = ['filter', 'reso', 'echo', 'spring', 'space', 'drive', 'vibrato', 
 // core moves are on for everyone; extras stay off until switched on in GESTURE MAP, so the start is simple.
 const SLOTS = [
   { id: 'fist',    label: 'Fist',                         mode: 'all',      core: 1, opts: ['mute', 'none'] },
-  { id: 'chords',  label: 'Left hand: 1 to 5 fingers',    mode: 'theremin', core: 1, opts: ['chords', 'none'] },
+  { id: 'chords',  label: 'Left hand: finger to thumb',   mode: 'theremin', core: 1, opts: ['chords', 'none'], note: 'index 1 note, middle triad, ring 7th, pinky 9th; it stays' },
   { id: 'pinchL',  label: 'Left hand: pinch and move',    mode: 'control',  core: 1, opts: KNOBS.concat('none') },
   { id: 'pinchR',  label: 'Right hand: pinch and move',   mode: 'control',  core: 1, opts: KNOBS.concat('none') },
   { id: 'swipe',   label: 'Right hand: swipe',            mode: 'control',  core: 1, opts: ['preset', 'pattern', 'none'] },
@@ -328,7 +328,7 @@ const TIPS = [4, 8, 12, 16, 20], PIPS = [3, 6, 10, 14, 18];
 // Tunables (all in palm lengths or seconds): kept together so real-hand testing can adjust them.
 const T = {
   pinchOn: 0.32, pinchOff: 0.46,   // thumb tip to finger tip
-  fistHold: 220,                   // ms a fist must be held to mute; shorter = quick fist (tap)
+  fistHold: 300,                   // ms a fist must be held to mute; shorter = quick fist (tap)
   tiltDead: 12, tiltFull: 45,      // degrees
   nearLo: 0.10, nearHi: 0.30,      // palm length as a fraction of the picture height: far .. near
   swipeDist: 0.22, swipeTime: 260, swipeGap: 800,
@@ -352,7 +352,7 @@ function features(l, asp) {
   const roll = Math.atan2(m.x - w.x, w.y - m.y) * 180 / Math.PI;   // 0 = fingers up, + = leaning right
   const fingers = ext[1] + ext[2] + ext[3] + ext[4];
   return { x: 1 - l[9].x, y: l[9].y, px: m.x, py: m.y, palm, size: palm, ext, fingers, count: fingers + ext[0], pinch, roll,
-           fist: fingers === 0, open: fingers === 4 && ext[0] === 1 && Math.min(pinch[1], pinch[2]) > 0.5, pts: l };
+           fist: fingers === 0 && Math.max(d(8, 9), d(12, 9), d(16, 9), d(20, 9)) < palm * 0.8, open: fingers === 4 && ext[0] === 1 && Math.min(pinch[1], pinch[2]) > 0.5, pts: l };
 }
 // which finger is pinching the thumb (1..4), or 0. A pinch needs at least two of the other fingers out,
 // so a fist (all curled, thumb resting on the index) is never read as a pinch.
@@ -416,7 +416,7 @@ function create(o) {
     map: { ...defaults, ...store.get('map:' + page, {}) }, extra: store.get('extra:' + page, {}), big: !!store.get('big:' + page, 0),
     midiOut: null, midiAcc: null,
     // theremin
-    note: -1, n0: -1, held: [], size: 1, cnt: null, gone: 0, pitch: 0, vol: 1, bright: 0,
+    note: -1, n0: -1, held: [], size: 1, cpin: null, gone: 0, pitch: 0, vol: 1, bright: 0,
     // per hand role (0 = left, 1 = right)
     hs: [{}, {}], stretch: null, muted: false, sus: false, tilt: 0, bendT: 0, bendTilt: 0, vibBase: null,
     pair: [], lastClap: -1e9, lastSwipe: -1e9, taps: [], pick: 0, prevHands: [],
@@ -457,16 +457,16 @@ function create(o) {
     if (o.help) { const t = o.help(G.mode); if (t) { HELP.textContent = t; return; } }
     const t = n => label(target(n)), extras = SLOTS.filter(x => !x.core && G.extra[x.id]).length;
     HELP.textContent = (G.mode === 0
-      ? 'Right hand plays: left and right for pitch, up for brighter. Left hand up and down is volume, and its fingers make chords (1 finger, one note; 3, a chord). Make a fist to stop.'
+      ? 'Right hand plays: left and right for pitch, up for brighter. Left hand up and down is volume. Touch a left finger to your thumb for chords: index one note, middle a triad, ring a seventh, pinky a ninth. It stays until you change it. A right-hand fist stops.'
       : 'Pinch thumb and index, then move up or down: left hand turns ' + t('pinchL') + ', right hand turns ' + t('pinchR') + '. Swipe your right hand for the next sound. Make a fist to stop.')
       + (extras ? ' Extra gestures on: ' + extras + '.' : ' More gestures in GESTURE MAP.');
   }
   const CUES = [
-    ['THEREMIN', ['<b>Right hand</b> plays: left and right for pitch, up for brighter.', '<b>Left hand</b> up and down is volume. Hold up <b>1 to 5 fingers</b> for bigger chords.', 'Make a <b>fist</b> to stop.']],
+    ['THEREMIN', ['<b>Right hand</b> plays: left and right for pitch, up for brighter.', '<b>Left hand</b> up and down is volume.', '<b>Chords:</b> touch a left finger to your thumb. Index one note, middle a triad, ring a seventh, pinky a ninth. It stays until you change it.', 'Make a <b>fist</b> with your right hand to stop.']],
     ['CONTROL', ['<b>Pinch</b> thumb and index, then move up or down to turn a knob: one knob per hand.', '<b>Swipe</b> your right hand for the next sound.', 'Make a <b>fist</b> to stop.']],
   ];
   function cue(force) {
-    const key = 'seen2:' + G.mode;
+    const key = 'seen3:' + G.mode;
     if (!force && store.get(key, 0)) { CUE.hidden = true; return; }
     const [t, lines] = CUES[G.mode];
     CUE.innerHTML = '<h5>' + t + '</h5><ul>' + lines.map(x => '<li>' + x + '</li>').join('') + '</ul><p style="margin:0;opacity:.75">Want more? GESTURE MAP has extra moves to switch on.</p><button>GOT IT</button>';
@@ -682,8 +682,9 @@ function create(o) {
 
     // --- everywhere: fist hold = mute, quick fist = tap ---
     let anyMute = false;
+    const playing = G.mode === 0 && hands.length ? hands[hands.length - 1] : null;
     [0, 1].forEach(r => {
-      const h = role[r], s = G.hs[r];
+      const h = role[r] && (!playing || role[r] === playing) ? role[r] : null, s = G.hs[r];
       if (!h) { s.fistAt = 0; s.muting = false; s.fistN = 0; return; }
       if (h.fist) {
         if (!s.fistAt) { s.fistAt = now; s.fistN = 0; s.fromOpen = s.openAt && now - s.openAt < 500; }
@@ -755,20 +756,26 @@ function create(o) {
     return degs.map(d => { const k = idx + d; return root - sc[idx] + Math.floor(k / L) * 12 + sc[k % L]; });
   }
   function releaseAll() { G.held.forEach(n => out.off(n)); G.held = []; G.note = -1; G.n0 = -1; G.bendT = 0; }
-  function chordSize(volH) {
-    if (!volH || volH.fist || target('chords') === 'none') { G.cnt = null; return 1; }
-    const c = clamp(volH.count, 1, 5);
-    if (!G.cnt || G.cnt.c !== c) G.cnt = { c, n: 0 };
-    if (++G.cnt.n >= 3 && G.size !== c) return c;   // three steady frames before the chord changes
-    return G.size || 1;
+  // left hand: touch a finger to the thumb to pick how many notes; it stays until you pick again
+  const LATCH = [0, 1, 3, 4, 5];   // index = one note, middle = triad, ring = seventh, pinky = ninth
+  function chordLatch(volH) {
+    if (!volH || target('chords') === 'none') { G.cpin = null; return; }
+    const f = volH.fist ? 0 : pinchOf(volH, G.cpin && G.cpin.f);
+    if (!f) { G.cpin = null; return; }
+    if (!G.cpin || G.cpin.f !== f) G.cpin = { f, n: 0, done: false };
+    if (++G.cpin.n >= 4 && !G.cpin.done) {
+      G.cpin.done = true;
+      const size = LATCH[f];
+      if (size !== G.size) { G.size = size; toast(CHORD_NAMES[size]); }
+    }
   }
 
   function theremin(hands, now) {
     const play = hands.length ? hands[hands.length - 1] : null, volH = hands.length > 1 ? hands[0] : null;
     G.vol = volH ? clamp((0.85 - sm('vy', volH.y, 0.5)) / 0.6, 0, 1) : 1;
     out.expr(G.vol);
-    const size = chordSize(volH);
-    if (size !== G.size) { if (G.size && G.held.length) toast(CHORD_NAMES[size]); G.size = size; }
+    chordLatch(volH);
+    const size = target('chords') === 'none' ? 1 : G.size || 1;
     if (!play || G.muted) {
       if (G.held.length && (now - G.gone > 150 || G.muted)) releaseAll();
       return;
@@ -888,7 +895,7 @@ function create(o) {
         g.fillRect(x - (cur ? 1.5 : 0.5), 0, cur ? 3 : 1, Hh - 16);
         if ((base + s2) % 12 === 0 || cur) { g.fillStyle = 'rgba(255,240,220,.85)'; g.fillText(NAMES[(base + s2) % 12] + (Math.floor((base + s2) / 12) - 2), x, Hh - 4); }
       }
-      if (hands.length > 1 && target('chords') !== 'none') { const L = hands[0]; g.fillStyle = 'rgba(255,240,220,.9)'; g.fillText(CHORD_NAMES[G.size], L.x * W, Math.max(12, L.y * Hh - 34)); }
+      if (target('chords') !== 'none') { g.textAlign = 'left'; g.fillStyle = G.size > 1 ? '#ffd36a' : 'rgba(255,240,220,.7)'; g.fillText(CHORD_NAMES[G.size || 1], 22, 22); g.textAlign = 'center'; }
       g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(6, 10, 8, Hh - 30);
       g.fillStyle = '#ff7a44'; g.fillRect(6, 10 + (Hh - 30) * (1 - G.vol), 8, (Hh - 30) * G.vol);
     } else {
