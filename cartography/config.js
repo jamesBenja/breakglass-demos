@@ -1,1 +1,1 @@
-window.CARTO_CONFIG = {"intakeUrl": "", "shareBase": "https://www.breakglass.ca/cartography", "mode": "production"};
+window.CARTO_CONFIG = {"intakeUrl": "https://script.google.com/macros/s/AKfycbyzINdDRiJJOPXakoaf2nUhs_m5on_eqfJQRT8X5Xjwp7t08bb5rAP-8llWQ0o22oZt/exec", "shareBase": "https://www.breakglass.ca/cartography", "mode": "production"};
