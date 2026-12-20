@@ -2,9 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="data:,">
+<meta name="description" content="An interactive map of the artists, labels and people on the Breakglass Studios client list in Montréal, with documented links, sources and community additions.">
+<meta name="theme-color" content="#0f0f0c">
 <title>Breakglass: A Cartography of 20 Years of Sound</title>
 <meta name="claude:search" content="An interactive constellation map of the artists, labels and engineers on the Breakglass Studios client list in Montreal. Search, zoom and tap any star to see its genres, origin, era, documented sessions and connections, each with sources. Overlapping genre clouds show how scenes blend; calculated similarities are drawn apart from evidenced links. A network graph or archive map on a dark cracked-glass ground.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -36,7 +38,7 @@ button{cursor:pointer;touch-action:manipulation}
 .search li small{color:var(--tan)}
 .btn{height:44px;min-width:44px;padding:0 14px;background:var(--paper);color:var(--ink);border:0;font-weight:800;border-radius:0}
 .btn.ghost{background:rgba(15,15,12,.86);color:var(--paper);border:1.5px solid var(--paper)}
-#filters{position:fixed;left:16px;bottom:16px;z-index:4;width:min(380px,calc(100vw - 32px));max-height:calc(100vh - 220px);overflow:auto;background:rgba(15,15,12,.92);border:1.5px solid var(--line);padding:14px 14px 10px;backdrop-filter:blur(6px)}
+#filters{position:fixed;left:16px;bottom:16px;z-index:4;width:min(380px,calc(100vw - 32px));max-height:var(--filters-max,calc(100vh - 300px));overflow:auto;background:rgba(15,15,12,.92);border:1.5px solid var(--line);padding:14px 14px 10px;backdrop-filter:blur(6px)}
 #filters[hidden]{display:none}
 #filters h2{font:400 22px/1 Anton,Impact,sans-serif;margin:0 0 10px;letter-spacing:.02em}
 #filters h3{font-size:13px;font-weight:800;margin:12px 0 6px;color:var(--tan)}
@@ -73,8 +75,60 @@ button{cursor:pointer;touch-action:manipulation}
 .edge.dim{opacity:.04}
 .fam-label{font:400 22px Anton,Impact,sans-serif;letter-spacing:.04em;pointer-events:none;opacity:.62}
 #loading{position:fixed;inset:0;display:grid;place-items:center;font:400 28px Anton,Impact,sans-serif;color:var(--tan);z-index:1}
+.cta{position:fixed;left:16px;top:var(--cta-top,196px);z-index:4;display:flex;gap:8px;flex-wrap:wrap;max-width:min(560px,calc(100% - 32px))}
+.cta .btn{height:auto;min-height:44px;padding:8px 14px;line-height:1.2;text-align:left}
+.cta .btn.alt{background:var(--red);color:var(--paper)}
+#langBtn{position:fixed;left:16px;top:var(--lang-top,250px);z-index:4;height:36px;padding:0 12px;font-size:13px}
+.panel-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.panel-actions button{min-height:40px;padding:6px 12px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font-weight:800;font-size:13px}
+.panel-actions button.primary{background:var(--ink);color:var(--paper)}
+.badge.self{border-style:dotted}
+.selfbox{border-left:4px solid #c9a227;background:rgba(201,162,39,.12);padding:8px 10px;margin-top:6px;font-size:13px}
+#panel .src span{color:#5c5547}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:20;background:var(--paper);color:var(--ink);padding:10px 16px;font-weight:800;display:none}
+#sheet{position:fixed;right:0;top:0;bottom:0;width:min(520px,100vw);z-index:12;background:var(--paper);color:var(--ink);overflow:auto;padding:20px 22px 40px;box-shadow:0 0 0 100vmax rgba(15,15,12,.55);display:none;overscroll-behavior:contain}
+#sheet.open{display:block}
+#sheet h2{font:400 clamp(28px,5vw,40px)/1 Anton,Impact,sans-serif;margin:4px 52px 10px 0;letter-spacing:.01em}
+#sheet .x{position:sticky;top:0;float:right;margin:-8px -8px 0 0;width:44px;height:44px;border:0;background:var(--ink);color:var(--paper);font-size:22px}
+#sheet p{margin:6px 0 10px}
+#sheet a{color:var(--ink)}
+#sheet fieldset{border:2px solid var(--ink);margin:16px 0;padding:10px 12px 14px}
+#sheet fieldset.private{border-style:dashed;border-color:var(--red);background:#fff3d6}
+#sheet legend{font:400 20px/1 Anton,Impact,sans-serif;padding:0 6px;letter-spacing:.02em}
+#sheet .help{font-size:13px;color:#5c5547;margin:2px 0 6px}
+#sheet label.f{display:block;font-weight:800;margin:12px 0 4px}
+#sheet label.f small{font-weight:400;color:#5c5547}
+#sheet input[type=text],#sheet input[type=email],#sheet input[type=url],#sheet input[type=search],#sheet textarea,#sheet select{width:100%;min-height:44px;padding:8px 10px;border:1.5px solid var(--ink);background:#fffaf0;color:var(--ink);font-size:16px;border-radius:0}
+#sheet textarea{min-height:96px;resize:vertical}
+#sheet .checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:2px 10px}
+#sheet .checks label,#sheet label.c{display:flex;gap:8px;align-items:flex-start;min-height:36px;padding:4px 0;font-weight:400}
+#sheet input[type=checkbox],#sheet input[type=radio]{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--red)}
+#sheet .conn{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin:6px 0;align-items:end}
+#sheet .conn button{min-height:44px}
+#sheet .sbtn{min-height:48px;padding:10px 18px;border:0;background:var(--ink);color:var(--paper);font-weight:800;font-size:16px}
+#sheet .sbtn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+#sheet .sbtn.red{background:var(--red)}
+#sheet .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#sheet .bar{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+#sheet [aria-invalid=true]{border-color:var(--red)!important;box-shadow:0 0 0 2px var(--red)}
+#sheet .ferr{color:var(--red);font-weight:800;font-size:13px;margin:4px 0 0}
+#sheet .errsum{border:3px solid var(--red);padding:10px 12px;margin:10px 0}
+#sheet .dup{border:2px solid var(--ink);padding:8px 10px;margin-top:6px;background:#fffaf0}
+#sheet .hits{list-style:none;margin:8px 0;padding:0}
+#sheet .hits li{border-bottom:1px solid rgba(23,23,19,.2)}
+#sheet .hits button{width:100%;text-align:left;background:none;border:0;min-height:48px;padding:8px 4px;display:flex;justify-content:space-between;gap:10px;color:var(--ink)}
+#sheet .hits button:hover{background:rgba(184,44,35,.12)}
+#sheet .card{border:2px solid var(--ink);padding:10px 12px;margin:10px 0}
+#sheet .hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+#sheet .note-preview{background:var(--ink);color:var(--paper);padding:8px 10px;font-size:13px}
+#sheet .done{font-size:17px}
 @media(max-width:720px){
  .mast p{display:none}
+ .cta{top:var(--cta-top,96px);left:12px;right:12px;max-width:none}
+ .cta .btn{flex:1 1 0;font-size:14px;padding:8px 10px}
+ #langBtn{left:auto;right:12px;top:14px}
+ #sheet{width:100vw;padding:16px 16px 60px}
+ #sheet .row2,#sheet .conn{grid-template-columns:1fr}
  .tools{top:auto;bottom:12px;right:12px;left:12px}
  .search{flex:1;width:auto}
  .search ul{top:auto;bottom:46px}
@@ -86,37 +140,49 @@ button{cursor:pointer;touch-action:manipulation}
 </style>
 </head>
 <body>
-<div id="loading">Charting the constellation</div>
-<div id="stage" aria-label="Constellation map of Breakglass clients"></div>
+<div id="loading" data-i18n="loading">Charting the constellation</div>
+<div id="stage"></div>
 <div class="mast">
-  <h1>Breakglass<span>A Cartography of 20 Years of Sound</span></h1>
-  <p id="lede">Every act on the Breakglass client list, on a globe of genres. Drag to spin, scroll to zoom, tap a star. Solid arcs are documented links; dashed arcs are calculated likeness, never proof of a session.</p>
+  <h1>Breakglass<span data-i18n="subtitle">A Cartography of 20 Years of Sound</span></h1>
+  <p id="lede" data-i18n="lede"></p>
 </div>
+<nav class="cta" aria-label="Contribute">
+  <button class="btn" id="ctaFind" data-i18n="find">Find your artist profile</button>
+  <button class="btn alt" id="ctaAdd" data-i18n="add">Add yourself to the map</button>
+</nav>
+<button class="btn ghost" id="langBtn" lang="fr" data-i18n="lang" data-i18n-label="langLabel">Français</button>
 <div class="tools">
   <div class="search" role="combobox" aria-expanded="false" aria-haspopup="listbox" aria-owns="results">
-    <input id="q" type="search" placeholder="Search artists, labels, people" autocomplete="off" aria-label="Search the map" aria-controls="results">
+    <input id="q" type="search" placeholder="Search artists, labels, people" autocomplete="off" aria-label="Search the map" data-i18n-ph="search" data-i18n-label="searchLabel" aria-controls="results">
     <ul id="results" role="listbox"></ul>
   </div>
-  <button class="btn" id="toggleFilters" aria-expanded="true" aria-controls="filters">Filters</button>
+  <button class="btn" id="toggleFilters" aria-expanded="true" aria-controls="filters" data-i18n="filters">Filters</button>
 </div>
 <section id="filters" aria-label="Map filters">
-  <h2>Filters</h2>
-  <h3>Genre clouds</h3><div class="chips" id="fGenre"></div>
-  <h3>Origin</h3><div class="chips" id="fGeo"></div>
-  <h3>Active in</h3><div class="chips" id="fEra"></div>
-  <h3>Relationships</h3><div class="chips" id="fRel"></div>
-  <p class="note">Dashed lines are calculated from shared genre tags. They show likeness of sound, not a collaboration or a studio session.</p>
+  <h2 data-i18n="filters">Filters</h2>
+  <h3 data-i18n="genreClouds">Genre clouds</h3><div class="chips" id="fGenre"></div>
+  <h3 data-i18n="origin">Origin</h3><div class="chips" id="fGeo"></div>
+  <h3 data-i18n="activeIn">Active in</h3><div class="chips" id="fEra"></div>
+  <h3 data-i18n="relationships">Relationships</h3><div class="chips" id="fRel"></div>
+  <p class="note" data-i18n="calcNote"></p>
   <p class="note" id="coverage"></p>
-  <div class="chips" style="margin-top:8px"><button class="chip" id="reset">Reset view</button></div>
+  <div class="chips" style="margin-top:8px"><button class="chip" id="reset" data-i18n="reset">Reset view</button></div>
 </section>
 <aside id="panel" aria-live="polite"></aside>
 <div class="legend" aria-hidden="true">
-  <div>Drag to spin · scroll or pinch to zoom</div>
-  <div><b>Red ring</b> documented Breakglass credit<svg width="22" height="22"><circle cx="11" cy="11" r="6" fill="#eee2c8"/><circle cx="11" cy="11" r="9" fill="none" stroke="#ff402d" stroke-width="2"/></svg></div>
-  <div><b>Hollow star</b> identity not yet verified<svg width="22" height="22"><circle cx="11" cy="11" r="6" fill="none" stroke="#8f8672" stroke-width="1.5" stroke-dasharray="2 2"/></svg></div>
-  <div><b>Diamond</b> label or person linking two or more acts<svg width="22" height="22"><rect x="6" y="6" width="10" height="10" transform="rotate(45 11 11)" fill="none" stroke="#d9c09b" stroke-width="1.5"/></svg></div>
+  <div data-i18n="legendDrag">Drag to spin · scroll or pinch to zoom</div>
+  <div><b data-i18n="legendRingB">Red ring</b> <span data-i18n="legendRing">documented Breakglass credit</span><svg width="22" height="22"><circle cx="11" cy="11" r="6" fill="#eee2c8"/><circle cx="11" cy="11" r="9" fill="none" stroke="#ff402d" stroke-width="2"/></svg></div>
+  <div><b data-i18n="legendHollowB">Hollow star</b> <span data-i18n="legendHollow">identity not yet verified</span><svg width="22" height="22"><circle cx="11" cy="11" r="6" fill="none" stroke="#8f8672" stroke-width="1.5" stroke-dasharray="2 2"/></svg></div>
+  <div><b data-i18n="legendDiamondB">Diamond</b> <span data-i18n="legendDiamond">label or person linking two or more acts</span><svg width="22" height="22"><rect x="6" y="6" width="10" height="10" transform="rotate(45 11 11)" fill="none" stroke="#d9c09b" stroke-width="1.5"/></svg></div>
+  <div><b data-i18n="legendCommunityB">Gold ring</b> <span data-i18n="legendCommunity">added by the community, self-reported</span><svg width="22" height="22"><circle cx="11" cy="11" r="6" fill="#eee2c8"/><circle cx="11" cy="11" r="9" fill="none" stroke="#e8b93c" stroke-width="2" stroke-dasharray="3 2"/></svg></div>
 </div>
+<section id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden></section>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="config.js"></script>
+<script src="i18n.js"></script>
 <script src="graph.js"></script>
+<script src="share.js"></script>
+<script src="contribute.js"></script>
 <script>
 {
 const G = window.GRAPH;
@@ -137,7 +203,6 @@ const state = {
 try { const s = JSON.parse(localStorage.getItem("bgmap") || "null"); if (s && s.rel) state.rel = new Set(s.rel); } catch (e) {}
 
 document.getElementById("loading").remove();
-document.getElementById("coverage").textContent = G.meta.coverage_line;
 
 // ---------- Globe: the flat genre layout wrapped onto a sphere ----------
 const stage = document.getElementById("stage");
@@ -193,10 +258,10 @@ function freeArea() {
   const pOpen = panel.classList.contains("open") && !mob;
   const left = fpOpen ? 16 + Math.min(380, innerWidth - 32) + 16 : 12;
   const right = pOpen ? innerWidth - Math.min(420, innerWidth - 32) - 32 : innerWidth - 12;
-  const top = mob ? 100 : 110, bottom = mob ? (panel.classList.contains("open") ? innerHeight * .72 : 70) : 16;
+  const top = chromeTop || (mob ? 150 : 110), bottom = mob ? (panel.classList.contains("open") ? innerHeight * .72 : 70) : 16;
   return { x0: left, x1: right, y0: top, y1: innerHeight - bottom };
 }
-let viewT = null;
+let viewT = null, chromeTop = 0;
 function layoutView(animate) {
   const a = freeArea();
   const t = { cx: (a.x0 + a.x1) / 2, cy: (a.y0 + a.y1) / 2, R: Math.max(60, Math.min(a.x1 - a.x0, a.y1 - a.y0) / 2 * (innerWidth <= 720 ? .88 : .74)) };
@@ -278,7 +343,7 @@ function draw() {
     const calc = e.evidence === "calculated", on = !focus || e.source === state.sel || e.target === state.sel;
     const baseA = calc ? .4 : .78, N = 18;
     ctx.lineWidth = (calc ? .8 : (on && focus ? 2.2 : 1.3)) * Math.sqrt(zoomK);
-    ctx.setLineDash(calc ? [2, 4] : []);
+    ctx.setLineDash(calc ? [2, 4] : (e.evidence === "self_reported" || e.evidence === "unverified") ? [6, 4] : []);
     let prev = null;
     for (let i = 0; i <= N; i++) {
       const t = i / N, k1 = Math.sin((1 - t) * om) / so, k2 = Math.sin(t * om) / so;
@@ -293,7 +358,7 @@ function draw() {
   { const q = proj([0, 0, 1]); const a = depthA(q.z);
     ctx.strokeStyle = hex("#ff402d", a); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(q.x, q.y, 10 * q.s, 0, 7); ctx.stroke();
     ctx.fillStyle = hex("#ff402d", a); ctx.beginPath(); ctx.arc(q.x, q.y, 3.2 * q.s, 0, 7); ctx.fill();
-    if (q.z > .2) { ctx.textAlign = "center"; ctx.font = "13px Anton, Impact, sans-serif"; ctx.fillText("BREAKGLASS", q.x, q.y + 26 * q.s); ctx.font = "600 9px Archivo, sans-serif"; ctx.fillStyle = hex("#d9c09b", a); ctx.fillText("7250 Clark St. since 2005", q.x, q.y + 39 * q.s); ctx.textAlign = "left"; } }
+    if (q.z > .2) { ctx.textAlign = "center"; ctx.font = "13px Anton, Impact, sans-serif"; ctx.fillText("BREAKGLASS", q.x, q.y + 26 * q.s); ctx.font = "600 9px Archivo, sans-serif"; ctx.fillStyle = hex("#d9c09b", a); ctx.fillText(T.studio, q.x, q.y + 39 * q.s); ctx.textAlign = "left"; } }
   // stars, sorted back to front
   drawn = [];
   const items = [...hubs, ...nodes].filter(shown).map(n => ({ n, q: proj(n.p) })).sort((a, b) => a.q.z - b.q.z);
@@ -308,6 +373,7 @@ function draw() {
       ctx.fillRect(-r, -r, 2 * r, 2 * r); ctx.strokeRect(-r, -r, 2 * r, 2 * r); ctx.restore();
     } else {
       const col = n.families[0] ? fam[n.families[0]].color : "#eee2c8";
+      if (n.contributed) { ctx.setLineDash([3, 2]); ctx.strokeStyle = hex("#e8b93c", a); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(q.x, q.y, r + 3.6 * q.s, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
       if (n.bg_credit_count) { ctx.strokeStyle = hex("#ff402d", a); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(q.x, q.y, r + 3.6 * q.s, 0, 7); ctx.stroke(); }
       if (n.identity_status === "unresolved") {
         ctx.setLineDash([2, 2]); ctx.strokeStyle = hex("#8f8672", a); ctx.lineWidth = 1.3; ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, 7); ctx.stroke(); ctx.setLineDash([]);
@@ -348,7 +414,7 @@ function draw() {
     const q = proj(f.p, 1.06); if (q.z < .35) continue;
     ctx.font = `${(20 * Math.min(1.4, .8 + .25 * Math.sqrt(zoomK)) * q.s).toFixed(1)}px Anton, Impact, sans-serif`;
     ctx.fillStyle = hex(f.color, Math.min(.85, q.z * 1.4) * (focus ? .35 : 1));
-    ctx.fillText(f.label, q.x, q.y);
+    ctx.fillText(famLabel(f), q.x, q.y);
   }
   ctx.textAlign = "left";
   view.R = vR;
@@ -429,8 +495,57 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
+// ---------- language ----------
+const CFG = Object.assign({ intakeUrl: "", shareBase: "https://www.breakglass.ca/cartography", mode: "production" }, window.CARTO_CONFIG || {});
+const I18N = window.CARTO_I18N;
+const qs = new URLSearchParams(location.search);
+let lang = (() => {
+  const q = qs.get("lang"); if (q === "fr" || q === "en") return q;
+  try { const s = localStorage.getItem("cartoLang"); if (s === "fr" || s === "en") return s; } catch (e) {}
+  return (navigator.language || "").toLowerCase().startsWith("fr") ? "fr" : "en";
+})();
+let T = I18N[lang];
+const famLabel = f => (T.families[f.id] || f.label);
+const relLabel = r => (T.relTypes[r.id] || r.label);
+const geoLabel = g => (T.geo[g.id] || g.label);
+const typeLabel = s => (T.types[s] || s);
+function applyLang() {
+  T = I18N[lang];
+  document.documentElement.lang = lang;
+  document.title = T.title;
+  document.querySelectorAll("[data-i18n]").forEach(el => { const v = T[el.dataset.i18n]; if (typeof v === "string") el.textContent = v; });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => el.placeholder = T[el.dataset.i18nPh]);
+  document.querySelectorAll("[data-i18n-label]").forEach(el => el.setAttribute("aria-label", T[el.dataset.i18nLabel]));
+  const lb = document.getElementById("langBtn"); lb.lang = lang === "en" ? "fr" : "en";
+  cv.setAttribute("aria-label", T.canvas);
+  stage.setAttribute("aria-label", T.title);
+  const c = G.meta.coverage || {};
+  document.getElementById("coverage").textContent = lang === "en" ? G.meta.coverage_line :
+    `${c.roster_entries} noms sur la liste. ${c.identity_status?.resolved} identités vérifiées, ${c.identity_status?.probable} probables, ${c.identity_status?.unresolved} non résolues. ${c.with_documented_breakglass_credit} noms avec un crédit Breakglass documenté.`;
+  renderChips();
+  placeChrome();
+  if (state.sel) openPanel(state.sel, true);
+  if (window.CartoContribute) window.CartoContribute.relabel();
+  dirty = true;
+}
+function setLang(l) { lang = l; try { localStorage.setItem("cartoLang", l); } catch (e) {} applyLang(); }
+document.getElementById("langBtn").onclick = () => setLang(lang === "en" ? "fr" : "en");
+// Keep the contribution buttons clear of the masthead at every width and language.
+function placeChrome() {
+  const mast = document.querySelector(".mast").getBoundingClientRect();
+  const root = document.documentElement.style;
+  root.setProperty("--cta-top", Math.round(mast.bottom + 10) + "px");
+  const cta = document.querySelector(".cta").getBoundingClientRect();
+  root.setProperty("--lang-top", Math.round(cta.bottom + 8) + "px");
+  root.setProperty("--filters-max", Math.max(160, innerWidth <= 720 ? innerHeight * .55 : innerHeight - (cta.bottom + 8 + 36) - 26) + "px");
+  chromeTop = innerWidth <= 720 ? cta.bottom + 6 : 110;
+}
+
+// ---------- filters ----------
 function chipRow(el, items, set, opts = {}) {
-  el.innerHTML = items.map(i => `<button class="chip" data-id="${esc(i.id)}" aria-pressed="${set.has(i.id)}" style="--c:${esc(i.color || "#eee2c8")}">${opts.swatch ? (i.dashed ? `<svg width="22" height="6"><line x1="0" y1="3" x2="22" y2="3" stroke="${esc(i.color)}" stroke-width="2" stroke-dasharray="2 3"/></svg>` : (opts.line ? `<svg width="22" height="6"><line x1="0" y1="3" x2="22" y2="3" stroke="${esc(i.color)}" stroke-width="2.4"/></svg>` : "<i></i>")) : ""}${esc(i.label)}${i.count != null ? ` <small>${i.count}</small>` : ""}</button>`).join("");
+  el.innerHTML = items.map(i => `<button class="chip" data-id="${esc(i.id)}" aria-pressed="${set.has(i.id)}" style="--c:${esc(i.color || "#eee2c8")}">${opts.swatch ? (i.dashed ? `<svg width="22" height="6"><line x1="0" y1="3" x2="22" y2="3" stroke="${esc(i.color)}" stroke-width="2" stroke-dasharray="${i.dashed}"/></svg>` : (opts.line ? `<svg width="22" height="6"><line x1="0" y1="3" x2="22" y2="3" stroke="${esc(i.color)}" stroke-width="2.4"/></svg>` : "<i></i>")) : ""}${esc(i.label)}${i.count != null ? ` <small>${i.count}</small>` : ""}</button>`).join("");
+  if (el.dataset.wired) return;
+  el.dataset.wired = 1;
   el.addEventListener("click", e => {
     const b = e.target.closest("button"); if (!b) return;
     const id = b.dataset.id;
@@ -439,59 +554,111 @@ function chipRow(el, items, set, opts = {}) {
     render();
   });
 }
-chipRow(document.getElementById("fGenre"), G.families.map(f => ({ ...f, count: nodes.filter(n => n.families.includes(f.id)).length })).concat([{ id: "none", label: "Genre unknown", color: "#8f8672", count: nodes.filter(n => !n.families.length).length }]), state.fam, { swatch: true });
-chipRow(document.getElementById("fGeo"), GEO.map(g => ({ ...g, count: nodes.filter(n => n.geo_group === g.id).length })), state.geo);
-chipRow(document.getElementById("fEra"), ERAS.concat([{ id: "unknown", label: "Dates unknown" }]).map(e => ({ ...e, count: nodes.filter(n => e.id === "unknown" ? !n.decades.length : n.decades.includes(e.id)).length })), state.era);
-chipRow(document.getElementById("fRel"), REL.map(r => ({ ...r, dashed: r.evidence === "calculated", count: edges.filter(e => e.type === r.id).length })), state.rel, { swatch: true, line: true });
+function renderChips() {
+  chipRow(document.getElementById("fGenre"), G.families.map(f => ({ ...f, label: famLabel(f), count: nodes.filter(n => n.families.includes(f.id)).length })).concat([{ id: "none", label: T.genreUnknown, color: "#8f8672", count: nodes.filter(n => !n.families.length).length }]), state.fam, { swatch: true });
+  chipRow(document.getElementById("fGeo"), GEO.map(g => ({ ...g, label: geoLabel(g), count: nodes.filter(n => n.geo_group === g.id).length })), state.geo);
+  chipRow(document.getElementById("fEra"), ERAS.concat([{ id: "unknown", label: T.datesUnknown }]).map(e => ({ ...e, count: nodes.filter(n => e.id === "unknown" ? !n.decades.length : n.decades.includes(e.id)).length })), state.era);
+  chipRow(document.getElementById("fRel"), REL.map(r => ({ ...r, label: relLabel(r), dashed: r.evidence === "calculated" ? "2 3" : (r.evidence === "self_reported" || r.evidence === "unverified") ? "6 4" : null, count: edges.filter(e => e.type === r.id).length })), state.rel, { swatch: true, line: true });
+}
 
+// ---------- detail panel ----------
 const panel = document.getElementById("panel");
-const srcLinks = arr => (arr || []).map(s => `<a class="src" href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title || hostOf(s.url))}</a>`).join(", ");
+const srcLinks = arr => (arr || []).map(s => s.url ? `<a class="src" href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title || hostOf(s.url))}</a>` : `<span class="src">${esc(s.owner ? T.ownerConfirmed : T.selfReported)}</span>`).join(", ");
 function hostOf(u) { try { return new URL(u).hostname.replace("www.", ""); } catch (e) { return "source"; } }
-function openPanel(id) {
+const badge = ev => ev === "documented" ? `<span class="badge doc">${esc(T.documented)}</span>` : ev === "calculated" ? `<span class="badge calc">${esc(T.calculated)}</span>` : ev === "unverified" ? `<span class="badge self">${esc(T.unverified)}</span>` : `<span class="badge self">${esc(T.selfReported)}</span>`;
+const idNote = n => (lang === "fr" && n.identity_note_fr) || n.identity_note || "";
+function selfBlocks(n) {
+  return (n.self_reported || []).map(b => `<div class="selfbox"><p style="margin:0 0 4px"><b>${esc(T.selfTitle)}</b> <span class="badge self">${esc(T.selfReported)}</span></p>
+    <dl>${b.relationships ? `<dt>${esc(T.selfRel)}</dt><dd>${b.relationships.map(r => esc(r === "other" && b.other_relationship ? b.other_relationship : (T.rel[r] || r))).join(", ")}</dd>` : ""}
+    ${b.years ? `<dt>${esc(T.selfYears)}</dt><dd>${esc(b.years)}</dd>` : ""}
+    ${b.place ? `<dt>${esc(T.selfPlace)}</dt><dd>${esc(b.place)}</dd>` : ""}
+    ${b.genres ? `<dt>${esc(T.selfGenres)}</dt><dd>${b.genres.map(esc).join(", ")}</dd>` : ""}
+    ${b.connections_named ? `<dt>${esc(T.selfNamed)}</dt><dd>${b.connections_named.map(esc).join(", ")}</dd>` : ""}
+    ${b.links ? `<dt>${esc(T.selfLinks)}</dt><dd>${b.links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener nofollow ugc">${esc(l.title)}</a>`).join(", ")}</dd>` : ""}</dl>
+    ${b.memory ? `<p style="margin:6px 0 0"><b>${esc(T.selfMemory)}</b><br>${esc(b.memory).replace(/\n/g, "<br>")}</p>` : ""}
+    <p class="src" style="margin:6px 0 0">${esc(T.selfNote)}</p></div>`).join("");
+}
+function openPanel(id, keepScroll) {
   const n = byId[id]; if (!n) return;
   state.sel = id; render();
   const conn = edges.filter(e => e.source === id || e.target === id);
-  const doc = conn.filter(e => e.evidence === "documented"), calc = conn.filter(e => e.evidence === "calculated");
+  const doc = conn.filter(e => e.evidence === "documented"), calc = conn.filter(e => e.evidence === "calculated"), selfr = conn.filter(e => e.evidence === "self_reported" || e.evidence === "unverified");
   const other = e => byId[e.source === id ? e.target : e.source];
   const grouped = {};
-  doc.forEach(e => (grouped[e.type] = grouped[e.type] || []).push(e));
+  doc.concat(selfr).forEach(e => (grouped[e.type] = grouped[e.type] || []).push(e));
   const isHub = !!n.kind;
-  panel.innerHTML = `<button class="x" aria-label="Close">×</button>
+  const st = T.status[n.identity_status] || n.identity_status, cf = T.conf[n.identity_confidence] || n.identity_confidence;
+  const top = panel.scrollTop;
+  panel.innerHTML = `<button class="x" aria-label="${esc(T.close)}">×</button>
   <h2>${esc(n.name)}</h2>
-  ${isHub ? `<p class="listed">${n.kind === "label" ? "Record label" : "Person"} linking acts on the client list. Not itself a listed client.</p>` :
-  `<p class="listed">Listed as “${esc(n.listed_as)}” on the Breakglass client list. Identity: <b class="conf-${esc(n.identity_confidence)}">${esc(n.identity_status)}, ${esc(n.identity_confidence)} confidence</b>${n.identity_note ? `. ${esc(n.identity_note)}` : ""}</p>
-  <dl>
-   <dt>Kind</dt><dd>${esc(n.type_label)}</dd>
-   <dt>Genres</dt><dd>${n.genres.length ? n.genres.map(g => esc(g.name)).join(", ") : "Unknown"}${n.genres.length ? `<br>${srcLinks(uniqSources(n.genres))}` : ""}</dd>
-   <dt>Origin</dt><dd>${n.origin ? esc(n.origin.value) + "<br>" + srcLinks([n.origin]) : "Unknown"}</dd>
-   ${n.based_in ? `<dt>Based in</dt><dd>${esc(n.based_in.value)}<br>${srcLinks([n.based_in])}</dd>` : ""}
-   <dt>Active</dt><dd>${n.active && n.active.begin ? esc(n.active.begin) + " to " + esc(n.active.end || "present or unknown") + "<br>" + srcLinks([n.active]) : "Unknown"}</dd>
-   <dt>On the list</dt><dd>${n.first_listed ? "Since at least " + esc(n.first_listed.date.slice(0, 4)) + "<br>" + srcLinks([n.first_listed]) : "Current list"}</dd>
+  ${isHub ? `<p class="listed">${esc(n.kind === "label" ? T.recordLabel : T.person)} ${esc(T.hubNote)}</p>` :
+  n.contributed ? `<p class="listed">${esc(T.communityStar)}</p>` :
+  n.curated ? `<p class="listed">${esc(T.curatedStar)} ${esc(T.identity)}: <b class="conf-owner">${esc(st)}</b>${idNote(n) ? `. ${esc(idNote(n))}` : ""}</p>` :
+  `<p class="listed">${esc(T.listedAs(n.listed_as))} ${esc(T.identity)}: <b class="conf-${esc(n.identity_confidence)}">${esc(st)}, ${esc(cf)}</b>${idNote(n) ? `. ${esc(idNote(n))}` : ""}${n.owner_confirmed ? ` ${esc(T.ownerConfirmedId)}` : ""}</p>`}
+  <div class="panel-actions">
+    <button class="primary" data-act="share">${esc(T.share)}</button>
+    ${isHub ? "" : `<button data-act="image">${esc(T.shareImage)}</button>`}
+    <button data-act="suggest">${esc(T.suggest)}</button>
+  </div>
+  ${isHub ? "" : `<dl>
+   <dt>${esc(T.kind)}</dt><dd>${esc(lang === "fr" && n.type_label_fr ? n.type_label_fr : typeLabel(n.type_label))}</dd>
+   ${n.roles && n.roles.length ? `<dt>${esc(T.rolesL)}</dt><dd>${n.roles.map(r => esc(T.roles[r] || r)).join(", ")}</dd>` : ""}
+   <dt>${esc(T.genres)}</dt><dd>${n.genres.length ? n.genres.map(g => esc(g.name)).join(", ") : esc(T.unknown)}${n.genres.length ? `<br>${srcLinks(uniqSources(n.genres))}` : ""}</dd>
+   <dt>${esc(T.originL)}</dt><dd>${n.origin ? esc(n.origin.value) + "<br>" + srcLinks([n.origin]) : esc(T.unknown)}</dd>
+   ${n.based_in ? `<dt>${esc(T.basedIn)}</dt><dd>${esc(n.based_in.value)}<br>${srcLinks([n.based_in])}</dd>` : ""}
+   <dt>${esc(T.active)}</dt><dd>${n.active && n.active.begin ? esc(n.active.begin) + (lang === "fr" ? " à " : " to ") + esc(n.active.end || T.toPresent) + "<br>" + srcLinks([n.active]) : esc(T.unknown)}</dd>
+   ${n.contributed || n.curated ? "" : `<dt>${esc(T.onList)}</dt><dd>${n.first_listed ? esc(T.sinceAtLeast(n.first_listed.date.slice(0, 4))) + "<br>" + srcLinks([n.first_listed]) : esc(T.currentList)}</dd>`}
   </dl>`}
-  ${n.bg_credits && n.bg_credits.length ? `<h3>Documented at Breakglass</h3><ul>${groupCredits(n.bg_credits).slice(0, 12).map(g => `<li><b>${esc(g.release)}</b>${g.year ? ` (${esc(g.year)})` : ""}: ${esc(g.role)}${g.items.length > 1 ? `, ${g.items.length} tracks` : (g.items[0].title !== g.release ? `, “${esc(g.items[0].title)}”` : "")} ${srcLinks(g.items.slice(0, 3).map(c => ({ url: c.url, title: hostOf(c.url) === "musicbrainz.org" ? "MusicBrainz" : null })))}</li>`).join("")}${groupCredits(n.bg_credits).length > 12 ? `<li>and more in the dataset</li>` : ""}</ul>` : ""}
-  ${Object.keys(grouped).length ? Object.entries(grouped).map(([t, es]) => `<h3>${esc(relStyle[t].label)} <span class="badge doc">documented</span></h3><ul>${es.map(e => `<li><a href="#" data-go="${esc(other(e).id)}">${esc(other(e).name)}</a>${e.label ? `: ${esc(e.label)}` : ""} <span class="conf-${esc(e.confidence)}">(${esc(e.confidence)})</span><br>${srcLinks(e.sources)}</li>`).join("")}</ul>`).join("") : (isHub ? "" : `<h3>Connections</h3><p>No documented link to another listed act has been found yet.</p>`)}
-  ${calc.length ? `<h3>Sounds near <span class="badge calc">calculated</span></h3><div class="calcbox">Shared genre tags only. This is not evidence of a collaboration or a studio session.</div><ul>${calc.sort((a, b) => b.weight - a.weight).slice(0, 8).map(e => `<li><a href="#" data-go="${esc(other(e).id)}">${esc(other(e).name)}</a>: ${esc(e.label)}</li>`).join("")}</ul>` : ""}
-  ${!isHub && n.links && n.links.length ? `<h3>Records</h3><p class="src">${srcLinks(n.links)}</p>` : ""}`;
+  ${selfBlocks(n)}
+  ${n.bg_credits && n.bg_credits.length ? `<h3>${esc(T.docAt)}</h3><ul>${groupCredits(n.bg_credits).slice(0, 12).map(g => `<li><b>${esc(g.release)}</b>${g.year ? ` (${esc(g.year)})` : ""}: ${esc(g.role)}${g.items.length > 1 ? `, ${esc(T.tracks(g.items.length))}` : (g.items[0].title !== g.release ? `, “${esc(g.items[0].title)}”` : "")} ${srcLinks(g.items.slice(0, 3).map(c => ({ url: c.url, title: c.url && hostOf(c.url) === "musicbrainz.org" ? "MusicBrainz" : null, owner: !c.url })))}</li>`).join("")}${groupCredits(n.bg_credits).length > 12 ? `<li>${esc(T.andMore)}</li>` : ""}</ul>` : ""}
+  ${Object.keys(grouped).length ? Object.entries(grouped).map(([t, es]) => `<h3>${esc(relLabel(relStyle[t]))} ${badge(es[0].evidence)}</h3>${es[0].evidence === "self_reported" ? `<div class="calcbox">${esc(T.selfEdgeNote)}</div>` : es[0].evidence === "unverified" ? `<div class="calcbox">${esc(T.unverifiedNote)}</div>` : ""}<ul>${es.map(e => `<li><a href="#${esc(other(e).id)}" data-go="${esc(other(e).id)}">${esc(other(e).name)}</a>${e.label ? `: ${esc(e.label)}` : ""} <span class="conf-${esc(e.confidence)}">(${esc(T.conf[e.confidence] || e.confidence)})</span><br>${srcLinks(e.sources)}</li>`).join("")}</ul>`).join("") : (isHub ? "" : `<h3>${esc(T.connections)}</h3><p>${esc(T.noLinks)}</p>`)}
+  ${calc.length ? `<h3>${esc(T.soundsNear)} ${badge("calculated")}</h3><div class="calcbox">${esc(T.soundsNearNote)}</div><ul>${calc.sort((a, b) => b.weight - a.weight).slice(0, 8).map(e => `<li><a href="#${esc(other(e).id)}" data-go="${esc(other(e).id)}">${esc(other(e).name)}</a>: ${esc(e.label)}</li>`).join("")}</ul>` : ""}
+  ${!isHub && n.links && n.links.length ? `<h3>${esc(T.records)}</h3><p class="src">${srcLinks(n.links)}</p>` : ""}`;
   panel.classList.add("open");
-  panel.scrollTop = 0;
+  panel.scrollTop = keepScroll ? top : 0;
   panel.querySelector(".x").onclick = closePanel;
   panel.querySelectorAll("[data-go]").forEach(a => a.onclick = ev => { ev.preventDefault(); flyTo(a.dataset.go); });
+  panel.querySelector("[data-act=share]").onclick = () => shareLink(id);
+  const im = panel.querySelector("[data-act=image]"); if (im) im.onclick = () => shareImage(id);
+  panel.querySelector("[data-act=suggest]").onclick = ev => window.CartoContribute && window.CartoContribute.open("update", id, ev.currentTarget);
 }
 function groupCredits(cs) {
   const m = new Map();
   cs.forEach(c => { const rel = c.release || c.title; const k = rel + "|" + c.role; if (!m.has(k)) m.set(k, { release: rel, role: c.role, year: (c.date || "").slice(0, 4), items: [] }); m.get(k).items.push(c); });
   return [...m.values()];
 }
-function uniqSources(gs) { const m = new Map(); gs.forEach(g => (g.sources || []).forEach(s => m.set(s.url, s))); return [...m.values()]; }
-// Search
+function uniqSources(gs) { const m = new Map(); gs.forEach(g => (g.sources || []).forEach(s => m.set(s.url || "self", s))); return [...m.values()]; }
+
+// ---------- sharing ----------
+const toastEl = document.getElementById("toast");
+function toast(msg) { toastEl.textContent = msg; toastEl.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => toastEl.style.display = "none", 2600); }
+const shareUrl = id => CFG.shareBase.replace(/#.*$/, "") + "#" + encodeURIComponent(id);
+async function shareLink(id) {
+  const n = byId[id], url = shareUrl(id);
+  if (navigator.share && matchMedia("(pointer: coarse)").matches) { try { await navigator.share({ title: T.shareTitle(n.name), url }); return; } catch (e) { if (e.name === "AbortError") return; } }
+  try { await navigator.clipboard.writeText(url); toast(T.copied); } catch (e) { prompt(T.share, url); }
+}
+async function shareImage(id) {
+  const n = byId[id];
+  const blob = await window.CartoShare.render(n, { G, byId, edges, fam, lang, T });
+  const file = new File([blob], `breakglass-cartography-${id}.png`, { type: "image/png" });
+  if (navigator.canShare && navigator.canShare({ files: [file] }) && matchMedia("(pointer: coarse)").matches) {
+    try { await navigator.share({ files: [file], title: T.shareTitle(n.name), url: shareUrl(id) }); return; } catch (e) { if (e.name === "AbortError") return; }
+  }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+// ---------- search ----------
 const q = document.getElementById("q"), results = document.getElementById("results");
-const all = [...nodes, ...hubs].map(n => ({ id: n.id, name: n.name, hay: (n.name + " " + (n.listed_as || "") + " " + (n.aliases || []).join(" ") + " " + (n.genres || []).map(g => g.name).join(" ")).toLowerCase(), sub: n.kind ? (n.kind === "label" ? "label" : "person") : (n.families[0] ? fam[n.families[0]].label : "") }));
+const all = [...nodes, ...hubs].map(n => ({ id: n.id, name: n.name, hay: (n.name + " " + (n.listed_as || "") + " " + (n.aliases || []).join(" ") + " " + (n.genres || []).map(g => g.name).join(" ")).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""), n }));
 let cur = -1, hits = [];
+const subOf = n => n.kind ? (n.kind === "label" ? T.recordLabel : T.person) : (n.families[0] ? famLabel(fam[n.families[0]]) : "");
 q.addEventListener("input", () => {
-  const v = q.value.trim().toLowerCase();
+  const v = q.value.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
   hits = v ? all.filter(a => a.hay.includes(v)).slice(0, 12) : [];
   cur = -1;
-  results.innerHTML = hits.map((h, i) => `<li><button role="option" data-i="${i}" aria-selected="false"><span>${esc(h.name)}</span><small>${esc(h.sub)}</small></button></li>`).join("");
+  results.innerHTML = hits.map((h, i) => `<li><button role="option" data-i="${i}" aria-selected="false"><span>${esc(h.name)}</span><small>${esc(subOf(h.n))}</small></button></li>`).join("");
   results.style.display = hits.length ? "block" : "none";
 });
 results.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; pick(+b.dataset.i); });
@@ -500,25 +667,41 @@ q.addEventListener("keydown", e => {
   if (e.key === "Enter" && hits.length) pick(cur < 0 ? 0 : cur);
 });
 function pick(i) { const h = hits[i]; results.style.display = "none"; q.value = h.name; q.blur(); flyTo(h.id); }
-function closePanel() { panel.classList.remove("open"); state.sel = null; render(); layoutView(true); }
+
+// ---------- routing: #act-id opens a star (same links as the first release) ----------
+function setRoute(id) {
+  const url = location.pathname + location.search + (id ? "#" + id : "");
+  try { history.replaceState(null, "", url); } catch (e) {}
+  try { if (parent !== window) parent.postMessage({ type: "carto:route", id: id || "" }, "*"); } catch (e) {}
+}
+function closePanel() { panel.classList.remove("open"); state.sel = null; render(); layoutView(true); setRoute(""); }
 function flyTo(id) {
   const n = byId[id]; if (!n) return;
   openPanel(id);
   layoutView(true);
   faceTo(n.p, Math.max(zoomK, innerWidth <= 720 ? 1.6 : 1.8));
+  setRoute(id);
 }
-document.addEventListener("keydown", e => { if (e.key === "Escape" && state.sel) closePanel(); });
+addEventListener("hashchange", () => { const h = decodeURIComponent(location.hash.slice(1)); if (h && byId[h] && h !== state.sel) flyTo(h); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && state.sel && !document.getElementById("sheet").classList.contains("open")) closePanel(); });
 const tf = document.getElementById("toggleFilters"), fp = document.getElementById("filters");
 if (innerWidth <= 720) { fp.hidden = true; tf.setAttribute("aria-expanded", "false"); }
 tf.onclick = () => { fp.hidden = !fp.hidden; tf.setAttribute("aria-expanded", String(!fp.hidden)); layoutView(true); };
 document.getElementById("reset").onclick = () => { closePanel(); faceTo([0, 0, 1], 1); };
-addEventListener("resize", resize);
+document.getElementById("ctaFind").onclick = ev => window.CartoContribute.open("find", null, ev.currentTarget);
+document.getElementById("ctaAdd").onclick = ev => window.CartoContribute.open("add", null, ev.currentTarget);
+
+window.CARTO = { G, byId, nodes, hubs, edges, fam, esc, toast, flyTo, closePanel, cfg: CFG, get T() { return T; }, get lang() { return lang; }, famLabel };
+addEventListener("resize", () => { placeChrome(); resize(); });
+applyLang();
 resize();
 render();
 requestAnimationFrame(frame);
-document.fonts && document.fonts.ready.then(() => { dirty = true; });
+document.fonts && document.fonts.ready.then(() => { placeChrome(); layoutView(false); dirty = true; });
 const hash = decodeURIComponent(location.hash.slice(1));
 if (hash && byId[hash]) flyTo(hash);
+const open = qs.get("contribute");
+if (open === "add" || open === "find") window.CartoContribute.open(open);
 }
 </script>
 </body>
