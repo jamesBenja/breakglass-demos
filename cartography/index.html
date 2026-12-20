@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:,">
+<title>Breakglass: A Cartography of 20 Years of Sound</title>
+<meta name="claude:search" content="An interactive constellation map of the artists, labels and engineers on the Breakglass Studios client list in Montreal. Search, zoom and tap any star to see its genres, origin, era, documented sessions and connections, each with sources. Overlapping genre clouds show how scenes blend; calculated similarities are drawn apart from evidenced links. A network graph or archive map on a dark cracked-glass ground.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;800&family=Bagel+Fat+One&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#171713;--night:#0f0f0c;--paper:#eee2c8;--tan:#d9c09b;--red:#b82c23;--hot:#ff402d;--dim:#8f8672;--line:rgba(238,226,200,.16)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--night);color:var(--paper);font:15px/1.5 Archivo,Arial,Helvetica,sans-serif;overflow:hidden}
+a{color:var(--paper)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid #5bbfff;outline-offset:2px}
+#stage{position:fixed;inset:0}
+#stage canvas{display:block;touch-action:none;cursor:grab}
+#stage canvas:active{cursor:grabbing}
+.mast{position:fixed;left:16px;top:14px;z-index:3;pointer-events:none;max-width:min(560px,calc(100% - 32px))}
+.mast h1{margin:0;font:400 clamp(40px,7vw,78px)/.86 Anton,Impact,sans-serif;letter-spacing:.01em;color:var(--paper)}
+.mast h1 span{display:block;font:400 clamp(15px,2.1vw,22px)/1.1 Archivo,Arial,sans-serif;font-weight:800;letter-spacing:0;margin-top:8px;color:var(--tan)}
+.mast p{margin:8px 0 0;font-size:13px;color:var(--dim);max-width:46ch}
+.tools{position:fixed;right:16px;top:14px;z-index:4;display:flex;gap:8px;align-items:flex-start}
+.search{position:relative;width:min(300px,calc(100vw - 32px))}
+.search input{width:100%;height:44px;border:1.5px solid var(--paper);background:rgba(15,15,12,.86);padding:0 14px;font-size:16px;border-radius:0}
+.search input::placeholder{color:var(--dim)}
+.search ul{position:absolute;left:0;right:0;top:46px;margin:0;padding:0;list-style:none;background:var(--ink);border:1.5px solid var(--paper);max-height:50vh;overflow:auto;display:none}
+.search li button{width:100%;text-align:left;background:none;border:0;padding:10px 14px;min-height:44px;display:flex;justify-content:space-between;gap:10px}
+.search li button:hover,.search li button[aria-selected=true]{background:var(--red)}
+.search li small{color:var(--tan)}
+.btn{height:44px;min-width:44px;padding:0 14px;background:var(--paper);color:var(--ink);border:0;font-weight:800;border-radius:0}
+.btn.ghost{background:rgba(15,15,12,.86);color:var(--paper);border:1.5px solid var(--paper)}
+#filters{position:fixed;left:16px;bottom:16px;z-index:4;width:min(380px,calc(100vw - 32px));max-height:calc(100vh - 220px);overflow:auto;background:rgba(15,15,12,.92);border:1.5px solid var(--line);padding:14px 14px 10px;backdrop-filter:blur(6px)}
+#filters[hidden]{display:none}
+#filters h2{font:400 22px/1 Anton,Impact,sans-serif;margin:0 0 10px;letter-spacing:.02em}
+#filters h3{font-size:13px;font-weight:800;margin:12px 0 6px;color:var(--tan)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:34px;padding:5px 10px;border:1.5px solid var(--c,var(--paper));background:transparent;font-size:13px;display:inline-flex;align-items:center;gap:7px;border-radius:999px}
+.chip i{width:10px;height:10px;border-radius:50%;background:var(--c,var(--paper));flex:none}
+.chip[aria-pressed=false]{opacity:.38}
+.chip svg{flex:none}
+.note{font-size:12px;color:var(--dim);margin:10px 0 0}
+#panel{position:fixed;right:16px;top:72px;bottom:16px;width:min(420px,calc(100vw - 32px));z-index:5;background:var(--paper);color:var(--ink);overflow:auto;padding:18px 18px 24px;display:none;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+#panel.open{display:block}
+#panel a{color:var(--ink)}
+#panel .x{position:sticky;top:0;float:right;margin:-6px -6px 0 0;width:44px;height:44px;border:0;background:var(--ink);color:var(--paper);font-size:22px;line-height:1}
+#panel h2{font:400 clamp(30px,5vw,44px)/.95 "Bagel Fat One",Archivo,sans-serif;margin:4px 50px 6px 0;color:var(--red);overflow-wrap:anywhere}
+#panel .listed{font-size:13px;margin:0 0 12px}
+#panel h3{font:400 18px/1 Anton,Impact,sans-serif;letter-spacing:.02em;margin:18px 0 6px;border-top:2px solid var(--ink);padding-top:8px}
+#panel dl{display:grid;grid-template-columns:7.5em 1fr;gap:4px 10px;margin:0;font-size:14px}
+#panel dt{font-weight:800}
+#panel dd{margin:0}
+#panel ul{margin:0;padding-left:18px;font-size:14px}
+#panel li{margin:3px 0}
+.badge{display:inline-block;font-size:11px;font-weight:800;padding:1px 7px;border:1.5px solid currentColor;border-radius:999px;margin-left:4px;vertical-align:1px;white-space:nowrap}
+.badge.doc{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.badge.calc{border-style:dashed}
+.src{font-size:12px}
+.conf-high{color:#1f6b3a}.conf-medium{color:#8a5a00}.conf-low,.conf-unresolved{color:var(--red)}
+.calcbox{border:1.5px dashed var(--ink);padding:8px 10px;margin-top:6px;font-size:13px}
+.legend{position:fixed;right:16px;bottom:16px;z-index:3;font-size:12px;color:var(--tan);text-align:right;line-height:1.7;pointer-events:none}
+.legend b{color:var(--paper)}
+.legend svg{vertical-align:middle;margin-left:6px}
+.node text{font:600 12.5px Archivo,Arial,sans-serif;fill:var(--paper);paint-order:stroke;stroke:var(--night);stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+.node{cursor:pointer}
+.node.dim{opacity:.13}
+.edge.dim{opacity:.04}
+.fam-label{font:400 22px Anton,Impact,sans-serif;letter-spacing:.04em;pointer-events:none;opacity:.62}
+#loading{position:fixed;inset:0;display:grid;place-items:center;font:400 28px Anton,Impact,sans-serif;color:var(--tan);z-index:1}
+@media(max-width:720px){
+ .mast p{display:none}
+ .tools{top:auto;bottom:12px;right:12px;left:12px}
+ .search{flex:1;width:auto}
+ .search ul{top:auto;bottom:46px}
+ #filters{left:12px;right:12px;width:auto;bottom:66px;max-height:55vh}
+ #panel{left:0;right:0;bottom:0;top:auto;width:auto;max-height:72vh;padding-bottom:40px}
+ .legend{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="loading">Charting the constellation</div>
+<div id="stage" aria-label="Constellation map of Breakglass clients"></div>
+<div class="mast">
+  <h1>Breakglass<span>A Cartography of 20 Years of Sound</span></h1>
+  <p id="lede">Every act on the Breakglass client list, on a globe of genres. Drag to spin, scroll to zoom, tap a star. Solid arcs are documented links; dashed arcs are calculated likeness, never proof of a session.</p>
+</div>
+<div class="tools">
+  <div class="search" role="combobox" aria-expanded="false" aria-haspopup="listbox" aria-owns="results">
+    <input id="q" type="search" placeholder="Search artists, labels, people" autocomplete="off" aria-label="Search the map" aria-controls="results">
+    <ul id="results" role="listbox"></ul>
+  </div>
+  <button class="btn" id="toggleFilters" aria-expanded="true" aria-controls="filters">Filters</button>
+</div>
+<section id="filters" aria-label="Map filters">
+  <h2>Filters</h2>
+  <h3>Genre clouds</h3><div class="chips" id="fGenre"></div>
+  <h3>Origin</h3><div class="chips" id="fGeo"></div>
+  <h3>Active in</h3><div class="chips" id="fEra"></div>
+  <h3>Relationships</h3><div class="chips" id="fRel"></div>
+  <p class="note">Dashed lines are calculated from shared genre tags. They show likeness of sound, not a collaboration or a studio session.</p>
+  <p class="note" id="coverage"></p>
+  <div class="chips" style="margin-top:8px"><button class="chip" id="reset">Reset view</button></div>
+</section>
+<aside id="panel" aria-live="polite"></aside>
+<div class="legend" aria-hidden="true">
+  <div>Drag to spin · scroll or pinch to zoom</div>
+  <div><b>Red ring</b> documented Breakglass credit<svg width="22" height="22"><circle cx="11" cy="11" r="6" fill="#eee2c8"/><circle cx="11" cy="11" r="9" fill="none" stroke="#ff402d" stroke-width="2"/></svg></div>
+  <div><b>Hollow star</b> identity not yet verified<svg width="22" height="22"><circle cx="11" cy="11" r="6" fill="none" stroke="#8f8672" stroke-width="1.5" stroke-dasharray="2 2"/></svg></div>
+  <div><b>Diamond</b> label or person linking two or more acts<svg width="22" height="22"><rect x="6" y="6" width="10" height="10" transform="rotate(45 11 11)" fill="none" stroke="#d9c09b" stroke-width="1.5"/></svg></div>
+</div>
+<script src="graph.js"></script>
+<script>
+{
+const G = window.GRAPH;
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const fam = Object.fromEntries(G.families.map(f => [f.id, f]));
+const nodes = G.nodes, hubs = G.hubs, edges = G.edges;
+const byId = Object.fromEntries([...nodes, ...hubs].map(n => [n.id, n]));
+const REL = G.relationship_types;
+const GEO = G.geo_groups;
+const ERAS = G.eras;
+const state = {
+  fam: new Set(G.families.map(f => f.id).concat(["none"])),
+  geo: new Set(GEO.map(g => g.id)),
+  era: new Set(ERAS.map(e => e.id).concat(["unknown"])),
+  rel: new Set(REL.filter(r => r.default_on).map(r => r.id)),
+  sel: null
+};
+try { const s = JSON.parse(localStorage.getItem("bgmap") || "null"); if (s && s.rel) state.rel = new Set(s.rel); } catch (e) {}
+
+document.getElementById("loading").remove();
+document.getElementById("coverage").textContent = G.meta.coverage_line;
+
+// ---------- Globe: the flat genre layout wrapped onto a sphere ----------
+const stage = document.getElementById("stage");
+const cv = document.createElement("canvas");
+cv.setAttribute("tabindex", "0");
+cv.setAttribute("role", "img");
+cv.setAttribute("aria-label", "Rotating globe of Breakglass clients. Drag to spin, scroll or pinch to zoom, arrow keys rotate, plus and minus zoom. Use search to open any act.");
+stage.appendChild(cv);
+const ctx = cv.getContext("2d");
+const relStyle = Object.fromEntries(REL.map(r => [r.id, r]));
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// layout (x, y) -> unit vector. Breakglass at the pole facing the viewer, the outer orbit wraps round the back.
+const SPAN = 580, CAP = Math.PI * .9;
+function toSphere(x, y) {
+  const phi = Math.min(Math.hypot(x, y) / SPAN, 1) * CAP, lam = Math.atan2(y, x);
+  return [Math.sin(phi) * Math.cos(lam), Math.sin(phi) * Math.sin(lam), Math.cos(phi)];
+}
+[...nodes, ...hubs].forEach(n => n.p = toSphere(n.x, n.y));
+G.families.forEach(f => f.p = toSphere(f.label_x, f.label_y));
+G.clouds.forEach(c => { c.p = toSphere(c.x, c.y); c.ang = c.r / SPAN * CAP; });
+const cracks = G.cracks.filter(d => !d.includes("A")).map(d => d.slice(1).split("L").map(s => s.split(",").map(Number)))
+  .map(pts => { const out = []; for (let i = 1; i < pts.length; i++) for (let t = 0; t < 1; t += .25) out.push(toSphere(pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * t, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * t)); return out; });
+const rings = [.18, .38, .58, .78].map(f => { const out = []; for (let a = 0; a <= 64; a++) out.push([Math.sin(f * Math.PI) * Math.cos(a / 32 * Math.PI), Math.sin(f * Math.PI) * Math.sin(a / 32 * Math.PI), Math.cos(f * Math.PI)]); return out; });
+
+// quaternion orientation
+const qmul = (a, b) => [a[0]*b[0]-a[1]*b[1]-a[2]*b[2]-a[3]*b[3], a[0]*b[1]+a[1]*b[0]+a[2]*b[3]-a[3]*b[2], a[0]*b[2]-a[1]*b[3]+a[2]*b[0]+a[3]*b[1], a[0]*b[3]+a[1]*b[2]-a[2]*b[1]+a[3]*b[0]];
+const qaxis = (ax, ang) => { const s = Math.sin(ang / 2), l = Math.hypot(...ax) || 1; return [Math.cos(ang / 2), ax[0] / l * s, ax[1] / l * s, ax[2] / l * s]; };
+const qnorm = q => { const l = Math.hypot(...q); return q.map(v => v / l); };
+function qslerp(a, b, t) {
+  let d = a[0]*b[0]+a[1]*b[1]+a[2]*b[2]+a[3]*b[3]; if (d < 0) { b = b.map(v => -v); d = -d; }
+  if (d > .9995) return qnorm(a.map((v, i) => v + (b[i] - v) * t));
+  const th = Math.acos(d), s = Math.sin(th);
+  return a.map((v, i) => (v * Math.sin((1 - t) * th) + b[i] * Math.sin(t * th)) / s);
+}
+function rotM(q) {
+  const [w, x, y, z] = q;
+  return [1-2*(y*y+z*z), 2*(x*y-w*z), 2*(x*z+w*y), 2*(x*y+w*z), 1-2*(x*x+z*z), 2*(y*z-w*x), 2*(x*z-w*y), 2*(y*z+w*x), 1-2*(x*x+y*y)];
+}
+let Q = qnorm(qmul(qaxis([1, 0, 0], -.22), qaxis([0, 1, 0], .18)));
+let zoomK = 1, W = 0, H = 0, DPR = 1, M = rotM(Q);
+const view = { cx: 0, cy: 0, R: 100 };
+const rot = p => [M[0]*p[0]+M[1]*p[1]+M[2]*p[2], M[3]*p[0]+M[4]*p[1]+M[5]*p[2], M[6]*p[0]+M[7]*p[1]+M[8]*p[2]];
+const FOCAL = 3.2;
+function proj(p, lift = 1) {
+  const r = rot(p), s = FOCAL / (FOCAL - r[2] * lift);
+  return { x: view.cx + r[0] * lift * view.R * s, y: view.cy + r[1] * lift * view.R * s, z: r[2], s };
+}
+
+function freeArea() {
+  const mob = innerWidth <= 720;
+  const fpOpen = !document.getElementById("filters").hidden && !mob;
+  const pOpen = panel.classList.contains("open") && !mob;
+  const left = fpOpen ? 16 + Math.min(380, innerWidth - 32) + 16 : 12;
+  const right = pOpen ? innerWidth - Math.min(420, innerWidth - 32) - 32 : innerWidth - 12;
+  const top = mob ? 100 : 110, bottom = mob ? (panel.classList.contains("open") ? innerHeight * .72 : 70) : 16;
+  return { x0: left, x1: right, y0: top, y1: innerHeight - bottom };
+}
+let viewT = null;
+function layoutView(animate) {
+  const a = freeArea();
+  const t = { cx: (a.x0 + a.x1) / 2, cy: (a.y0 + a.y1) / 2, R: Math.max(60, Math.min(a.x1 - a.x0, a.y1 - a.y0) / 2 * (innerWidth <= 720 ? .88 : .74)) };
+  if (animate && !reduce) viewT = { from: { ...view }, to: t, t0: performance.now() }; else Object.assign(view, t);
+}
+function resize() {
+  DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+  cv.width = W * DPR; cv.height = H * DPR; cv.style.width = W + "px"; cv.style.height = H + "px";
+  layoutView(false); dirty = true;
+}
+
+let vis = new Set(), focus = null, hubUsed = new Set(), dirty = true;
+function visibleNode(n) {
+  const famOk = n.families.length ? n.families.some(f => state.fam.has(f)) : state.fam.has("none");
+  const geoOk = state.geo.has(n.geo_group);
+  const eraOk = n.decades.length ? n.decades.some(d => state.era.has(d)) : state.era.has("unknown");
+  return famOk && geoOk && eraOk;
+}
+function render() {
+  vis = new Set(nodes.filter(visibleNode).map(n => n.id));
+  hubs.forEach(h => vis.add(h.id));
+  focus = null;
+  if (state.sel) {
+    focus = new Set([state.sel]);
+    edges.forEach(e => { if (state.rel.has(e.type) && (e.source === state.sel || e.target === state.sel)) { focus.add(e.source); focus.add(e.target); } });
+  }
+  hubUsed = new Set();
+  edges.forEach(e => { if (state.rel.has(e.type) && vis.has(e.source) && vis.has(e.target)) { hubUsed.add(e.source); hubUsed.add(e.target); } });
+  try { localStorage.setItem("bgmap", JSON.stringify({ rel: [...state.rel] })); } catch (e) {}
+  dirty = true;
+}
+const shown = n => n.kind ? hubUsed.has(n.id) : vis.has(n.id);
+const dimOf = id => focus && !focus.has(id);
+const hex = (c, a) => c + Math.round(Math.max(0, Math.min(1, a)) * 255).toString(16).padStart(2, "0");
+const depthA = z => z > 0 ? .55 + .45 * z : Math.max(.06, .35 + z * .3);
+
+let drawn = [];
+function draw() {
+  const R = view.R * zoomK;
+  const vR = view.R; view.R = R;
+  M = rotM(Q);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.fillStyle = "#0f0f0c"; ctx.fillRect(0, 0, W, H);
+  // globe body
+  const rim = R * FOCAL / Math.sqrt(FOCAL * FOCAL - 1);
+  const body = ctx.createRadialGradient(view.cx - R * .3, view.cy - R * .35, R * .1, view.cx, view.cy, rim);
+  body.addColorStop(0, "#2c2a22"); body.addColorStop(.7, "#17160f"); body.addColorStop(1, "#0d0d0a");
+  ctx.fillStyle = body; ctx.beginPath(); ctx.arc(view.cx, view.cy, rim, 0, 7); ctx.fill();
+  const halo = ctx.createRadialGradient(view.cx, view.cy, rim * .96, view.cx, view.cy, rim * 1.12);
+  halo.addColorStop(0, "rgba(255,64,45,.16)"); halo.addColorStop(1, "rgba(255,64,45,0)");
+  ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(view.cx, view.cy, rim * 1.12, 0, 7); ctx.fill();
+  ctx.strokeStyle = "rgba(238,226,200,.34)"; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(view.cx, view.cy, rim, 0, 7); ctx.stroke();
+  // glass glint
+  ctx.strokeStyle = "rgba(238,226,200,.22)"; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.beginPath(); ctx.arc(view.cx, view.cy, rim * .93, Math.PI * 1.08, Math.PI * 1.36); ctx.stroke(); ctx.lineCap = "butt";
+  // graticule rings and cracks, back half faint
+  const line = (pts, col, wBack, wFront) => {
+    let prev = null;
+    for (const p of pts) { const q = proj(p); if (prev) { ctx.strokeStyle = q.z > 0 ? col : hex("#eee2c8", .025); ctx.lineWidth = q.z > 0 ? wFront : wBack; ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(q.x, q.y); ctx.stroke(); } prev = q; }
+  };
+  rings.forEach(r => line(r, "rgba(238,226,200,.07)", .5, .7));
+  cracks.forEach(c => line(c, "rgba(238,226,200,.09)", .5, .8));
+  // genre clouds
+  ctx.globalCompositeOperation = "screen";
+  for (const c of G.clouds) {
+    if (!state.fam.has(c.family)) continue;
+    const q = proj(c.p); if (q.z < -.12) continue;
+    const r = Math.sin(c.ang) * R * q.s * .82, a = (q.z > 0 ? .22 : .22 * (1 + q.z / .12)) * (focus ? .45 : 1) / Math.sqrt(Math.max(1, zoomK));
+    const g = ctx.createRadialGradient(q.x, q.y, 0, q.x, q.y, r);
+    const col = fam[c.family].color;
+    g.addColorStop(0, hex(col, a)); g.addColorStop(.6, hex(col, a * .38)); g.addColorStop(1, hex(col, 0));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(q.x, q.y, r, r * (.35 + .65 * Math.max(0, q.z)), 0, 0, 7); ctx.fill();
+  }
+  ctx.globalCompositeOperation = "source-over";
+  // edges as lifted great-circle arcs
+  for (const e of edges) {
+    if (!state.rel.has(e.type) || !vis.has(e.source) || !vis.has(e.target)) continue;
+    const a = byId[e.source].p, b = byId[e.target].p;
+    const dot = Math.max(-1, Math.min(1, a[0]*b[0]+a[1]*b[1]+a[2]*b[2])), om = Math.acos(dot), so = Math.sin(om) || 1;
+    const calc = e.evidence === "calculated", on = !focus || e.source === state.sel || e.target === state.sel;
+    const baseA = calc ? .4 : .78, N = 18;
+    ctx.lineWidth = (calc ? .8 : (on && focus ? 2.2 : 1.3)) * Math.sqrt(zoomK);
+    ctx.setLineDash(calc ? [2, 4] : []);
+    let prev = null;
+    for (let i = 0; i <= N; i++) {
+      const t = i / N, k1 = Math.sin((1 - t) * om) / so, k2 = Math.sin(t * om) / so;
+      const p = [a[0]*k1+b[0]*k2, a[1]*k1+b[1]*k2, a[2]*k1+b[2]*k2];
+      const q = proj(p, 1 + .16 * om / Math.PI * Math.sin(Math.PI * t) * 2);
+      if (prev) { ctx.strokeStyle = hex(relStyle[e.type].color, baseA * depthA(q.z) * (on ? 1 : .07)); ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(q.x, q.y); ctx.stroke(); }
+      prev = q;
+    }
+  }
+  ctx.setLineDash([]);
+  // the studio at the pole
+  { const q = proj([0, 0, 1]); const a = depthA(q.z);
+    ctx.strokeStyle = hex("#ff402d", a); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(q.x, q.y, 10 * q.s, 0, 7); ctx.stroke();
+    ctx.fillStyle = hex("#ff402d", a); ctx.beginPath(); ctx.arc(q.x, q.y, 3.2 * q.s, 0, 7); ctx.fill();
+    if (q.z > .2) { ctx.textAlign = "center"; ctx.font = "13px Anton, Impact, sans-serif"; ctx.fillText("BREAKGLASS", q.x, q.y + 26 * q.s); ctx.font = "600 9px Archivo, sans-serif"; ctx.fillStyle = hex("#d9c09b", a); ctx.fillText("7250 Clark St. since 2005", q.x, q.y + 39 * q.s); ctx.textAlign = "left"; } }
+  // stars, sorted back to front
+  drawn = [];
+  const items = [...hubs, ...nodes].filter(shown).map(n => ({ n, q: proj(n.p) })).sort((a, b) => a.q.z - b.q.z);
+  const labelScale = Math.min(1.5, .85 + .3 * Math.sqrt(zoomK)) * Math.max(.72, Math.min(1, view.R / zoomK / 300));
+  const labels = [];
+  for (const { n, q } of items) {
+    const dim = dimOf(n.id), a = depthA(q.z) * (dim ? .14 : 1);
+    const r = (n.kind ? 4.2 : n.r) * q.s * Math.pow(zoomK, .35);
+    if (n.kind) {
+      ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(Math.PI / 4);
+      ctx.fillStyle = hex("#0f0f0c", a); ctx.strokeStyle = hex(n.kind === "label" ? "#d9c09b" : "#eee2c8", a); ctx.lineWidth = 1.3;
+      ctx.fillRect(-r, -r, 2 * r, 2 * r); ctx.strokeRect(-r, -r, 2 * r, 2 * r); ctx.restore();
+    } else {
+      const col = n.families[0] ? fam[n.families[0]].color : "#eee2c8";
+      if (n.bg_credit_count) { ctx.strokeStyle = hex("#ff402d", a); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(q.x, q.y, r + 3.6 * q.s, 0, 7); ctx.stroke(); }
+      if (n.identity_status === "unresolved") {
+        ctx.setLineDash([2, 2]); ctx.strokeStyle = hex("#8f8672", a); ctx.lineWidth = 1.3; ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+      } else {
+        if (q.z > 0 && !dim) { ctx.shadowColor = col; ctx.shadowBlur = 10 * q.z; }
+        ctx.fillStyle = hex(col, a); ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
+        ctx.strokeStyle = hex("#eee2c8", a * .9); ctx.lineWidth = .8; ctx.stroke();
+      }
+    }
+    if (q.z > -.05) drawn.push({ id: n.id, x: q.x, y: q.y, r: Math.max(r, 6), z: q.z });
+    const sel = n.id === state.sel, linked = focus && focus.has(n.id);
+    const showLabel = !dim && (sel || linked || (q.z > (zoomK > 1.6 ? .12 : .32) && (!n.kind || zoomK > 1.8)));
+    if (showLabel) {
+      const la = Math.min(1, (q.z - .05) * 3) * (n.identity_status === "unresolved" ? .7 : 1);
+      if (la > 0) labels.push({ n, q, r, la, pri: (sel ? 3 : linked ? 2 : 0) + q.z });
+    }
+  }
+  // labels: front-most and selected first, skip any that would overlap
+  const placed = [];
+  labels.sort((a, b) => b.pri - a.pri);
+  for (const L of labels) {
+    const { n, q, r, la } = L, sel = n.id === state.sel;
+    const size = (n.kind ? 9.5 : 12) * labelScale * (.8 + .2 * q.s);
+    ctx.font = `${sel ? 800 : 600} ${size.toFixed(1)}px Archivo, Arial, sans-serif`;
+    const w = ctx.measureText(n.name).width, x = q.x + r + 5, y = q.y + 4;
+    const box = [x - 2, y - size, x + w + 2, y + 3];
+    if (L.pri < 2 && placed.some(p => box[0] < p[2] && box[2] > p[0] && box[1] < p[3] && box[3] > p[1])) continue;
+    placed.push(box);
+    ctx.lineWidth = 3.2; ctx.lineJoin = "round"; ctx.strokeStyle = hex("#0f0f0c", la * .9);
+    ctx.strokeText(n.name, x, y);
+    ctx.fillStyle = hex(n.kind ? "#d9c09b" : (n.identity_status === "unresolved" ? "#8f8672" : "#eee2c8"), la);
+    ctx.fillText(n.name, x, y);
+  }
+  // genre names float above the surface
+  ctx.textAlign = "center";
+  for (const f of G.families) {
+    if (!state.fam.has(f.id)) continue;
+    const q = proj(f.p, 1.06); if (q.z < .35) continue;
+    ctx.font = `${(20 * Math.min(1.4, .8 + .25 * Math.sqrt(zoomK)) * q.s).toFixed(1)}px Anton, Impact, sans-serif`;
+    ctx.fillStyle = hex(f.color, Math.min(.85, q.z * 1.4) * (focus ? .35 : 1));
+    ctx.fillText(f.label, q.x, q.y);
+  }
+  ctx.textAlign = "left";
+  view.R = vR;
+}
+
+// ---------- interaction ----------
+let vel = [0, 0], lastInteract = -1e9, dragging = false, anim = null;
+const pointers = new Map();
+let pinch0 = null, moved = 0;
+function spin(dx, dy) {
+  const s = 1 / (view.R * zoomK);
+  const ang = Math.hypot(dx, dy) * s;
+  if (ang) Q = qnorm(qmul(qaxis([-dy, dx, 0], ang), Q));
+}
+cv.addEventListener("pointerdown", e => {
+  cv.setPointerCapture(e.pointerId); pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  dragging = true; moved = 0; vel = [0, 0]; anim = null; lastInteract = performance.now();
+  if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch0 = { d: Math.hypot(a.x - b.x, a.y - b.y), k: zoomK }; }
+});
+cv.addEventListener("pointermove", e => {
+  const p = pointers.get(e.pointerId);
+  if (!p) { cv.style.cursor = hit(e.clientX, e.clientY) ? "pointer" : "grab"; return; }
+  const dx = e.clientX - p.x, dy = e.clientY - p.y;
+  p.x = e.clientX; p.y = e.clientY;
+  if (pointers.size === 2 && pinch0) {
+    const [a, b] = [...pointers.values()];
+    zoomK = Math.max(.55, Math.min(7, pinch0.k * Math.hypot(a.x - b.x, a.y - b.y) / pinch0.d));
+  } else { spin(dx, dy); vel = [dx, dy]; moved += Math.abs(dx) + Math.abs(dy); }
+  lastInteract = performance.now(); dirty = true;
+});
+const up = e => {
+  if (!pointers.has(e.pointerId)) return;
+  pointers.delete(e.pointerId);
+  if (pointers.size < 2) pinch0 = null;
+  if (!pointers.size) {
+    dragging = false;
+    if (moved < 6 && e.type === "pointerup") { const h = hit(e.clientX, e.clientY); if (h) flyTo(h.id); else if (state.sel) closePanel(); }
+  }
+};
+cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+cv.addEventListener("wheel", e => { e.preventDefault(); zoomK = Math.max(.55, Math.min(7, zoomK * Math.exp(-e.deltaY * .0015))); lastInteract = performance.now(); dirty = true; }, { passive: false });
+cv.addEventListener("keydown", e => {
+  const k = { ArrowLeft: [-40, 0], ArrowRight: [40, 0], ArrowUp: [0, -40], ArrowDown: [0, 40] }[e.key];
+  if (k) { e.preventDefault(); spin(...k); }
+  else if (e.key === "+" || e.key === "=") zoomK = Math.min(7, zoomK * 1.25);
+  else if (e.key === "-") zoomK = Math.max(.55, zoomK / 1.25);
+  else return;
+  lastInteract = performance.now(); dirty = true;
+});
+function hit(x, y) {
+  let best = null, bd = 1e9;
+  for (const d of drawn) { const dd = Math.hypot(d.x - x, d.y - y); if (dd < Math.max(14, d.r + 6) && (dd - d.z * 6) < bd) { bd = dd - d.z * 6; best = d; } }
+  return best;
+}
+// rotate so that p faces the viewer, then zoom in
+function faceTo(p, k) {
+  const r = rot(p), ez = [0, 0, 1];
+  const ax = [r[1] * ez[2] - r[2] * ez[1], r[2] * ez[0] - r[0] * ez[2], r[0] * ez[1] - r[1] * ez[0]];
+  const ang = Math.acos(Math.max(-1, Math.min(1, r[2])));
+  const target = ang > 1e-4 ? qnorm(qmul(qaxis(ax, ang), Q)) : Q;
+  if (reduce) { Q = target; zoomK = k; dirty = true; return; }
+  anim = { q0: Q, q1: target, k0: zoomK, k1: k, t0: performance.now(), dur: 900 };
+}
+
+function frame(now) {
+  if (viewT) { const t = Math.min(1, (now - viewT.t0) / 500), e = 1 - (1 - t) ** 3; for (const k of ["cx", "cy", "R"]) view[k] = viewT.from[k] + (viewT.to[k] - viewT.from[k]) * e; if (t >= 1) viewT = null; dirty = true; }
+  if (anim) {
+    const t = Math.min(1, (now - anim.t0) / anim.dur), e = t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
+    Q = qslerp(anim.q0, anim.q1, e); zoomK = anim.k0 + (anim.k1 - anim.k0) * e; dirty = true;
+    if (t >= 1) anim = null;
+  } else if (!dragging && (Math.abs(vel[0]) + Math.abs(vel[1]) > .05)) {
+    spin(vel[0], vel[1]); vel = [vel[0] * .93, vel[1] * .93]; dirty = true;
+  } else if (!dragging && !reduce && !state.sel && now - lastInteract > 2500) {
+    // idle drift around the globe's own axis
+    Q = qnorm(qmul(qaxis([0, 1, 0], .0018), Q)); dirty = true;
+  }
+  if (dirty) { draw(); dirty = false; }
+  requestAnimationFrame(frame);
+}
+
+function chipRow(el, items, set, opts = {}) {
+  el.innerHTML = items.map(i => `<button class="chip" data-id="${esc(i.id)}" aria-pressed="${set.has(i.id)}" style="--c:${esc(i.color || "#eee2c8")}">${opts.swatch ? (i.dashed ? `<svg width="22" height="6"><line x1="0" y1="3" x2="22" y2="3" stroke="${esc(i.color)}" stroke-width="2" stroke-dasharray="2 3"/></svg>` : (opts.line ? `<svg width="22" height="6"><line x1="0" y1="3" x2="22" y2="3" stroke="${esc(i.color)}" stroke-width="2.4"/></svg>` : "<i></i>")) : ""}${esc(i.label)}${i.count != null ? ` <small>${i.count}</small>` : ""}</button>`).join("");
+  el.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    const id = b.dataset.id;
+    set.has(id) ? set.delete(id) : set.add(id);
+    b.setAttribute("aria-pressed", set.has(id));
+    render();
+  });
+}
+chipRow(document.getElementById("fGenre"), G.families.map(f => ({ ...f, count: nodes.filter(n => n.families.includes(f.id)).length })).concat([{ id: "none", label: "Genre unknown", color: "#8f8672", count: nodes.filter(n => !n.families.length).length }]), state.fam, { swatch: true });
+chipRow(document.getElementById("fGeo"), GEO.map(g => ({ ...g, count: nodes.filter(n => n.geo_group === g.id).length })), state.geo);
+chipRow(document.getElementById("fEra"), ERAS.concat([{ id: "unknown", label: "Dates unknown" }]).map(e => ({ ...e, count: nodes.filter(n => e.id === "unknown" ? !n.decades.length : n.decades.includes(e.id)).length })), state.era);
+chipRow(document.getElementById("fRel"), REL.map(r => ({ ...r, dashed: r.evidence === "calculated", count: edges.filter(e => e.type === r.id).length })), state.rel, { swatch: true, line: true });
+
+const panel = document.getElementById("panel");
+const srcLinks = arr => (arr || []).map(s => `<a class="src" href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title || hostOf(s.url))}</a>`).join(", ");
+function hostOf(u) { try { return new URL(u).hostname.replace("www.", ""); } catch (e) { return "source"; } }
+function openPanel(id) {
+  const n = byId[id]; if (!n) return;
+  state.sel = id; render();
+  const conn = edges.filter(e => e.source === id || e.target === id);
+  const doc = conn.filter(e => e.evidence === "documented"), calc = conn.filter(e => e.evidence === "calculated");
+  const other = e => byId[e.source === id ? e.target : e.source];
+  const grouped = {};
+  doc.forEach(e => (grouped[e.type] = grouped[e.type] || []).push(e));
+  const isHub = !!n.kind;
+  panel.innerHTML = `<button class="x" aria-label="Close">×</button>
+  <h2>${esc(n.name)}</h2>
+  ${isHub ? `<p class="listed">${n.kind === "label" ? "Record label" : "Person"} linking acts on the client list. Not itself a listed client.</p>` :
+  `<p class="listed">Listed as “${esc(n.listed_as)}” on the Breakglass client list. Identity: <b class="conf-${esc(n.identity_confidence)}">${esc(n.identity_status)}, ${esc(n.identity_confidence)} confidence</b>${n.identity_note ? `. ${esc(n.identity_note)}` : ""}</p>
+  <dl>
+   <dt>Kind</dt><dd>${esc(n.type_label)}</dd>
+   <dt>Genres</dt><dd>${n.genres.length ? n.genres.map(g => esc(g.name)).join(", ") : "Unknown"}${n.genres.length ? `<br>${srcLinks(uniqSources(n.genres))}` : ""}</dd>
+   <dt>Origin</dt><dd>${n.origin ? esc(n.origin.value) + "<br>" + srcLinks([n.origin]) : "Unknown"}</dd>
+   ${n.based_in ? `<dt>Based in</dt><dd>${esc(n.based_in.value)}<br>${srcLinks([n.based_in])}</dd>` : ""}
+   <dt>Active</dt><dd>${n.active && n.active.begin ? esc(n.active.begin) + " to " + esc(n.active.end || "present or unknown") + "<br>" + srcLinks([n.active]) : "Unknown"}</dd>
+   <dt>On the list</dt><dd>${n.first_listed ? "Since at least " + esc(n.first_listed.date.slice(0, 4)) + "<br>" + srcLinks([n.first_listed]) : "Current list"}</dd>
+  </dl>`}
+  ${n.bg_credits && n.bg_credits.length ? `<h3>Documented at Breakglass</h3><ul>${groupCredits(n.bg_credits).slice(0, 12).map(g => `<li><b>${esc(g.release)}</b>${g.year ? ` (${esc(g.year)})` : ""}: ${esc(g.role)}${g.items.length > 1 ? `, ${g.items.length} tracks` : (g.items[0].title !== g.release ? `, “${esc(g.items[0].title)}”` : "")} ${srcLinks(g.items.slice(0, 3).map(c => ({ url: c.url, title: hostOf(c.url) === "musicbrainz.org" ? "MusicBrainz" : null })))}</li>`).join("")}${groupCredits(n.bg_credits).length > 12 ? `<li>and more in the dataset</li>` : ""}</ul>` : ""}
+  ${Object.keys(grouped).length ? Object.entries(grouped).map(([t, es]) => `<h3>${esc(relStyle[t].label)} <span class="badge doc">documented</span></h3><ul>${es.map(e => `<li><a href="#" data-go="${esc(other(e).id)}">${esc(other(e).name)}</a>${e.label ? `: ${esc(e.label)}` : ""} <span class="conf-${esc(e.confidence)}">(${esc(e.confidence)})</span><br>${srcLinks(e.sources)}</li>`).join("")}</ul>`).join("") : (isHub ? "" : `<h3>Connections</h3><p>No documented link to another listed act has been found yet.</p>`)}
+  ${calc.length ? `<h3>Sounds near <span class="badge calc">calculated</span></h3><div class="calcbox">Shared genre tags only. This is not evidence of a collaboration or a studio session.</div><ul>${calc.sort((a, b) => b.weight - a.weight).slice(0, 8).map(e => `<li><a href="#" data-go="${esc(other(e).id)}">${esc(other(e).name)}</a>: ${esc(e.label)}</li>`).join("")}</ul>` : ""}
+  ${!isHub && n.links && n.links.length ? `<h3>Records</h3><p class="src">${srcLinks(n.links)}</p>` : ""}`;
+  panel.classList.add("open");
+  panel.scrollTop = 0;
+  panel.querySelector(".x").onclick = closePanel;
+  panel.querySelectorAll("[data-go]").forEach(a => a.onclick = ev => { ev.preventDefault(); flyTo(a.dataset.go); });
+}
+function groupCredits(cs) {
+  const m = new Map();
+  cs.forEach(c => { const rel = c.release || c.title; const k = rel + "|" + c.role; if (!m.has(k)) m.set(k, { release: rel, role: c.role, year: (c.date || "").slice(0, 4), items: [] }); m.get(k).items.push(c); });
+  return [...m.values()];
+}
+function uniqSources(gs) { const m = new Map(); gs.forEach(g => (g.sources || []).forEach(s => m.set(s.url, s))); return [...m.values()]; }
+// Search
+const q = document.getElementById("q"), results = document.getElementById("results");
+const all = [...nodes, ...hubs].map(n => ({ id: n.id, name: n.name, hay: (n.name + " " + (n.listed_as || "") + " " + (n.aliases || []).join(" ") + " " + (n.genres || []).map(g => g.name).join(" ")).toLowerCase(), sub: n.kind ? (n.kind === "label" ? "label" : "person") : (n.families[0] ? fam[n.families[0]].label : "") }));
+let cur = -1, hits = [];
+q.addEventListener("input", () => {
+  const v = q.value.trim().toLowerCase();
+  hits = v ? all.filter(a => a.hay.includes(v)).slice(0, 12) : [];
+  cur = -1;
+  results.innerHTML = hits.map((h, i) => `<li><button role="option" data-i="${i}" aria-selected="false"><span>${esc(h.name)}</span><small>${esc(h.sub)}</small></button></li>`).join("");
+  results.style.display = hits.length ? "block" : "none";
+});
+results.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; pick(+b.dataset.i); });
+q.addEventListener("keydown", e => {
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); cur = Math.max(0, Math.min(hits.length - 1, cur + (e.key === "ArrowDown" ? 1 : -1))); results.querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-selected", i === cur)); }
+  if (e.key === "Enter" && hits.length) pick(cur < 0 ? 0 : cur);
+});
+function pick(i) { const h = hits[i]; results.style.display = "none"; q.value = h.name; q.blur(); flyTo(h.id); }
+function closePanel() { panel.classList.remove("open"); state.sel = null; render(); layoutView(true); }
+function flyTo(id) {
+  const n = byId[id]; if (!n) return;
+  openPanel(id);
+  layoutView(true);
+  faceTo(n.p, Math.max(zoomK, innerWidth <= 720 ? 1.6 : 1.8));
+}
+document.addEventListener("keydown", e => { if (e.key === "Escape" && state.sel) closePanel(); });
+const tf = document.getElementById("toggleFilters"), fp = document.getElementById("filters");
+if (innerWidth <= 720) { fp.hidden = true; tf.setAttribute("aria-expanded", "false"); }
+tf.onclick = () => { fp.hidden = !fp.hidden; tf.setAttribute("aria-expanded", String(!fp.hidden)); layoutView(true); };
+document.getElementById("reset").onclick = () => { closePanel(); faceTo([0, 0, 1], 1); };
+addEventListener("resize", resize);
+resize();
+render();
+requestAnimationFrame(frame);
+document.fonts && document.fonts.ready.then(() => { dirty = true; });
+const hash = decodeURIComponent(location.hash.slice(1));
+if (hash && byId[hash]) flyTo(hash);
+}
+</script>
+</body>
+</html>
