@@ -122,8 +122,50 @@ button{cursor:pointer;touch-action:manipulation}
 #sheet .hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
 #sheet .note-preview{background:var(--ink);color:var(--paper);padding:8px 10px;font-size:13px}
 #sheet .done{font-size:17px}
+.roleset{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px}
+.roleset label{display:flex;align-items:center;gap:8px;min-height:34px;font-size:13px;cursor:pointer;line-height:1.2}
+.roleset input{width:18px;height:18px;flex:none;margin:0;accent-color:var(--hot)}
+.roleset small,.chip small{color:var(--dim)}
+.roleset label.off{opacity:.55}
+.roleset .wide{grid-column:1/-1}
+.badge.own{border-style:double;border-width:3px;padding:0 6px}
+#panel details{font-size:13px;margin:6px 0 0}
+#panel summary{cursor:pointer;font-weight:800;min-height:32px}
+.recs{list-style:none;margin:6px 0 0;padding:0!important}
+.recs li{display:grid;grid-template-columns:48px 1fr auto;gap:10px;align-items:start;padding:8px 0;border-top:1px solid rgba(23,23,19,.15)}
+.recs img,.recs .noart{width:48px;height:48px;object-fit:cover;background:#2c2a22;display:block}
+.recs .rt{font-weight:800;background:none;border:0;padding:0;text-align:left;color:var(--ink);text-decoration:underline;text-underline-offset:2px;font-size:14px}
+.recs .meta{font-size:12px;color:#5c5547}
+.recs .lis{min-height:36px;padding:4px 10px;border:1.5px solid var(--ink);background:var(--ink);color:var(--paper);font-weight:800;font-size:12px}
+#rel{position:fixed;left:16px;top:72px;bottom:16px;width:min(440px,calc(100vw - 32px));z-index:6;background:var(--paper);color:var(--ink);overflow:auto;padding:18px 18px 28px;box-shadow:0 20px 60px rgba(0,0,0,.6);overscroll-behavior:contain}
+#rel[hidden]{display:none}
+#rel a{color:var(--ink)}
+#rel .x{position:sticky;top:0;float:right;margin:-6px -6px 0 0;width:44px;height:44px;border:0;background:var(--ink);color:var(--paper);font-size:22px;line-height:1}
+#rel .head{display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:start;margin-right:48px}
+#rel .head img,#rel .head .noart{width:120px;height:120px;object-fit:cover;background:#2c2a22;display:block}
+#rel h2{font:400 clamp(24px,4vw,34px)/1 "Bagel Fat One",Archivo,sans-serif;margin:0 0 6px;color:var(--red);overflow-wrap:anywhere}
+#rel h3{font:400 18px/1 Anton,Impact,sans-serif;letter-spacing:.02em;margin:18px 0 6px;border-top:2px solid var(--ink);padding-top:8px}
+#rel .by{font-size:14px;margin:0}
+#rel .by button,#rel .cr button.p{background:none;border:0;padding:0;color:var(--ink);font-weight:800;text-decoration:underline;font-size:inherit}
+#rel .cr{list-style:none;margin:0;padding:0;font-size:14px}
+#rel .cr li{padding:6px 0;border-bottom:1px solid rgba(23,23,19,.15)}
+#rel .pl{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+#rel .pl button{min-height:44px;padding:6px 12px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font-weight:800}
+#rel .pl button.on{background:var(--ink);color:var(--paper)}
+#rel .small{font-size:12px;color:#5c5547;margin:4px 0}
+#dock{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:9;width:min(480px,calc(100vw - 24px));background:var(--ink);border:1.5px solid var(--paper);box-shadow:0 12px 40px rgba(0,0,0,.6)}
+#dock[hidden]{display:none}
+#dock .bar{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;font-size:13px}
+#dock .bar b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#dock .bar button{min-height:36px;min-width:36px;padding:0 10px;border:1.5px solid var(--paper);background:transparent;color:var(--paper);font-weight:800;font-size:12px}
+#dock iframe{display:block;width:100%;border:0;background:#fff}
 @media(max-width:720px){
  .mast p{display:none}
+ #rel{left:0;right:0;bottom:0;top:auto;width:auto;max-height:80vh;z-index:8;padding-bottom:40px}
+ #rel .head{grid-template-columns:84px 1fr}
+ #rel .head img,#rel .head .noart{width:84px;height:84px}
+ #dock{bottom:70px}
+ .roleset{grid-template-columns:1fr}
  .cta{top:var(--cta-top,96px);left:12px;right:12px;max-width:none}
  .cta .btn{flex:1 1 0;font-size:14px;padding:8px 10px}
  #langBtn{left:auto;right:12px;top:14px}
@@ -160,6 +202,8 @@ button{cursor:pointer;touch-action:manipulation}
 </div>
 <section id="filters" aria-label="Map filters">
   <h2 data-i18n="filters">Filters</h2>
+  <h3 id="fRoleH" data-i18n="rolesH">Who</h3><div class="roleset" id="fRole" role="group" aria-labelledby="fRoleH"></div>
+  <p class="note" data-i18n="rolesNote"></p>
   <h3 data-i18n="genreClouds">Genre clouds</h3><div class="chips" id="fGenre"></div>
   <h3 data-i18n="origin">Origin</h3><div class="chips" id="fGeo"></div>
   <h3 data-i18n="activeIn">Active in</h3><div class="chips" id="fEra"></div>
@@ -174,15 +218,18 @@ button{cursor:pointer;touch-action:manipulation}
   <div><b data-i18n="legendRingB">Red ring</b> <span data-i18n="legendRing">documented Breakglass credit</span><svg width="22" height="22"><circle cx="11" cy="11" r="6" fill="#eee2c8"/><circle cx="11" cy="11" r="9" fill="none" stroke="#ff402d" stroke-width="2"/></svg></div>
   <div><b data-i18n="legendHollowB">Hollow star</b> <span data-i18n="legendHollow">identity not yet verified</span><svg width="22" height="22"><circle cx="11" cy="11" r="6" fill="none" stroke="#8f8672" stroke-width="1.5" stroke-dasharray="2 2"/></svg></div>
   <div><b data-i18n="legendDiamondB">Diamond</b> <span data-i18n="legendDiamond">label or person linking two or more acts</span><svg width="22" height="22"><rect x="6" y="6" width="10" height="10" transform="rotate(45 11 11)" fill="none" stroke="#d9c09b" stroke-width="1.5"/></svg></div>
+  <div><b data-i18n="legendRecordB">Small disc</b> <span data-i18n="legendRecord">a record, with its credits and player</span><svg width="22" height="22"><circle cx="11" cy="11" r="5.5" fill="#0f0f0c" stroke="#f2b48c" stroke-width="1.6"/><circle cx="11" cy="11" r="1.4" fill="#f2b48c"/></svg></div>
   <div><b data-i18n="legendCommunityB">Gold ring</b> <span data-i18n="legendCommunity">added by the community, self-reported</span><svg width="22" height="22"><circle cx="11" cy="11" r="6" fill="#eee2c8"/><circle cx="11" cy="11" r="9" fill="none" stroke="#e8b93c" stroke-width="2" stroke-dasharray="3 2"/></svg></div>
 </div>
+<section id="rel" role="dialog" aria-modal="false" aria-labelledby="relTitle" hidden></section>
+<div id="dock" hidden></div>
 <section id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden></section>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="config.js?v=2.0.1"></script>
-<script src="i18n.js?v=2.0.1"></script>
-<script src="graph.js?v=2.0.1"></script>
-<script src="share.js?v=2.0.1"></script>
-<script src="contribute.js?v=2.0.1"></script>
+<script src="config.js?v=3.0.0"></script>
+<script src="i18n.js?v=3.0.0"></script>
+<script src="graph.js?v=3.0.0"></script>
+<script src="share.js?v=3.0.0"></script>
+<script src="contribute.js?v=3.0.0"></script>
 <script>
 {
 const G = window.GRAPH;
@@ -193,7 +240,14 @@ const byId = Object.fromEntries([...nodes, ...hubs].map(n => [n.id, n]));
 const REL = G.relationship_types;
 const GEO = G.geo_groups;
 const ERAS = G.eras;
+const RELS = G.releases || [];
+const byRel = Object.fromEntries(RELS.map(r => [r.id, r]));
+const ROLEF = G.role_filters || [];
+const FILTER_OF = { artist: "artist", musician: "artist", dj: "dj", producer: "producer", recording_engineer: "recording_engineer", mixing_engineer: "mixing_engineer",
+  mastering_engineer: "mastering_engineer", composer: "composer", collective: "collective", promoter: "collective", event_organizer: "collective", visual_artist: "visual_artist" };
+const groupsOf = n => [...new Set((n.roles || []).map(r => FILTER_OF[r]).filter(Boolean))];
 const state = {
+  role: new Set(ROLEF.concat(["other"])), records: true, selRel: null,
   fam: new Set(G.families.map(f => f.id).concat(["none"])),
   geo: new Set(GEO.map(g => g.id)),
   era: new Set(ERAS.map(e => e.id).concat(["unknown"])),
@@ -223,6 +277,22 @@ function toSphere(x, y) {
 }
 [...nodes, ...hubs].forEach(n => n.p = toSphere(n.x, n.y));
 G.families.forEach(f => f.p = toSphere(f.label_x, f.label_y));
+// Records sit as small discs around the act whose record it is (or the credited person when the act is not on the map).
+{
+  const norm = v => { const l = Math.hypot(...v) || 1; return v.map(x => x / l); };
+  const cross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+  const around = {};
+  RELS.forEach(r => {
+    r.people = [...new Set(r.credits.map(c => c.person_id).filter(id => id && byId[id]))];
+    r.near = [...new Set(r.artist_ids.concat(r.people))];
+    const anchor = byId[r.artist_ids[0]] || byId[r.people[0]];
+    if (!anchor) return;
+    const i = around[anchor.id] = (around[anchor.id] ?? -1) + 1;
+    const a = anchor.p, t1 = norm(Math.abs(a[2]) < .95 ? cross(a, [0, 0, 1]) : cross(a, [1, 0, 0])), t2 = cross(a, t1);
+    const ang = 1.1 + i * 2.39996, d = .055 + .013 * i;
+    r.p = norm(a.map((v, k) => v + (t1[k] * Math.cos(ang) + t2[k] * Math.sin(ang)) * d));
+  });
+}
 G.clouds.forEach(c => { c.p = toSphere(c.x, c.y); c.ang = c.r / SPAN * CAP; });
 const cracks = G.cracks.filter(d => !d.includes("A")).map(d => d.slice(1).split("L").map(s => s.split(",").map(Number)))
   .map(pts => { const out = []; for (let i = 1; i < pts.length; i++) for (let t = 0; t < 1; t += .25) out.push(toSphere(pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * t, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * t)); return out; });
@@ -256,7 +326,8 @@ function freeArea() {
   const mob = innerWidth <= 720;
   const fpOpen = !document.getElementById("filters").hidden && !mob;
   const pOpen = panel.classList.contains("open") && !mob;
-  const left = fpOpen ? 16 + Math.min(380, innerWidth - 32) + 16 : 12;
+  const relOpen = !relEl.hidden && !mob;
+  const left = relOpen ? 16 + Math.min(440, innerWidth - 32) + 16 : fpOpen ? 16 + Math.min(380, innerWidth - 32) + 16 : 12;
   const right = pOpen ? innerWidth - Math.min(420, innerWidth - 32) - 32 : innerWidth - 12;
   const top = chromeTop || (mob ? 150 : 110), bottom = mob ? (panel.classList.contains("open") ? innerHeight * .72 : 70) : 16;
   return { x0: left, x1: right, y0: top, y1: innerHeight - bottom };
@@ -278,7 +349,8 @@ function visibleNode(n) {
   const famOk = n.families.length ? n.families.some(f => state.fam.has(f)) : state.fam.has("none");
   const geoOk = state.geo.has(n.geo_group);
   const eraOk = n.decades.length ? n.decades.some(d => state.era.has(d)) : state.era.has("unknown");
-  return famOk && geoOk && eraOk;
+  const gs = groupsOf(n), roleOk = gs.length ? gs.some(g => state.role.has(g)) : state.role.has("other");
+  return famOk && geoOk && eraOk && roleOk;
 }
 function render() {
   vis = new Set(nodes.filter(visibleNode).map(n => n.id));
@@ -287,6 +359,11 @@ function render() {
   if (state.sel) {
     focus = new Set([state.sel]);
     edges.forEach(e => { if (state.rel.has(e.type) && (e.source === state.sel || e.target === state.sel)) { focus.add(e.source); focus.add(e.target); } });
+    RELS.forEach(r => { if (r.near.includes(state.sel)) focus.add(r.id); });
+  }
+  if (state.selRel && byRel[state.selRel]) {
+    focus = focus || new Set();
+    focus.add(state.selRel); byRel[state.selRel].near.forEach(id => focus.add(id));
   }
   hubUsed = new Set();
   edges.forEach(e => { if (state.rel.has(e.type) && vis.has(e.source) && vis.has(e.target)) { hubUsed.add(e.source); hubUsed.add(e.target); } });
@@ -294,6 +371,7 @@ function render() {
   dirty = true;
 }
 const shown = n => n.kind ? hubUsed.has(n.id) : vis.has(n.id);
+const recShown = r => r.p && r.near.some(id => vis.has(id));
 const dimOf = id => focus && !focus.has(id);
 const hex = (c, a) => c + Math.round(Math.max(0, Math.min(1, a)) * 255).toString(16).padStart(2, "0");
 const depthA = z => z > 0 ? .55 + .45 * z : Math.max(.06, .35 + z * .3);
@@ -338,12 +416,13 @@ function draw() {
   // edges as lifted great-circle arcs
   for (const e of edges) {
     if (!state.rel.has(e.type) || !vis.has(e.source) || !vis.has(e.target)) continue;
+    if (state.records && e.releases && e.releases.every(id => byRel[id] && byRel[id].p)) continue;  // drawn through the record discs below
     const a = byId[e.source].p, b = byId[e.target].p;
     const dot = Math.max(-1, Math.min(1, a[0]*b[0]+a[1]*b[1]+a[2]*b[2])), om = Math.acos(dot), so = Math.sin(om) || 1;
-    const calc = e.evidence === "calculated", on = !focus || e.source === state.sel || e.target === state.sel;
+    const calc = e.evidence === "calculated", on = !focus || e.source === state.sel || e.target === state.sel || (focus.has(e.source) && focus.has(e.target) && !state.sel);
     const baseA = calc ? .4 : .78, N = 18;
     ctx.lineWidth = (calc ? .8 : (on && focus ? 2.2 : 1.3)) * Math.sqrt(zoomK);
-    ctx.setLineDash(calc ? [2, 4] : (e.evidence === "self_reported" || e.evidence === "unverified") ? [6, 4] : []);
+    ctx.setLineDash(calc ? [2, 4] : (e.evidence === "self_reported" || e.evidence === "unverified") ? [6, 4] : e.evidence === "owner_confirmed" ? [1.5, 3] : []);
     let prev = null;
     for (let i = 0; i <= N; i++) {
       const t = i / N, k1 = Math.sin((1 - t) * om) / so, k2 = Math.sin(t * om) / so;
@@ -354,6 +433,22 @@ function draw() {
     }
   }
   ctx.setLineDash([]);
+  // record links: person -> record -> act
+  if (state.records) for (const r of RELS) {
+    if (!recShown(r)) continue;
+    const rq = proj(r.p);
+    for (const id of r.near) {
+      if (!vis.has(id)) continue;
+      const c = r.credits.find(x => x.person_id === id), typ = c ? { documented: "credit", owner_confirmed: "credit_owner", self_reported: "credit_self" }[c.evidence] : null;
+      if (typ && !state.rel.has(typ)) continue;
+      const q = proj(byId[id].p), on = !focus || (focus.has(r.id) && focus.has(id));
+      ctx.setLineDash(c && c.evidence === "owner_confirmed" ? [1.5, 3] : c && c.evidence === "self_reported" ? [6, 4] : []);
+      ctx.strokeStyle = hex(c ? (relStyle[typ] || {}).color || "#ff8f6b" : "#d9c09b", (c ? .8 : .55) * depthA(Math.min(q.z, rq.z)) * (on ? 1 : .07));
+      ctx.lineWidth = (on && focus ? 1.8 : 1) * Math.sqrt(zoomK);
+      ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(rq.x, rq.y); ctx.stroke();
+    }
+  }
+  ctx.setLineDash([]);
   // the studio at the pole
   { const q = proj([0, 0, 1]); const a = depthA(q.z);
     ctx.strokeStyle = hex("#ff402d", a); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(q.x, q.y, 10 * q.s, 0, 7); ctx.stroke();
@@ -361,13 +456,17 @@ function draw() {
     if (q.z > .2) { ctx.textAlign = "center"; ctx.font = "13px Anton, Impact, sans-serif"; ctx.fillText("BREAKGLASS", q.x, q.y + 26 * q.s); ctx.font = "600 9px Archivo, sans-serif"; ctx.fillStyle = hex("#d9c09b", a); ctx.fillText(T.studio, q.x, q.y + 39 * q.s); ctx.textAlign = "left"; } }
   // stars, sorted back to front
   drawn = [];
-  const items = [...hubs, ...nodes].filter(shown).map(n => ({ n, q: proj(n.p) })).sort((a, b) => a.q.z - b.q.z);
+  const items = [...hubs, ...nodes].filter(shown).concat(state.records ? RELS.filter(recShown) : []).map(n => ({ n, q: proj(n.p) })).sort((a, b) => a.q.z - b.q.z);
   const labelScale = Math.min(1.5, .85 + .3 * Math.sqrt(zoomK)) * Math.max(.72, Math.min(1, view.R / zoomK / 300));
   const labels = [];
   for (const { n, q } of items) {
     const dim = dimOf(n.id), a = depthA(q.z) * (dim ? .14 : 1);
-    const r = (n.kind ? 4.2 : n.r) * q.s * Math.pow(zoomK, .35);
-    if (n.kind) {
+    const r = (n.credits ? 3.3 : n.kind ? 4.2 : n.r) * q.s * Math.pow(zoomK, .35);
+    if (n.credits) {
+      ctx.fillStyle = hex("#0f0f0c", a); ctx.strokeStyle = hex(n.id === state.selRel ? "#ff402d" : "#f2b48c", a); ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, 7); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = hex("#f2b48c", a); ctx.beginPath(); ctx.arc(q.x, q.y, r * .32, 0, 7); ctx.fill();
+    } else if (n.kind) {
       ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(Math.PI / 4);
       ctx.fillStyle = hex("#0f0f0c", a); ctx.strokeStyle = hex(n.kind === "label" ? "#d9c09b" : "#eee2c8", a); ctx.lineWidth = 1.3;
       ctx.fillRect(-r, -r, 2 * r, 2 * r); ctx.strokeRect(-r, -r, 2 * r, 2 * r); ctx.restore();
@@ -384,8 +483,8 @@ function draw() {
       }
     }
     if (q.z > -.05) drawn.push({ id: n.id, x: q.x, y: q.y, r: Math.max(r, 6), z: q.z });
-    const sel = n.id === state.sel, linked = focus && focus.has(n.id);
-    const showLabel = !dim && (sel || linked || (q.z > (zoomK > 1.6 ? .12 : .32) && (!n.kind || zoomK > 1.8)));
+    const sel = n.id === state.sel || n.id === state.selRel, linked = focus && focus.has(n.id);
+    const showLabel = !dim && (n.credits ? (sel || (q.z > .2 && zoomK > 3.4 && (!focus || linked))) : (sel || linked || (q.z > (zoomK > 1.6 ? .12 : .32) && (!n.kind || zoomK > 1.8))));
     if (showLabel) {
       const la = Math.min(1, (q.z - .05) * 3) * (n.identity_status === "unresolved" ? .7 : 1);
       if (la > 0) labels.push({ n, q, r, la, pri: (sel ? 3 : linked ? 2 : 0) + q.z });
@@ -396,16 +495,17 @@ function draw() {
   labels.sort((a, b) => b.pri - a.pri);
   for (const L of labels) {
     const { n, q, r, la } = L, sel = n.id === state.sel;
-    const size = (n.kind ? 9.5 : 12) * labelScale * (.8 + .2 * q.s);
+    const size = (n.kind || n.credits ? 9.5 : 12) * labelScale * (.8 + .2 * q.s);
     ctx.font = `${sel ? 800 : 600} ${size.toFixed(1)}px Archivo, Arial, sans-serif`;
-    const w = ctx.measureText(n.name).width, x = q.x + r + 5, y = q.y + 4;
+    const label = n.credits ? n.title : n.name;
+    const w = ctx.measureText(label).width, x = q.x + r + 5, y = q.y + 4;
     const box = [x - 2, y - size, x + w + 2, y + 3];
     if (L.pri < 2 && placed.some(p => box[0] < p[2] && box[2] > p[0] && box[1] < p[3] && box[3] > p[1])) continue;
     placed.push(box);
     ctx.lineWidth = 3.2; ctx.lineJoin = "round"; ctx.strokeStyle = hex("#0f0f0c", la * .9);
-    ctx.strokeText(n.name, x, y);
-    ctx.fillStyle = hex(n.kind ? "#d9c09b" : (n.identity_status === "unresolved" ? "#8f8672" : "#eee2c8"), la);
-    ctx.fillText(n.name, x, y);
+    ctx.strokeText(label, x, y);
+    ctx.fillStyle = hex(n.credits ? "#f2b48c" : n.kind ? "#d9c09b" : (n.identity_status === "unresolved" ? "#8f8672" : "#eee2c8"), la);
+    ctx.fillText(label, x, y);
   }
   // genre names float above the surface
   ctx.textAlign = "center";
@@ -451,7 +551,7 @@ const up = e => {
   if (pointers.size < 2) pinch0 = null;
   if (!pointers.size) {
     dragging = false;
-    if (moved < 6 && e.type === "pointerup") { const h = hit(e.clientX, e.clientY); if (h) flyTo(h.id); else if (state.sel) closePanel(); }
+    if (moved < 6 && e.type === "pointerup") { const h = hit(e.clientX, e.clientY); if (h) (byRel[h.id] ? openRelease(h.id, cv) : flyTo(h.id)); else if (state.sel) closePanel(); }
   }
 };
 cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
@@ -525,6 +625,7 @@ function applyLang() {
   renderChips();
   placeChrome();
   if (state.sel) openPanel(state.sel, true);
+  if (state.selRel && !relEl.hidden) openRelease(state.selRel, relOpener);
   if (window.CartoContribute) window.CartoContribute.relabel();
   dirty = true;
 }
@@ -554,7 +655,23 @@ function chipRow(el, items, set, opts = {}) {
     render();
   });
 }
+function renderRoles() {
+  const el = document.getElementById("fRole");
+  const cnt = f => f === "other" ? nodes.filter(n => !groupsOf(n).length).length : nodes.filter(n => groupsOf(n).includes(f)).length;
+  el.innerHTML = ROLEF.concat(["other"]).map(f => `<label class="${state.role.has(f) ? "" : "off"}"><input type="checkbox" data-role="${esc(f)}" ${state.role.has(f) ? "checked" : ""}> <span>${esc(T.roleF[f] || f)} <small>${cnt(f)}</small></span></label>`).join("")
+    + (RELS.length ? `<label class="wide${state.records ? "" : " off"}"><input type="checkbox" data-records="1" ${state.records ? "checked" : ""}> <span>${esc(T.recordsLayer)} <small>${RELS.length}</small></span></label><p class="note wide" style="margin:2px 0 0">${esc(T.recordsLayerNote)}</p>` : "");
+  if (el.dataset.wired) return;
+  el.dataset.wired = 1;
+  el.addEventListener("change", e => {
+    const i = e.target;
+    if (i.dataset.records) state.records = i.checked;
+    else if (i.dataset.role) i.checked ? state.role.add(i.dataset.role) : state.role.delete(i.dataset.role);
+    i.closest("label").classList.toggle("off", !i.checked);
+    render();
+  });
+}
 function renderChips() {
+  renderRoles();
   chipRow(document.getElementById("fGenre"), G.families.map(f => ({ ...f, label: famLabel(f), count: nodes.filter(n => n.families.includes(f.id)).length })).concat([{ id: "none", label: T.genreUnknown, color: "#8f8672", count: nodes.filter(n => !n.families.length).length }]), state.fam, { swatch: true });
   chipRow(document.getElementById("fGeo"), GEO.map(g => ({ ...g, label: geoLabel(g), count: nodes.filter(n => n.geo_group === g.id).length })), state.geo);
   chipRow(document.getElementById("fEra"), ERAS.concat([{ id: "unknown", label: T.datesUnknown }]).map(e => ({ ...e, count: nodes.filter(n => e.id === "unknown" ? !n.decades.length : n.decades.includes(e.id)).length })), state.era);
@@ -565,7 +682,7 @@ function renderChips() {
 const panel = document.getElementById("panel");
 const srcLinks = arr => (arr || []).map(s => s.url ? `<a class="src" href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title || hostOf(s.url))}</a>` : `<span class="src">${esc(s.owner ? T.ownerConfirmed : T.selfReported)}</span>`).join(", ");
 function hostOf(u) { try { return new URL(u).hostname.replace("www.", ""); } catch (e) { return "source"; } }
-const badge = ev => ev === "documented" ? `<span class="badge doc">${esc(T.documented)}</span>` : ev === "calculated" ? `<span class="badge calc">${esc(T.calculated)}</span>` : ev === "unverified" ? `<span class="badge self">${esc(T.unverified)}</span>` : `<span class="badge self">${esc(T.selfReported)}</span>`;
+const badge = ev => ev === "documented" ? `<span class="badge doc">${esc(T.documented)}</span>` : ev === "owner_confirmed" ? `<span class="badge own">${esc(T.ownerConfirmed)}</span>` : ev === "calculated" ? `<span class="badge calc">${esc(T.calculated)}</span>` : ev === "unverified" ? `<span class="badge self">${esc(T.unverified)}</span>` : `<span class="badge self">${esc(T.selfReported)}</span>`;
 const idNote = n => (lang === "fr" && n.identity_note_fr) || n.identity_note || "";
 function selfBlocks(n) {
   return (n.self_reported || []).map(b => `<div class="selfbox"><p style="margin:0 0 4px"><b>${esc(T.selfTitle)}</b> <span class="badge self">${esc(T.selfReported)}</span></p>
@@ -582,7 +699,7 @@ function openPanel(id, keepScroll) {
   const n = byId[id]; if (!n) return;
   state.sel = id; render();
   const conn = edges.filter(e => e.source === id || e.target === id);
-  const doc = conn.filter(e => e.evidence === "documented"), calc = conn.filter(e => e.evidence === "calculated"), selfr = conn.filter(e => e.evidence === "self_reported" || e.evidence === "unverified");
+  const doc = conn.filter(e => e.evidence === "documented"), calc = conn.filter(e => e.evidence === "calculated"), selfr = conn.filter(e => e.evidence === "self_reported" || e.evidence === "unverified" || e.evidence === "owner_confirmed");
   const other = e => byId[e.source === id ? e.target : e.source];
   const grouped = {};
   doc.concat(selfr).forEach(e => (grouped[e.type] = grouped[e.type] || []).push(e));
@@ -602,7 +719,7 @@ function openPanel(id, keepScroll) {
   </div>
   ${isHub ? "" : `<dl>
    <dt>${esc(T.kind)}</dt><dd>${esc(lang === "fr" && n.type_label_fr ? n.type_label_fr : typeLabel(n.type_label))}</dd>
-   ${n.roles && n.roles.length ? `<dt>${esc(T.rolesL)}</dt><dd>${n.roles.map(r => esc(T.roles[r] || r)).join(", ")}</dd>` : ""}
+   ${n.roles && n.roles.length ? `<dt>${esc(T.rolesL)}</dt><dd>${n.roles.map(r => esc(T.roles[r] || r)).join(", ")}${n.role_sources ? `<details><summary>${esc(T.roleSrc)}</summary><ul>${Object.entries(n.role_sources).map(([r, ss]) => `<li>${esc(T.roles[r] || r)}: ${srcLinks(ss)}</li>`).join("")}</ul></details>` : ""}</dd>` : ""}
    <dt>${esc(T.genres)}</dt><dd>${n.genres.length ? n.genres.map(g => esc(g.name)).join(", ") : esc(T.unknown)}${n.genres.length ? `<br>${srcLinks(uniqSources(n.genres))}` : ""}</dd>
    <dt>${esc(T.originL)}</dt><dd>${n.origin ? esc(n.origin.value) + "<br>" + srcLinks([n.origin]) : esc(T.unknown)}</dd>
    ${n.based_in ? `<dt>${esc(T.basedIn)}</dt><dd>${esc(n.based_in.value)}<br>${srcLinks([n.based_in])}</dd>` : ""}
@@ -610,6 +727,7 @@ function openPanel(id, keepScroll) {
    ${n.contributed || n.curated ? "" : `<dt>${esc(T.onList)}</dt><dd>${n.first_listed ? esc(T.sinceAtLeast(n.first_listed.date.slice(0, 4))) + "<br>" + srcLinks([n.first_listed]) : esc(T.currentList)}</dd>`}
   </dl>`}
   ${selfBlocks(n)}
+  ${recordsBlock(id)}
   ${n.bg_credits && n.bg_credits.length ? `<h3>${esc(T.docAt)}</h3><ul>${groupCredits(n.bg_credits).slice(0, 12).map(g => `<li><b>${esc(g.release)}</b>${g.year ? ` (${esc(g.year)})` : ""}: ${esc(g.role)}${g.items.length > 1 ? `, ${esc(T.tracks(g.items.length))}` : (g.items[0].title !== g.release ? `, “${esc(g.items[0].title)}”` : "")} ${srcLinks(g.items.slice(0, 3).map(c => ({ url: c.url, title: c.url && hostOf(c.url) === "musicbrainz.org" ? "MusicBrainz" : null, owner: !c.url })))}</li>`).join("")}${groupCredits(n.bg_credits).length > 12 ? `<li>${esc(T.andMore)}</li>` : ""}</ul>` : ""}
   ${Object.keys(grouped).length ? Object.entries(grouped).map(([t, es]) => `<h3>${esc(relLabel(relStyle[t]))} ${badge(es[0].evidence)}</h3>${es[0].evidence === "self_reported" ? `<div class="calcbox">${esc(T.selfEdgeNote)}</div>` : es[0].evidence === "unverified" ? `<div class="calcbox">${esc(T.unverifiedNote)}</div>` : ""}<ul>${es.map(e => `<li><a href="#${esc(other(e).id)}" data-go="${esc(other(e).id)}">${esc(other(e).name)}</a>${e.label ? `: ${esc(e.label)}` : ""} <span class="conf-${esc(e.confidence)}">(${esc(T.conf[e.confidence] || e.confidence)})</span><br>${srcLinks(e.sources)}</li>`).join("")}</ul>`).join("") : (isHub ? "" : `<h3>${esc(T.connections)}</h3><p>${esc(T.noLinks)}</p>`)}
   ${calc.length ? `<h3>${esc(T.soundsNear)} ${badge("calculated")}</h3><div class="calcbox">${esc(T.soundsNearNote)}</div><ul>${calc.sort((a, b) => b.weight - a.weight).slice(0, 8).map(e => `<li><a href="#${esc(other(e).id)}" data-go="${esc(other(e).id)}">${esc(other(e).name)}</a>: ${esc(e.label)}</li>`).join("")}</ul>` : ""}
@@ -621,6 +739,69 @@ function openPanel(id, keepScroll) {
   panel.querySelector("[data-act=share]").onclick = () => shareLink(id);
   const im = panel.querySelector("[data-act=image]"); if (im) im.onclick = () => shareImage(id);
   panel.querySelector("[data-act=suggest]").onclick = ev => window.CartoContribute && window.CartoContribute.open("update", id, ev.currentTarget);
+  panel.querySelectorAll("[data-rel]").forEach(b => b.onclick = ev => openRelease(b.dataset.rel, ev.currentTarget));
+  panel.querySelectorAll("[data-listen]").forEach(b => b.onclick = ev => { openRelease(b.dataset.listen, ev.currentTarget); const r = byRel[b.dataset.listen]; if (r.players[0]) play(r.id, r.players[0].provider); });
+}
+const yearOf = r => r.year || "";
+const kindOf = r => (T.kindsR[r.kind] || r.kind);
+const art = (r, cls) => r.artwork ? `<img src="${esc(r.artwork.url)}" alt="${esc(T.artwork + ": " + r.title)}" loading="lazy" referrerpolicy="no-referrer"${cls ? ` class="${cls}"` : ""}>` : `<span class="noart" aria-hidden="true"></span>`;
+function recordsBlock(id) {
+  const mine = RELS.filter(r => r.credits.some(c => c.person_id === id));
+  const theirs = RELS.filter(r => r.artist_ids.includes(id) && !mine.includes(r));
+  const row = (r, asPerson) => {
+    const cs = r.credits.filter(c => asPerson ? c.person_id === id : c.person_id && c.person_id !== id);
+    const who = asPerson ? cs.map(c => c.role_text).join(", ") : [...new Set(cs.map(c => c.person_name))].join(", ");
+    const ev = cs.length ? cs[0].evidence : "documented";
+    return `<li>${art(r)}<div><button class="rt" data-rel="${esc(r.id)}">${esc(r.title)}</button><div class="meta">${esc(r.artist)}${yearOf(r) ? ` · ${esc(yearOf(r))}` : ""} · ${esc(kindOf(r))}</div>${who ? `<div class="meta">${esc(who)} ${badge(ev)}</div>` : ""}</div>${r.players.length ? `<button class="lis" data-listen="${esc(r.id)}" aria-label="${esc(T.listen + ": " + r.title)}">${esc(T.listen)}</button>` : "<span></span>"}</li>`;
+  };
+  return (mine.length ? `<h3>${esc(T.credits)}</h3><ul class="recs">${mine.slice(0, 40).map(r => row(r, true)).join("")}</ul>` : "")
+    + (theirs.length ? `<h3>${esc(T.creditsArtist)}</h3><ul class="recs">${theirs.slice(0, 40).map(r => row(r, false)).join("")}</ul>` : "");
+}
+
+// ---------- listening layer: record drawer and player dock ----------
+const relEl = document.getElementById("rel"), dock = document.getElementById("dock");
+let relOpener = null, playing = null;
+function openRelease(rid, opener) {
+  const r = byRel[rid]; if (!r) return;
+  relOpener = opener || relOpener; state.selRel = rid; render();
+  const provs = r.players.map(p => p.provider);
+  relEl.innerHTML = `<button class="x" aria-label="${esc(T.close)}">×</button>
+  <div class="head">${art(r)}<div><p class="small">${r.kind === "installation" ? "" : esc(T.release) + " · "}${esc(kindOf(r))}${yearOf(r) ? ` · ${esc(yearOf(r))}` : ""}</p><h2 id="relTitle">${esc(r.title)}</h2>
+  <p class="by">${esc(T.releaseBy)} ${r.artist_ids.length ? r.artist_ids.map(a => `<button data-go="${esc(a)}">${esc(byId[a].name)}</button>`).join(", ") : esc(r.artist)}${r.featuring && r.featuring.length ? `, ${esc(T.featuring)} ${r.featuring.map(esc).join(", ")}` : ""}</p></div></div>
+  <h3>${esc(T.playersH)}</h3>
+  ${provs.length ? `<div class="pl">${r.players.map(p => `<button data-play="${esc(p.provider)}" class="${playing && playing.rid === rid && playing.provider === p.provider ? "on" : ""}">${esc(T.loadPlayer(T.providers[p.provider] || p.provider))}</button>`).join("")}</div><p class="small">${esc(T.consent(provs.map(p => T.providers[p] || p).join(", ")))}</p>` : `<p class="small">${esc(T.noPlayer)}</p>`}
+  <h3>${esc(T.creditsH)}</h3>
+  <ul class="cr">${r.credits.map(c => `<li>${c.person_id ? `<button class="p" data-go="${esc(c.person_id)}">${esc(c.person_name)}</button>` : `<b>${esc(c.person_name)}</b>`}: ${esc(c.role_text)} ${r.kind === "installation" ? "" : `<span class="small">(${esc(c.scope === "track" ? T.trackCredit(c.tracks.join(", ")) : T.wholeRelease)})</span>`} ${badge(c.evidence)}<br>${srcLinks(c.sources)}</li>`).join("")}</ul>
+  <p class="small">${esc(T.credHeld)}</p>
+  ${r.links.length || r.artwork ? `<h3>${esc(T.sourcesH)}</h3><p class="src">${srcLinks(r.links.concat(r.artwork && r.artwork.source_url ? [{ url: r.artwork.source_url, title: T.artwork + ": " + r.artwork.source_title }] : []))}</p>` : ""}`;
+  relEl.hidden = false;
+  relEl.scrollTop = 0;
+  relEl.querySelector(".x").onclick = closeRelease;
+  relEl.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { if (innerWidth <= 720) closeRelease(); flyTo(b.dataset.go); });
+  relEl.querySelectorAll("[data-play]").forEach(b => b.onclick = () => play(rid, b.dataset.play));
+  relEl.querySelector(".x").focus();
+  layoutView(true);
+  const anchor = r.p; if (anchor) faceTo(anchor, Math.max(zoomK, innerWidth <= 720 ? 2.2 : 2.6));
+  setRoute(rid);
+}
+function closeRelease() {
+  if (relEl.hidden) return;
+  relEl.hidden = true; state.selRel = null; render(); layoutView(true);
+  setRoute(state.sel || "");
+  if (relOpener && document.contains(relOpener)) relOpener.focus();
+  relOpener = null;
+}
+function play(rid, provider) {
+  const r = byRel[rid], p = r && r.players.find(x => x.provider === provider);
+  if (!p || !/^https:\/\/(bandcamp\.com\/EmbeddedPlayer\/|open\.spotify\.com\/embed\/|embed\.music\.apple\.com\/|w\.soundcloud\.com\/player\/|www\.youtube-nocookie\.com\/embed\/)/.test(p.embed)) return;
+  playing = { rid, provider };
+  const h = Math.min(p.height, innerWidth <= 720 ? 200 : 360);
+  dock.innerHTML = `<div class="bar"><span>${esc(T.nowPlaying)}:</span><b>${esc(r.title)}</b><button data-a="show">${esc(T.showRecord)}</button><button data-a="stop" aria-label="${esc(T.stopPlayer)}">×</button></div>
+    <iframe title="${esc((T.providers[provider] || provider) + ": " + r.title)}" src="${esc(p.embed)}" height="${h}" loading="lazy" allow="autoplay; encrypted-media; clipboard-write; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms allow-presentation"></iframe>`;
+  dock.hidden = false;
+  dock.querySelector("[data-a=stop]").onclick = () => { dock.hidden = true; dock.innerHTML = ""; playing = null; if (!relEl.hidden) openRelease(rid); };
+  dock.querySelector("[data-a=show]").onclick = ev => openRelease(rid, ev.currentTarget);
+  relEl.querySelectorAll("[data-play]").forEach(b => b.classList.toggle("on", b.dataset.play === provider));
 }
 function groupCredits(cs) {
   const m = new Map();
@@ -652,8 +833,9 @@ async function shareImage(id) {
 // ---------- search ----------
 const q = document.getElementById("q"), results = document.getElementById("results");
 const all = [...nodes, ...hubs].map(n => ({ id: n.id, name: n.name, hay: (n.name + " " + (n.listed_as || "") + " " + (n.aliases || []).join(" ") + " " + (n.genres || []).map(g => g.name).join(" ")).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""), n }));
+RELS.forEach(r => all.push({ id: r.id, name: r.title, hay: (r.title + " " + r.artist + " " + r.credits.map(c => c.person_name).join(" ")).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""), n: r }));
 let cur = -1, hits = [];
-const subOf = n => n.kind ? (n.kind === "label" ? T.recordLabel : T.person) : (n.families[0] ? famLabel(fam[n.families[0]]) : "");
+const subOf = n => n.credits ? `${T.releaseSearch} · ${n.artist}` : n.kind ? (n.kind === "label" ? T.recordLabel : T.person) : (n.families[0] ? famLabel(fam[n.families[0]]) : "");
 q.addEventListener("input", () => {
   const v = q.value.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
   hits = v ? all.filter(a => a.hay.includes(v)).slice(0, 12) : [];
@@ -666,7 +848,7 @@ q.addEventListener("keydown", e => {
   if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); cur = Math.max(0, Math.min(hits.length - 1, cur + (e.key === "ArrowDown" ? 1 : -1))); results.querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-selected", i === cur)); }
   if (e.key === "Enter" && hits.length) pick(cur < 0 ? 0 : cur);
 });
-function pick(i) { const h = hits[i]; results.style.display = "none"; q.value = h.name; q.blur(); flyTo(h.id); }
+function pick(i) { const h = hits[i]; results.style.display = "none"; q.value = h.name; q.blur(); byRel[h.id] ? openRelease(h.id, q) : flyTo(h.id); }
 
 // ---------- routing: #act-id opens a star (same links as the first release) ----------
 function setRoute(id) {
@@ -682,8 +864,11 @@ function flyTo(id) {
   faceTo(n.p, Math.max(zoomK, innerWidth <= 720 ? 1.6 : 1.8));
   setRoute(id);
 }
-addEventListener("hashchange", () => { const h = decodeURIComponent(location.hash.slice(1)); if (h && byId[h] && h !== state.sel) flyTo(h); });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && state.sel && !document.getElementById("sheet").classList.contains("open")) closePanel(); });
+addEventListener("hashchange", () => { const h = decodeURIComponent(location.hash.slice(1)); if (h && byId[h] && h !== state.sel) flyTo(h); else if (h && byRel[h] && h !== state.selRel) openRelease(h); });
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape" || document.getElementById("sheet").classList.contains("open")) return;
+  if (!relEl.hidden) closeRelease(); else if (state.sel) closePanel();
+});
 const tf = document.getElementById("toggleFilters"), fp = document.getElementById("filters");
 if (innerWidth <= 720) { fp.hidden = true; tf.setAttribute("aria-expanded", "false"); }
 tf.onclick = () => { fp.hidden = !fp.hidden; tf.setAttribute("aria-expanded", String(!fp.hidden)); layoutView(true); };
@@ -691,7 +876,7 @@ document.getElementById("reset").onclick = () => { closePanel(); faceTo([0, 0, 1
 document.getElementById("ctaFind").onclick = ev => window.CartoContribute.open("find", null, ev.currentTarget);
 document.getElementById("ctaAdd").onclick = ev => window.CartoContribute.open("add", null, ev.currentTarget);
 
-window.CARTO = { G, byId, nodes, hubs, edges, fam, esc, toast, flyTo, closePanel, cfg: CFG, get T() { return T; }, get lang() { return lang; }, famLabel };
+window.CARTO = { G, byId, nodes, hubs, edges, fam, esc, toast, flyTo, closePanel, openRelease, closeRelease, byRel, state, isVisible: id => vis.has(id), cfg: CFG, get T() { return T; }, get lang() { return lang; }, famLabel };
 addEventListener("resize", () => { placeChrome(); resize(); });
 applyLang();
 resize();
@@ -699,7 +884,7 @@ render();
 requestAnimationFrame(frame);
 document.fonts && document.fonts.ready.then(() => { placeChrome(); layoutView(false); dirty = true; });
 const hash = decodeURIComponent(location.hash.slice(1));
-if (hash && byId[hash]) flyTo(hash);
+if (hash && byId[hash]) flyTo(hash); else if (hash && byRel[hash]) openRelease(hash);
 const open = qs.get("contribute");
 if (open === "add" || open === "find") window.CartoContribute.open(open);
 }
