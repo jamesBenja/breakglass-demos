@@ -201,3 +201,48 @@ window.CARTO_I18N = {
              "Collective (self-submitted)": "Collectif (ajout communautaire)" }
   }
 };
+
+// V3: roles, credits and the listening layer.
+Object.assign(window.CARTO_I18N.en, {
+  rolesH: "Who", rolesNote: "A person or act can hold several roles and stays visible while any of their roles is ticked.",
+  roleF: { artist: "Recording artists and bands", dj: "DJs", producer: "Producers", recording_engineer: "Recording engineers",
+           mixing_engineer: "Mixing engineers", mastering_engineer: "Mastering engineers", composer: "Composers",
+           collective: "Collectives and promoters", visual_artist: "Visual artists", other: "Labels and other" },
+  recordsLayer: "Records on the globe", recordsLayerNote: "Small discs are records. Their lines run from the people credited to the act whose record it is.",
+  roleSrc: "Sources for roles",
+  credits: "Credits and records", creditsArtist: "Records with credits on the map",
+  listen: "Listen", details: "Details", release: "Record", releaseBy: "by", featuring: "with",
+  kindsR: { album: "album", ep: "EP", single: "single", soundtrack: "soundtrack", compilation: "compilation", live: "live", installation: "sound installation", release: "release", other: "release" },
+  creditsH: "Credits", trackCredit: n => `tracks: ${n}`, wholeRelease: "whole release",
+  evidence: { documented: "documented", owner_confirmed: "confirmed by Breakglass", self_reported: "self-reported" },
+  playersH: "Listen here", noPlayer: "No official player is available for this record yet.",
+  loadPlayer: p => `Play with ${p}`, consent: p => `Loads the official ${p} player inside the map. ${p} may set its own cookies.`,
+  providers: { bandcamp: "Bandcamp", spotify: "Spotify", apple_music: "Apple Music", soundcloud: "SoundCloud", youtube: "YouTube" },
+  nowPlaying: "Now playing", stopPlayer: "Stop and close player", showRecord: "Show record",
+  artwork: "Artwork", sourcesH: "Sources", openOn: p => `Open on ${p}`, releaseSearch: "record",
+  legendRecordB: "Small disc", legendRecord: "a record, with its credits and player",
+  credHeld: "Credits are published only after Breakglass reviews them."
+});
+Object.assign(window.CARTO_I18N.fr, {
+  rolesH: "Qui", rolesNote: "Une personne ou un projet peut avoir plusieurs rôles et reste visible tant qu’un de ses rôles est coché.",
+  roleF: { artist: "Artistes et groupes", dj: "DJ", producer: "Réalisateurs", recording_engineer: "Ingénieurs d’enregistrement",
+           mixing_engineer: "Ingénieurs de mixage", mastering_engineer: "Ingénieurs de matriçage", composer: "Compositeurs",
+           collective: "Collectifs et diffuseurs", visual_artist: "Artistes visuels", other: "Labels et autres" },
+  recordsLayer: "Disques sur le globe", recordsLayerNote: "Les petits disques sont des enregistrements. Leurs lignes relient les personnes créditées à l’artiste du disque.",
+  roleSrc: "Sources des rôles",
+  credits: "Crédits et disques", creditsArtist: "Disques avec des crédits sur la carte",
+  listen: "Écouter", details: "Détails", release: "Disque", releaseBy: "de", featuring: "avec",
+  kindsR: { album: "album", ep: "EP", single: "single", soundtrack: "trame sonore", compilation: "compilation", live: "concert", installation: "installation sonore", release: "parution", other: "parution" },
+  creditsH: "Crédits", trackCredit: n => `pièces : ${n}`, wholeRelease: "tout le disque",
+  evidence: { documented: "documenté", owner_confirmed: "confirmé par Breakglass", self_reported: "déclaré" },
+  playersH: "Écouter ici", noPlayer: "Aucun lecteur officiel n’est encore disponible pour ce disque.",
+  loadPlayer: p => `Écouter avec ${p}`, consent: p => `Charge le lecteur officiel ${p} dans la carte. ${p} peut déposer ses propres témoins.`,
+  providers: { bandcamp: "Bandcamp", spotify: "Spotify", apple_music: "Apple Music", soundcloud: "SoundCloud", youtube: "YouTube" },
+  nowPlaying: "En écoute", stopPlayer: "Arrêter et fermer le lecteur", showRecord: "Voir le disque",
+  artwork: "Pochette", sourcesH: "Sources", openOn: p => `Ouvrir sur ${p}`, releaseSearch: "disque",
+  legendRecordB: "Petit disque", legendRecord: "un disque, avec ses crédits et son lecteur",
+  credHeld: "Les crédits sont publiés seulement après vérification par Breakglass."
+});
+Object.assign(window.CARTO_I18N.fr.relTypes, { credit: "A travaillé sur leurs disques (crédits documentés)", credit_owner: "A travaillé sur leurs disques (confirmé par Breakglass)", credit_self: "A travaillé sur leurs disques (déclaré)" });
+Object.assign(window.CARTO_I18N.fr.roles, { collective: "collectif", visual_artist: "artiste visuel" });
+Object.assign(window.CARTO_I18N.en.roles, { collective: "collective", visual_artist: "visual artist" });
